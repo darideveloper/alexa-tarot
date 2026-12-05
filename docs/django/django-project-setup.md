@@ -331,6 +331,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
       - run: python manage.py check_env
 ``` Verify: add `os.getenv("NEW_KEY")` without `.example` → fails `missing`; remove reader, leave `.example` → fails `stale`; put `sk_live_<fake>` in `.example` → fails `denylist`.
 
