@@ -140,7 +140,8 @@ class WorkerTests(TestCase):
             body="hola",
         )
 
-    def test_responds_once_with_fixed_text(self):
+    @patch("core.management.commands.worker.enviar")
+    def test_responds_once_with_fixed_text(self, send):
         job = Job.objects.create(kind=Job.Kind.RESPOND, conversation=self.conversation)
 
         call_command("worker", "--once")
@@ -149,9 +150,11 @@ class WorkerTests(TestCase):
         self.assertEqual(job.status, Job.Status.DONE)
         out = Message.objects.get(direction=Message.Direction.OUT)
         self.assertEqual((out.body, out.wa_id.startswith("out-")), ("recibido", True))
+        send.assert_called_once_with(self.conversation.phone, "recibido")
         self.assertEqual(Job.objects.count(), 1)
 
-    def test_human_mode_skips_send(self):
+    @patch("core.management.commands.worker.enviar")
+    def test_human_mode_skips_send(self, send):
         self.conversation.human_mode = True
         self.conversation.save(update_fields=["human_mode"])
         job = Job.objects.create(kind=Job.Kind.RESPOND, conversation=self.conversation)
@@ -160,6 +163,134 @@ class WorkerTests(TestCase):
 
         self.assertEqual(Job.objects.get().status, Job.Status.DONE)
         self.assertFalse(Message.objects.filter(direction=Message.Direction.OUT).exists())
+        send.assert_not_called()
+
+    @patch("core.management.commands.worker.enviar")
+    def test_burst_gets_exactly_one_reply(self, send):
+        for i in (2, 3):
+            Message.objects.create(
+                conversation=self.conversation,
+                wa_id=f"wamid.{i}",
+                direction=Message.Direction.IN,
+                body=f"mensaje {i}",
+            )
+        job = Job.objects.create(
+            kind=Job.Kind.RESPOND,
+            conversation=self.conversation,
+            run_at=timezone.now() - timedelta(seconds=1),
+        )
+
+        call_command("worker", "--once")
+
+        job.refresh_from_db()
+        self.assertEqual(job.status, Job.Status.DONE)
+        self.assertEqual(Message.objects.filter(direction=Message.Direction.OUT).count(), 1)
+        self.assertEqual(send.call_count, 1)
+
+    @patch("core.management.commands.worker.enviar")
+    def test_stale_running_job_is_recovered(self, send):
+        now = timezone.now()
+        job = Job.objects.create(
+            kind=Job.Kind.RESPOND,
+            conversation=self.conversation,
+            status=Job.Status.RUNNING,
+            started_at=now - timedelta(minutes=11),
+            run_at=now - timedelta(minutes=11),
+        )
+
+        call_command("worker", "--once")
+
+        job.refresh_from_db()
+        self.assertEqual(job.status, Job.Status.DONE)
+        self.assertEqual(send.call_count, 1)
+
+    @patch("core.management.commands.worker.enviar")
+    def test_send_failure_retries_with_backoff(self, send):
+        send.side_effect = gowa.GowaError("boom")
+        job = Job.objects.create(kind=Job.Kind.RESPOND, conversation=self.conversation)
+
+        call_command("worker", "--once")
+
+        job.refresh_from_db()
+        self.assertEqual(job.status, Job.Status.PENDING)
+        self.assertEqual(job.attempts, 1)
+        self.assertTrue(job.last_error.startswith("GowaError:"))
+        self.assertGreaterEqual(job.run_at, timezone.now() + timedelta(seconds=50))
+        self.assertFalse(Message.objects.filter(direction=Message.Direction.OUT).exists())
+
+    @patch("core.management.commands.worker.enviar")
+    def test_fifth_failure_marks_job_failed(self, send):
+        send.side_effect = gowa.GowaError("boom")
+        job = Job.objects.create(
+            kind=Job.Kind.RESPOND, conversation=self.conversation, attempts=4
+        )
+
+        call_command("worker", "--once")
+
+        job.refresh_from_db()
+        self.assertEqual(job.status, Job.Status.FAILED)
+        self.assertEqual(job.attempts, 5)
+
+    @patch("core.management.commands.worker.enviar")
+    def test_failure_merges_into_a_newer_pending_burst(self, send):
+        from core.management.commands.worker import Command
+
+        send.side_effect = gowa.GowaError("boom")
+        now = timezone.now()
+        claimed = Job.objects.create(
+            kind=Job.Kind.RESPOND,
+            conversation=self.conversation,
+            status=Job.Status.RUNNING,
+            started_at=now,
+            run_at=now - timedelta(minutes=2),
+        )
+        sibling = Job.objects.create(
+            kind=Job.Kind.RESPOND, conversation=self.conversation, run_at=now
+        )
+
+        Command()._run(claimed)  # no exception, no IntegrityError
+
+        claimed.refresh_from_db()
+        sibling.refresh_from_db()
+        self.assertEqual(claimed.status, Job.Status.DONE)
+        self.assertEqual(sibling.status, Job.Status.PENDING)
+        self.assertEqual(Job.objects.filter(status=Job.Status.PENDING).count(), 1)
+
+
+class GowaSendTests(TestCase):
+    @override_settings(GOWA_BASE_URL="")
+    @patch("core.services.gowa.requests.post")
+    def test_empty_base_url_is_dry_run(self, post):
+        self.assertIsNone(gowa.enviar("5215512345678", "hola"))
+        post.assert_not_called()
+
+    @override_settings(GOWA_BASE_URL="http://gowa:3000")
+    @patch("core.services.gowa.requests.post")
+    def test_posts_and_returns_message_id(self, post):
+        post.return_value.content = b'{"id": "m1"}'
+        post.return_value.json.return_value = {"id": "m1"}
+
+        self.assertEqual(gowa.enviar("5215512345678", "hola"), "m1")
+        post.assert_called_once()
+        self.assertEqual(post.call_args.kwargs["json"], {"phone": "5215512345678", "message": "hola"})
+
+    @override_settings(GOWA_BASE_URL="http://gowa:3000")
+    @patch("core.services.gowa.requests.post")
+    def test_non_json_response_is_not_an_error(self, post):
+        post.return_value.content = b"ok"
+        post.return_value.json.side_effect = ValueError("no json")
+
+        self.assertIsNone(gowa.enviar("5215512345678", "hola"))
+
+    @override_settings(GOWA_BASE_URL="http://gowa:3000")
+    @patch("core.services.gowa.requests.post")
+    def test_request_error_becomes_gowa_error(self, post):
+        import requests
+
+        post.side_effect = requests.ConnectionError("boom")
+
+        with self.assertRaises(gowa.GowaError):
+            gowa.enviar("5215512345678", "hola")
 
 
 class AgentVersionTests(TestCase):

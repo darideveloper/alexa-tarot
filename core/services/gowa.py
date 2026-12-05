@@ -106,5 +106,10 @@ def enviar(phone: str, texto: str) -> str | None:
     except requests.RequestException as exc:
         raise GowaError(f"GoWA send failed for {phone}: {exc}") from exc
 
-    data = response.json() if response.content else {}
+    # The message is already sent at this point: a non-JSON body must not turn
+    # a successful send into a retry (the client would get it twice).
+    try:
+        data = response.json() if response.content else {}
+    except ValueError:
+        data = {}
     return data.get("id") or data.get("message_id")

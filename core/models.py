@@ -292,6 +292,7 @@ class Job(models.Model):
     status = models.CharField(
         "estado", max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True
     )
+    started_at = models.DateTimeField("iniciado", null=True, blank=True)
     attempts = models.PositiveSmallIntegerField(
         "intentos", default=0, help_text="Reintentos; al quinto pasa a fallido."
     )
