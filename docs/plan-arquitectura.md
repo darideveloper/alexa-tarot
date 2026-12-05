@@ -217,7 +217,7 @@ Seis tablas. Nada más.
 class Agent(models.Model):
     slug            = SlugField(unique=True)
     name            = CharField()                 # nombre público de la tarotista
-    persona_prompt  = TextField()                 # semilla desde personas/<slug>.md
+    persona_prompt  = TextField()                 # se edita en el panel; cada cambio queda en AgentVersion
     reading_prompt  = TextField()
     model           = CharField(default="deepseek/deepseek-v4.1-flash")
     disclosure      = CharField(choices=["none", "on_ask", "first_contact"])
@@ -300,11 +300,11 @@ class AgentVersion(models.Model):
     created_at = DateTimeField(auto_now_add=True)
 ```
 
-Se guarda una fila en cada `save()` del prompt. Restaurar = copiar la fila al `Agent`. Diez líneas que evitan una tarde mala.
+Se guarda una fila en cada guardado en que el texto del prompt cambió (guardar precio u horario no duplica nada). Restaurar = copiar la fila al `Agent`. Diez líneas que evitan una tarde mala.
 
 ### Semilla
 
-`personas/tarotista.md` solo siembra la DB la primera vez (data migration). A partir de ahí **la DB es la única fuente de verdad**: el archivo no se vuelve a leer. Dos fuentes de verdad es el error clásico de estos proyectos.
+`persona_prompt` **vive en la DB desde el primer guardado**: se escribe en el panel y cada cambio deja una fila en `AgentVersion`. No hay archivo `personas/<slug>.md` ni data migration que lo lea: una sola fuente de verdad, y es la DB. La primera vez que se guarda el agente queda la versión 1.
 
 ---
 
