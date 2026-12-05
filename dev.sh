@@ -13,9 +13,13 @@ if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
     exit 0
 fi
 
-# 3. Portless initialization
+# 3. Portless initialization. Port 443 and CA trust are one-time setup:
+#    sudo env "PATH=$PATH" portless proxy start && sudo env "PATH=$PATH" portless trust
 portless proxy start
-portless trust
+if ! ss -tln | grep -q ':443 '; then
+    echo "WARNING: portless is not on 443 — URLs will include a port (e.g. :1355)."
+    echo "Once per machine: portless proxy stop && sudo env \"PATH=$PATH\" portless proxy start"
+fi
 
 # 4. Dynamic port detection (prefers portless-injected $PORT, else from 8000)
 PORT=${PORT:-8000}

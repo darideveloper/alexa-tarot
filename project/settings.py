@@ -33,6 +33,11 @@ ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "").split(",") if
 # portless injects PORTLESS_URL per checkout, so a copied .env.dev resolves each sibling.
 HOST = (os.getenv("PORTLESS_URL", "") or os.getenv("HOST", "")).rstrip("/")
 
+# portless (and Cloudflare Tunnel) rewrite Host and send the real domain in
+# X-Forwarded-Host. Without this, CSRF compares the Origin against 127.0.0.1:PORT
+# and every POST on the portless domain is rejected with 403.
+USE_X_FORWARDED_HOST = os.getenv("USE_X_FORWARDED_HOST", "False").strip().lower() == "true"
+
 # --- Security hardening ---------------------------------------------------
 # Values live in env vars; defaults are prod-safe because DEBUG=False flips them on.
 # SECURE_PROXY_SSL_HEADER is mandatory behind Traefik/Coolify: without it

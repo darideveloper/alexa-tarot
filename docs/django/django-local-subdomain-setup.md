@@ -45,8 +45,15 @@ from urllib.parse import urlparse
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "").split(",") if h.strip()]
 
 # Worktree dev loop: portless injects PORTLESS_URL per checkout, so a copied
-# .env.dev resolves each sibling's own domain without edits.
+# .env.dev resolves each sibling's own domain without edits. (Not every portless
+# version exports it; the HOST fallback below covers those.)
 HOST = (os.getenv("PORTLESS_URL", "") or os.getenv("HOST", "")).rstrip("/")
+
+# portless rewrites Host to 127.0.0.1:<upstream-port> and sends the real domain
+# in X-Forwarded-Host. Without this, CSRF compares the Origin against the
+# upstream host and rejects every POST on the portless domain (admin login
+# included) with a 403.
+USE_X_FORWARDED_HOST = os.getenv("USE_X_FORWARDED_HOST", "").strip().lower() == "true"
 
 # CORS & CSRF Configuration
 cors_allowed = os.getenv("CORS_ALLOWED_ORIGINS")
@@ -93,6 +100,8 @@ ALLOWED_HOSTS=localhost,127.0.0.1,project-name.localhost
 CORS_ALLOWED_ORIGINS=https://project-name.localhost
 CSRF_TRUSTED_ORIGINS=https://project-name.localhost
 HOST=https://project-name.localhost
+# portless rewrites Host; without this every admin POST fails CSRF with 403.
+USE_X_FORWARDED_HOST=True
 ```
 
 > A copied `.env.dev` keeps main's `HOST` — harmless: settings resolve
@@ -121,9 +130,13 @@ if tmux has-session -t $SESSION_NAME 2>/dev/null; then
     exit 0
 fi
 
-# 3. Portless Initialization
+# 3. Portless Initialization. Port 443 and CA trust are one-time setup:
+#    sudo env "PATH=$PATH" portless proxy start && sudo env "PATH=$PATH" portless trust
 portless proxy start
-portless trust
+if ! ss -tln | grep -q ':443 '; then
+    echo "WARNING: portless is not on 443 — URLs will include a port (e.g. :1355)."
+    echo "Once per machine: portless proxy stop && sudo env \"PATH=$PATH\" portless proxy start"
+fi
 
 # 4. Dynamic Port Detection (prefers portless-injected $PORT, else starts at 8000)
 PORT=${PORT:-8000}
@@ -138,6 +151,21 @@ VENV_CMD=""
 ```
 
 ---
+
+> **Port 443 needs root.** Without elevated permissions portless falls back to
+> `1355` and every URL carries a port (`https://app.localhost:1355`), which also
+> changes the CSRF `Origin`. Run once per machine:
+>
+> ```bash
+> portless proxy stop
+> sudo env "PATH=$PATH" portless proxy start
+> sudo env "PATH=$PATH" portless trust
+> ```
+>
+> `sudo portless` alone fails with *command not found* when portless was installed
+> with nvm or another user-managed Node (sudo uses its own `PATH`). Passing
+> `PATH` through fixes it and keeps the routes registered as your user. `dev.sh`
+> warns when 443 is not listening.
 
 ## 🏗️ Case Studies
 
