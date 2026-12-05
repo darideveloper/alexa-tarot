@@ -1,5 +1,13 @@
 # alexa-tarot
 
+<!-- daridev:start -->
+- odoo_project: alexa-tarot
+- odoo_stage_done: Sprint Complete
+- card_tag: django
+- card_tag_extra: ai
+- deploy_url: skip
+<!-- daridev:end -->
+
 Tarotista por WhatsApp: Django receives GoWA webhooks, sells a consultation, delivers it in
 text and remembers each client. Architecture and phases: `docs/plan-arquitectura.md`. Setup
 guides: `docs/django/` (subset of the reusable template; see its index).
@@ -48,6 +56,16 @@ Allowed bases/helpers: `django.test.TestCase`, `django.test.RequestFactory`, `dj
 - **Env contract:** any add/rename/delete of an `os.getenv(...)` key in `project/settings.py` must
   update `.env.dev.example` and `.env.prod.example` in the same change. `manage.py check_env` enforces it.
 - **Migrations:** commit them; `start.sh` runs `makemigrations --check`, so a missing one fails the deploy.
+
+## Workflow
+
+Board: Odoo project `alexa-tarot`. The phase skills are global (`~/.agents/skills/daridev-*`),
+invoked as `/daridev-*`; this file only carries the config they read.
+
+- Phases: `/daridev-plan` → `/daridev-pair` → `/daridev-review` → `/daridev-archive`, with
+  `daridev-status` closing each one.
+- Memory: `docs/records/` (`spec.md`, `log.md`, `evidence/`), created by the phase that first needs it.
+- Lasting decisions: one ADR per file in `docs/decisions/NNNN-<slug>.md`.
 
 ## Docs
 
