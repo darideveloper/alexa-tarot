@@ -1,5 +1,9 @@
 import json
+import random
+import tempfile
 from datetime import datetime, timedelta
+from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
@@ -9,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core.models import Agent, Conversation, Job, Message, Product, Reading
-from core.services import gowa
+from core.services import deck, gowa
 from core.services.queue import next_run_at
 
 SECRET = "test-secret"
@@ -799,3 +803,112 @@ class ScheduleTests(TestCase):
         self.agent.hours_end = 8
         with self.assertRaises(ValidationError):
             self.agent.full_clean()
+
+
+class DeckTests(TestCase):
+    def test_rejects_a_malformed_card(self):
+        card = {
+            "name": "As de Copas",
+            "arcana": "menor",
+            "suit": "copas",
+            "rank": "01",
+            "keywords": ["amor"],
+            "meaning": "",
+            "reversed_keywords": ["bloqueo"],
+            "reversed_meaning": "algo que no fluye",
+        }
+        with self.assertRaises(deck.DeckError):
+            deck._validate_card("copas-01", card)
+
+    def test_majors_are_complete(self):
+        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        majors = {
+            card_id: card
+            for card_id, card in data.items()
+            if card.get("arcana") == "mayor"
+        }
+        self.assertEqual(len(majors), 22)
+        self.assertEqual(
+            sorted(card["number"] for card in majors.values()), list(range(22))
+        )
+        for card_id, card in majors.items():
+            deck._validate_card(card_id, card)
+
+    def test_minors_are_14_per_suit(self):
+        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        minors = {
+            card_id: card
+            for card_id, card in data.items()
+            if card.get("arcana") == "menor"
+        }
+        self.assertEqual(len(minors), 56)
+        for suit in deck.SUITS:
+            cards = {
+                card_id: card
+                for card_id, card in minors.items()
+                if card.get("suit") == suit
+            }
+            self.assertEqual(len(cards), 14, suit)
+            self.assertEqual(
+                sorted(card["rank"] for card in cards.values()),
+                sorted(deck.RANKS),
+            )
+        for card_id, card in minors.items():
+            deck._validate_card(card_id, card)
+
+    def test_rejects_a_duplicated_card_id(self):
+        text = deck.DECK_PATH.read_text(encoding="utf-8")
+        duplicate = (
+            ',\n  "mayor-00-loco": {"name": "Duplicado", "arcana": "mayor", '
+            '"number": 0, "keywords": ["x"], "meaning": "x", '
+            '"reversed_keywords": ["x"], "reversed_meaning": "x"}\n}\n'
+        )
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".json", delete=False, encoding="utf-8"
+        ) as handle:
+            handle.write(text[:-2] + duplicate)
+            name = handle.name
+        self.addCleanup(Path(name).unlink)
+        with patch.object(deck, "DECK_PATH", Path(name)):
+            with self.assertRaises(deck.DeckError):
+                deck.load()
+
+
+class DrawTests(TestCase):
+    def test_each_shape_draws_unique_cards_with_positions_and_orientation(self):
+        self.assertEqual(
+            {shape: len(positions) for shape, positions in deck.SHAPES.items()},
+            {"muestra": 1, "sino": 3, "consulta": 5, "larga": 7, "amor": 6},
+        )
+        catalog = deck.load()
+        rng = random.Random(7)
+        for shape, positions in deck.SHAPES.items():
+            drawn = deck.draw(shape, rng)
+            self.assertEqual([card["position"] for card in drawn], positions)
+            ids = [card["id"] for card in drawn]
+            self.assertEqual(len(ids), len(set(ids)))
+            for card in drawn:
+                self.assertIn(card["id"], catalog)
+                self.assertIsInstance(card["reversed"], bool)
+        first = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
+        second = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
+        self.assertEqual(first, second)
+
+
+class CommandTests(TestCase):
+    def test_deck_command_prints_a_card(self):
+        out = StringIO()
+        call_command("deck", card="mayor-00-loco", stdout=out)
+        text = out.getvalue()
+        self.assertIn("El Loco", text)
+        self.assertIn("A favor", text)
+        self.assertIn("Invertida", text)
+
+    def test_draw_command_is_deterministic_with_seed(self):
+        first = StringIO()
+        call_command("draw", shape="amor", seed=7, stdout=first)
+        second = StringIO()
+        call_command("draw", shape="amor", seed=7, stdout=second)
+        self.assertEqual(first.getvalue(), second.getvalue())
+        self.assertIn("Tú en la relación", first.getvalue())
+        self.assertIn("Hacia dónde va", first.getvalue())
