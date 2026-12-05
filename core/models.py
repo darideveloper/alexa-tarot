@@ -12,7 +12,7 @@ class Agent(models.Model):
     name = models.CharField("nombre público", max_length=80)
     persona_prompt = models.TextField(
         "prompt de personalidad",
-        help_text="Se edita desde el panel. Cada guardado conserva una versión anterior.",
+        help_text="Se edita desde el dashboard. Cada guardado conserva una versión anterior.",
     )
     reading_prompt = models.TextField("prompt de lectura")
     model = models.CharField(

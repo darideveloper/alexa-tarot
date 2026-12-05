@@ -55,7 +55,7 @@ La unidad que se vende **no es la carta, es la pregunta**. Eso define tres cosas
 | **Consulta larga** | preguntas | 5 | 7 | $299 | nombre + fecha + 5 preguntas |
 | **Lectura de amor** | narrativa | 0 | 6 | $399 | nombre + fecha + situación + 1 pregunta |
 
-Precios: escalera de ejemplo, editable en el panel. La relación importa más que el número: la larga debe sentirse el mejor negocio (~1,55×) y el sí/no es la puerta de entrada (~0,65×).
+Precios: escalera de ejemplo, editable en el dashboard. La relación importa más que el número: la larga debe sentirse el mejor negocio (~1,55×) y el sí/no es la puerta de entrada (~0,65×).
 
 ### 2.2 Consulta (3 preguntas) — el producto core
 
@@ -121,7 +121,7 @@ No se puede repetir aunque pasen meses. No cuenta contra nada más, porque en pa
 - Sesión de 24 h desde el pago: lo no usado se pierde.
 - Sin tope de compras diarias en productos pagados.
 - Memoria por cliente: historial en DB + resumen rodante + ficha de estado.
-- Panel para ver chats, marcar pagado, tomar control, editar personalidad, ver lecturas y métricas.
+- Dashboard para ver chats, marcar pagado, tomar control, editar personalidad, ver lecturas y métricas.
 - Portero anti-inyección condicional.
 - Aviso a tu WhatsApp cuando una sesión pagada lleva 2 h sin empezar.
 
@@ -146,7 +146,7 @@ No se puede repetir aunque pasen meses. No cuenta contra nada más, porque en pa
 | # | Decisión | Valor |
 |---|---|---|
 | 1 | Canal | GoWA no oficial, número nuevo, instancia existente |
-| 2 | Confirmación de pago | Manual, en el panel |
+| 2 | Confirmación de pago | Manual, en el dashboard |
 | 3 | Captura de pantalla | **No entra al chat**; se verifica en Mercado Pago |
 | 4 | Memoria | Historial completo en DB + resumen rodante + ficha de estado |
 | 5 | Tope de compras | Ninguno en pagados; la muestra es una sola vez |
@@ -160,7 +160,7 @@ No se puede repetir aunque pasen meses. No cuenta contra nada más, porque en pa
 | 13 | Horario | 08:00–22:00; fuera de horario no responde hasta la mañana |
 | 14 | Volumen | < 50 conversaciones/día |
 | 15 | Loop | Django; n8n solo avisos y cron |
-| 16 | Panel | Django admin + acciones a medida |
+| 16 | Dashboard | Django admin + acciones a medida |
 | 17 | Ventana de sesión | 24 h desde el pago |
 | 18 | Precios | Escalera de ejemplo (129 / 199 / 299 / 399) |
 
@@ -217,7 +217,7 @@ Seis tablas. Nada más.
 class Agent(models.Model):
     slug            = SlugField(unique=True)
     name            = CharField()                 # nombre público de la tarotista
-    persona_prompt  = TextField()                 # se edita en el panel; cada cambio queda en AgentVersion
+    persona_prompt  = TextField()                 # se edita en el dashboard; cada cambio queda en AgentVersion
     reading_prompt  = TextField()
     model           = CharField(default="deepseek/deepseek-v4.1-flash")
     disclosure      = CharField(choices=["none", "on_ask", "first_contact"])
@@ -287,11 +287,11 @@ class Job(models.Model):
     last_error   = TextField(blank=True)
 ```
 
-Una `Reading` por pregunta (5 filas en la consulta larga) y una sola en amor y en la muestra. El panel las lista como historial.
+Una `Reading` por pregunta (5 filas en la consulta larga) y una sola en amor y en la muestra. El dashboard las lista como historial.
 
 ### Versión del personaje
 
-`Agent.persona_prompt` se edita desde el panel. Para no perder un prompt bueno por un clic:
+`Agent.persona_prompt` se edita desde el dashboard. Para no perder un prompt bueno por un clic:
 
 ```python
 class AgentVersion(models.Model):
@@ -304,7 +304,7 @@ Se guarda una fila en cada guardado en que el texto del prompt cambió (guardar 
 
 ### Semilla
 
-`persona_prompt` **vive en la DB desde el primer guardado**: se escribe en el panel y cada cambio deja una fila en `AgentVersion`. No hay archivo `personas/<slug>.md` ni data migration que lo lea: una sola fuente de verdad, y es la DB. La primera vez que se guarda el agente queda la versión 1.
+`persona_prompt` **vive en la DB desde el primer guardado**: se escribe en el dashboard y cada cambio deja una fila en `AgentVersion`. No hay archivo `personas/<slug>.md` ni data migration que lo lea: una sola fuente de verdad, y es la DB. La primera vez que se guarda el agente queda la versión 1.
 
 ---
 
@@ -525,12 +525,12 @@ Se guarda `[{id, name, position}]` en `Reading.cards`. Nunca se vuelve a sortear
 
 1. La Vendedora manda el link de Mercado Pago del producto elegido (uno por producto, en `Product.pay_link`).
 2. El cliente paga por fuera.
-3. Tú verificas en Mercado Pago y en el panel pulsas **Marcar pagado → producto**.
+3. Tú verificas en Mercado Pago y en el dashboard pulsas **Marcar pagado → producto**.
 4. `state = en_lectura`, `questions_total` del producto, `session_expires_at = now + 24h`.
 5. El cliente escribe → el worker abre la primera pregunta o la siguiente.
 6. Al agotar las preguntas: cierre ("si quieres profundizar en algo, aquí sigo") y `state = entregada`.
 
-**Si no escribe** (tu elección): a las 2 h, n8n consulta `GET /api/pendientes/` con token y te manda un WhatsApp con nombre, teléfono, producto y link al panel. Tú decides si esperas o fuerzas el inicio desde el admin.
+**Si no escribe** (tu elección): a las 2 h, n8n consulta `GET /api/pendientes/` con token y te manda un WhatsApp con nombre, teléfono, producto y link al dashboard. Tú decides si esperas o fuerzas el inicio desde el admin.
 
 Sin captura de pantalla en el chat: v1 se mantiene 100 % texto.
 
@@ -556,7 +556,7 @@ Sin botones ni menús: cualquier interfaz de bot grita automatización. Texto li
 
 ---
 
-## 15. Panel
+## 15. Dashboard
 
 Django admin con tres añadidos; todo lo demás es nativo.
 
@@ -713,9 +713,9 @@ Sí o no (veredictos), consulta larga (5 preguntas con coherencia), amor (intake
 - amor pide situación antes de cobrar y entrega en 5-6 burbujas;
 - una sesión de 5 no repite cartas ya usadas en la 2.
 
-### Fase 5 — Panel y métricas (medio día)
+### Fase 5 — Dashboard y métricas (medio día)
 
-Panel con las acciones, catálogo editable, historial de lecturas, métricas del día.
+Dashboard con las acciones, catálogo editable, historial de lecturas, métricas del día.
 
 **Hecho cuando:** puedes operar un día completo sin tocar la terminal.
 
@@ -735,7 +735,7 @@ Tres workflows y los dos endpoints con token.
 
 ### Definición de terminado (v1)
 
-Un cliente desconocido puede escribir, recibir la muestra, comprar cualquiera de los cuatro servicios, pagar, y recibir su lectura sin que tú toques nada excepto el botón de "pagado". Todo queda en el panel, y el histórico sobrevive a un reinicio.
+Un cliente desconocido puede escribir, recibir la muestra, comprar cualquiera de los cuatro servicios, pagar, y recibir su lectura sin que tú toques nada excepto el botón de "pagado". Todo queda en el dashboard, y el histórico sobrevive a un reinicio.
 
 ---
 

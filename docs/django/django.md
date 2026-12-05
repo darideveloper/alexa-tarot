@@ -22,7 +22,7 @@ Adoption decisions taken with the project plan ([plan-arquitectura.md](../plan-a
 | API | Plain Django JSON views — no DRF |
 | Local dev | `dev.sh` + portless **and** `worktree-new.sh` / `worktree-done.sh` |
 | Admin language | Spanish (`django-i18n-es-admin.md`) |
-| Seed data | No fixtures loader — persona via data migration, catalog in the panel |
+| Seed data | No fixtures loader — persona via data migration, catalog in the dashboard |
 | Media | Local/Whitenoise only; no S3, no images in v1 |
 
 Placeholders: `project` = project package, `<APP_LABEL>` = domain app, `<MODEL>` = model. The plan's

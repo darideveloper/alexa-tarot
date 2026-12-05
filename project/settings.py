@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
+from django.templatetags.static import static
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv
@@ -171,18 +172,45 @@ GOWA_PASSWORD = os.getenv("GOWA_PASSWORD", "")
 GOWA_WEBHOOK_SECRET = os.getenv("GOWA_WEBHOOK_SECRET", "")
 
 # --- Admin (Unfold) -------------------------------------------------------
-# Explicit navigation: the panel is six models and one operator. Add a link
+# Explicit navigation: the dashboard is six models and one operator. Add a link
 # when a model is added; no template override to keep in sync with Unfold.
 UNFOLD = {
-    "SITE_TITLE": "Tarot — Panel",
-    "SITE_HEADER": "Tarot",
-    "SITE_SUBHEADER": "Panel de operación",
+    "SITE_TITLE": "Alexa Tarot — Dashboard",
+    "SITE_HEADER": "Alexa Tarot",
+    "SITE_SUBHEADER": "Dashboard de operación",
     "SITE_URL": "/",
     "SITE_SYMBOL": "auto_awesome",
+    # Favicon only: header/subheader stay visible (SITE_LOGO would replace them).
+    "SITE_FAVICONS": [
+        {
+            "rel": "icon",
+            "sizes": "32x32",
+            "type": "image/png",
+            "href": lambda request: static("favicon.png"),
+        },
+    ],
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": False,
     "ENVIRONMENT": "utils.callbacks.environment_callback",
     "THEME": "light",
+    # Admin assets on every page (Unfold's index bypasses admin/base_site.html).
+    "STYLES": [lambda request: static("css/style.css")],
+    # Brand blue (~#0066FF), same scale as the services dashboard.
+    "COLORS": {
+        "primary": {
+            "50": "oklch(0.97 0.03 261)",
+            "100": "oklch(0.92 0.05 261)",
+            "200": "oklch(0.85 0.09 261)",
+            "300": "oklch(0.75 0.14 261)",
+            "400": "oklch(0.66 0.19 261)",
+            "500": "oklch(0.56 0.24 261)",  # ~#0066FF
+            "600": "oklch(0.50 0.21 261)",
+            "700": "oklch(0.44 0.18 261)",
+            "800": "oklch(0.36 0.14 261)",
+            "900": "oklch(0.29 0.10 261)",
+            "950": "oklch(0.22 0.07 261)",
+        },
+    },
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": True,

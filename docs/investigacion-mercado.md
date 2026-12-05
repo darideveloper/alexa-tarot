@@ -106,7 +106,7 @@ Dónde y cómo captan: TikTok "pick a card" en directo, Instagram, YouTube, grup
 ### F4 · Entrevistas — 6 compradores + 4 profesionales — 4 días
 - Compradores: 30 min, semiestructurada, sobre la última vez que pagaron. Preguntar por el momento, el precio, qué les decepcionó y qué les haría pagar el doble.
 - Profesionales: tarotistas con negocio online (y si se puede, alguien que haya trabajado en líneas 806). Aquí sale el dato que no está publicado: márgenes, no-shows, clientes problemáticos, qué pasa con Hacienda.
-- Reclutar por comunidades y por DM, no por panel (el panel te trae curiosos).
+- Reclutar por comunidades y por DM, no por dashboard (el dashboard te trae curiosos).
 
 Salida: 10 transcripciones + mapa de disparadores y objeciones.
 

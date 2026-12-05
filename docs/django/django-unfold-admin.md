@@ -402,6 +402,8 @@ Django's `filter_horizontal`/`filter_vertical` widgets inject a `<p class="helpt
 
 Override `project/templates/admin/base_site.html` (canonical name — never `base.html`) to inject SimpleMDE and other custom assets. To ensure Unfold's sticky bottom bar and responsive layout logic are preserved, always extend `"admin/base.html"` instead of the internal layout directly. Load `range_date_filter_es.js` here only for Spanish opt-in projects.
 
+> **Unfold 0.77.1 note — `base_site.html` does not cover the index.** `unfold/templates/admin/index.html` extends `admin/base.html` directly, so a `base_site.html` override is skipped on the dashboard. For assets that must load on **every** page use `UNFOLD["STYLES"]` / `UNFOLD["SCRIPTS"]` (callables or paths, rendered by `unfold/layouts/skeleton.html`); keep `base_site.html` only for overrides that affect changelists and change forms. Verified against the installed package.
+
 ### project/templates/admin/base_site.html
 ```html
 {% extends "admin/base.html" %} {% load static %} {% block extrahead %}
