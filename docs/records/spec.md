@@ -11,7 +11,7 @@ this file wins.
 
 | # | Card | Depends on | Outcome |
 |---|---|---|---|
-| 1 | `tarot-deck` | — | 78 RWS cards in `data/deck.json`, the five draw shapes and the inspection commands |
+| 1 | `tarot-deck` | — | 78 Marseille cards in `data/deck.json`, the five draw shapes and the inspection commands |
 | 2 | `core-reading-terminal` | 1 | A question returns a real reading in the terminal, fake or real model |
 | 3 | `agent-persona-crisis` | — | The tarotista has a name, a voice and a crisis protocol |
 | 4 | `sample-whatsapp` | 2, 3 | A stranger gets the free sample once, on a real number |
@@ -26,7 +26,7 @@ Cards 6, 7 and 8 are peers; 1 → 2 → 4 → 5 is a hard chain, with persona (3
 
 - Incremental, inside-out: the value core first, then channel, money, products,
   dashboard, ops. Each card is demonstrable on its own.
-- The deck is 78 RWS Spanish cards, upright and reversed, in `data/deck.json` with stable ids; `tarot-deck` ships it before the reading core.
+- The deck is 78 Marseille Spanish cards, upright and reversed, in `data/deck.json` with stable ids after the Marseille rebuild (ADR 0002); `tarot-deck` ships it before the reading core.
 - The free sample goes first: 1 question, 1 card, free once per phone forever.
 - No money until the paid consulta card; the sample carries the first vertical slice.
 - The dashboard is ignored until its card. Every operator action exists as a

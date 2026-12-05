@@ -483,16 +483,18 @@ Por qué no siempre encendido: cada "hola" pagaría una segunda llamada. Y el ri
 
 ```json
 {
-  "mago": {
-    "name": "El Mago",
+  "bateleur": {
+    "name": "El Bateleur",
     "arcana": "mayor",
-    "keywords": ["voluntad", "iniciativa", "manifestación"],
-    "meaning": "Tienes los recursos, pero no los estás usando..."
+    "keywords": ["voluntad", "iniciativa", "recursos"],
+    "meaning": "Tienes los recursos, pero no los estás usando...",
+    "lean": "si",
+    "reversed_lean": "no"
   }
 }
 ```
 
-78 entradas. Se inyectan **solo las cartas que salieron**, con su posición. El modelo no recuerda significados ni inventa cartas: las recibe.
+78 entradas. Se inyectan **solo las cartas que salieron**, con su posición. El modelo no recuerda significados ni inventa cartas: las recibe. Cada carta trae `lean` y `reversed_lean` (`si`, `no`, `depende`): es el punto de partida del veredicto en una pregunta cerrada, no la respuesta entera.
 
 Sorteo:
 

@@ -16,6 +16,7 @@ RANKS = (
     "01", "02", "03", "04", "05", "06", "07", "08", "09", "10",
     "sota", "caballo", "reina", "rey",
 )
+LEANS = ("si", "no", "depende")
 TOTAL_CARDS = 78
 MAJOR_CARDS = 22
 SUIT_CARDS = 14
@@ -42,6 +43,9 @@ def _validate_card(card_id, card):
             _fail(card_id, f"missing {field}")
         if not all(isinstance(word, str) and word.strip() for word in value):
             _fail(card_id, f"empty word in {field}")
+    for field in ("lean", "reversed_lean"):
+        if card.get(field) not in LEANS:
+            _fail(card_id, f"missing or unknown {field}")
     arcana = card.get("arcana")
     if arcana == "mayor":
         number = card.get("number")
