@@ -22,7 +22,10 @@ ENV = os.getenv("ENV", "dev")
 # override=True so project config wins over shell-injected variables.
 load_dotenv(BASE_DIR / f".env.{ENV}", override=True)
 
-SECRET_KEY = os.getenv("SECRET_KEY")
+# The test runner needs a key even on a fresh checkout (the real .env files are
+# gitignored). This value is never used outside `manage.py test`.
+IS_TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+SECRET_KEY = os.getenv("SECRET_KEY") or ("test-only-secret-" + "0" * 40 if IS_TESTING else None)
 
 # Compare case-insensitively: `DEBUG=true` under `== "True"` silently means False.
 DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
@@ -111,8 +114,6 @@ TEMPLATES = [
 WSGI_APPLICATION = "project.wsgi.application"
 
 # --- Database -------------------------------------------------------------
-IS_TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
-
 if IS_TESTING:
     DATABASES = {
         "default": {

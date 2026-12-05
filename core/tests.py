@@ -600,6 +600,26 @@ class ProdGuardTests(TestCase):
                 call_command("check_prod_security")
 
 
+class LocaleTests(TestCase):
+    def test_mo_is_compiled_and_translated(self):
+        import gettext
+        from pathlib import Path
+
+        from django.conf import settings
+
+        mo = Path(settings.BASE_DIR) / "locale/es/LC_MESSAGES/django.mo"
+        self.assertTrue(mo.exists())
+        with mo.open("rb") as handle:
+            translations = gettext.GNUTranslations(handle)
+        self.assertEqual(translations.gettext("Apply Filters"), "Aplicar filtros")
+        self.assertEqual(translations.gettext("Filters"), "Filtros")
+
+
+class EnvContractTests(TestCase):
+    def test_check_env_passes(self):
+        call_command("check_env")
+
+
 class ScheduleTests(TestCase):
     def setUp(self):
         self.agent = Agent.objects.create(
