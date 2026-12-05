@@ -1,0 +1,267 @@
+"""Django settings for alexa-tarot.
+
+Template: docs/django/django-project-setup.md (Spanish admin variant).
+"""
+
+import os
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# .env is a pure selector: only ENV lives there.
+load_dotenv(BASE_DIR / ".env")
+ENV = os.getenv("ENV", "dev")
+
+# override=True so project config wins over shell-injected variables.
+load_dotenv(BASE_DIR / f".env.{ENV}", override=True)
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+# Compare case-insensitively: `DEBUG=true` under `== "True"` silently means False.
+DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
+
+# Strip and drop empties: a stray space raises DisallowedHost, an empty entry is a wildcard.
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "").split(",") if h.strip()]
+
+# portless injects PORTLESS_URL per checkout, so a copied .env.dev resolves each sibling.
+HOST = (os.getenv("PORTLESS_URL", "") or os.getenv("HOST", "")).rstrip("/")
+
+# --- Security hardening ---------------------------------------------------
+# Values live in env vars; defaults are prod-safe because DEBUG=False flips them on.
+# SECURE_PROXY_SSL_HEADER is mandatory behind Traefik/Coolify: without it
+# request.is_secure() is False and SECURE_SSL_REDIRECT becomes a redirect loop.
+# HSTS is NOT set here: the proxy already sends it (two sources, two policies).
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", str(not DEBUG)).strip().lower() == "true"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", str(not DEBUG)).strip().lower() == "true"
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", str(not DEBUG)).strip().lower() == "true"
+
+csrf_trusted = os.getenv("CSRF_TRUSTED_ORIGINS")
+if csrf_trusted and csrf_trusted != "None":
+    CSRF_TRUSTED_ORIGINS = [
+        origin.strip().rstrip("/") for origin in csrf_trusted.split(",") if origin.strip()
+    ]
+
+# Dev: a copied .env.dev must work in any sibling checkout, so accept this
+# checkout's own portless domain (already resolved into HOST).
+if DEBUG and HOST:
+    _dev_host = urlparse(HOST).hostname or ""
+    if _dev_host and _dev_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_dev_host)
+    if _dev_host.endswith(".localhost") and ".localhost" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(".localhost")
+    if "CSRF_TRUSTED_ORIGINS" in globals() and HOST not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(HOST)
+
+INSTALLED_APPS = [
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
+    "unfold.contrib.inlines",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "core",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "project.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "project" / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "project.wsgi.application"
+
+# --- Database -------------------------------------------------------------
+IS_TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+
+if IS_TESTING:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.path.join(BASE_DIR, "testing.sqlite3"),
+        }
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": os.environ.get("DB_ENGINE", "django.db.backends.sqlite3"),
+            "NAME": os.environ.get("DB_NAME", os.path.join(BASE_DIR, "db.sqlite3")),
+            "USER": os.environ.get("DB_USER", ""),
+            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+            "HOST": os.environ.get("DB_HOST", "localhost"),
+            "PORT": os.environ.get("DB_PORT", ""),
+        }
+    }
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# --- i18n -----------------------------------------------------------------
+LANGUAGE_CODE = "es"
+TIME_ZONE = "America/Mexico_City"
+USE_I18N = True
+USE_TZ = True
+
+DATE_FORMAT = "d/m/Y"
+TIME_FORMAT = "H:i"
+DATETIME_FORMAT = f"{DATE_FORMAT} {TIME_FORMAT}"
+
+# --- Static ---------------------------------------------------------------
+STATIC_URL = "static/"
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+
+staticfiles_backend = (
+    "django.contrib.staticfiles.storage.StaticFilesStorage"
+    if IS_TESTING
+    else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": staticfiles_backend},
+}
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Redirects ------------------------------------------------------------
+LOGIN_REDIRECT_URL = "/admin/"
+LOGOUT_REDIRECT_URL = "/admin/"
+
+# --- GoWA (WhatsApp channel) ---------------------------------------------
+GOWA_BASE_URL = os.getenv("GOWA_BASE_URL", "").rstrip("/")
+GOWA_USER = os.getenv("GOWA_USER", "")
+GOWA_PASSWORD = os.getenv("GOWA_PASSWORD", "")
+GOWA_WEBHOOK_SECRET = os.getenv("GOWA_WEBHOOK_SECRET", "")
+
+# --- Admin (Unfold) -------------------------------------------------------
+# Explicit navigation: the panel is six models and one operator. Add a link
+# when a model is added; no template override to keep in sync with Unfold.
+UNFOLD = {
+    "SITE_TITLE": "Tarot — Panel",
+    "SITE_HEADER": "Tarot",
+    "SITE_SUBHEADER": "Panel de operación",
+    "SITE_URL": "/",
+    "SITE_SYMBOL": "auto_awesome",
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": False,
+    "ENVIRONMENT": "utils.callbacks.environment_callback",
+    "THEME": "light",
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": _("Operación"),
+                "separator": True,
+                "items": [
+                    {
+                        "title": _("Conversaciones"),
+                        "icon": "forum",
+                        "link": reverse_lazy("admin:core_conversation_changelist"),
+                    },
+                    {
+                        "title": _("Mensajes"),
+                        "icon": "chat",
+                        "link": reverse_lazy("admin:core_message_changelist"),
+                    },
+                    {
+                        "title": _("Lecturas"),
+                        "icon": "auto_awesome",
+                        "link": reverse_lazy("admin:core_reading_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Cola"),
+                "separator": True,
+                "items": [
+                    {
+                        "title": _("Trabajos"),
+                        "icon": "pending_actions",
+                        "link": reverse_lazy("admin:core_job_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Configuración"),
+                "separator": True,
+                "items": [
+                    {
+                        "title": _("Agentes"),
+                        "icon": "psychology",
+                        "link": reverse_lazy("admin:core_agent_changelist"),
+                    },
+                    {
+                        "title": _("Productos"),
+                        "icon": "sell",
+                        "link": reverse_lazy("admin:core_product_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Acceso"),
+                "separator": True,
+                "items": [
+                    {
+                        "title": _("Usuarios"),
+                        "icon": "person",
+                        "link": reverse_lazy("admin:auth_user_changelist"),
+                    },
+                    {
+                        "title": _("Grupos"),
+                        "icon": "group",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                ],
+            },
+        ],
+    },
+}
+
+# --- Test overrides (MUST stay last) -------------------------------------
+# The test client speaks plain HTTP; the prod HTTPS redirect would turn every
+# request into a 301 and Secure cookies cannot be set. Assigned earlier in this
+# file, so this block only works at the end.
+if IS_TESTING:
+    SECURE_SSL_REDIRECT = False
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
+    for _test_host in ("localhost", "127.0.0.1", "testserver"):
+        if _test_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_test_host)
