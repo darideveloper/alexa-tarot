@@ -15,14 +15,24 @@ class Agent(models.Model):
         help_text="Se edita desde el panel. Cada guardado conserva una versión anterior.",
     )
     reading_prompt = models.TextField("prompt de lectura")
-    model = models.CharField("modelo", max_length=120, default="deepseek/deepseek-v4.1-flash")
+    model = models.CharField(
+        "modelo",
+        max_length=120,
+        default="deepseek/deepseek-v4.1-flash",
+        help_text="Identificador del modelo en OpenRouter.",
+    )
     disclosure = models.CharField(
         "política de divulgación",
         max_length=20,
         choices=Disclosure.choices,
         default=Disclosure.NONE,
+        help_text="Qué responde cuando le preguntan si es una IA.",
     )
-    hours_start = models.PositiveSmallIntegerField("hora de inicio", default=8)
+    hours_start = models.PositiveSmallIntegerField(
+        "hora de inicio",
+        default=8,
+        help_text="Hora local de inicio; fuera del rango no responde hasta la mañana.",
+    )
     hours_end = models.PositiveSmallIntegerField("hora de fin", default=22)
     active = models.BooleanField("activo", default=True)
 
@@ -80,12 +90,31 @@ class Product(models.Model):
     slug = models.SlugField("identificador")
     name = models.CharField("nombre", max_length=80)
     kind = models.CharField("tipo", max_length=20, choices=Kind.choices, default=Kind.QUESTIONS)
-    questions = models.PositiveSmallIntegerField("preguntas", default=0)
-    cards_main = models.PositiveSmallIntegerField("cartas de la principal", default=1)
-    cards_other = models.PositiveSmallIntegerField("cartas de las demás", default=1)
+    questions = models.PositiveSmallIntegerField(
+        "preguntas",
+        default=0,
+        help_text="Preguntas incluidas; 0 en los productos narrativos.",
+    )
+    cards_main = models.PositiveSmallIntegerField(
+        "cartas de la principal",
+        default=1,
+        help_text="Cartas para la pregunta que más pesa.",
+    )
+    cards_other = models.PositiveSmallIntegerField(
+        "cartas de las demás",
+        default=1,
+        help_text="Cartas para cada pregunta secundaria.",
+    )
     price = models.DecimalField("precio", max_digits=8, decimal_places=2)
-    pay_link = models.URLField("link de pago", blank=True)
-    intake = models.JSONField("datos de entrada", default=list, blank=True)
+    pay_link = models.URLField(
+        "link de pago", blank=True, help_text="Link de Mercado Pago de este producto."
+    )
+    intake = models.JSONField(
+        "datos de entrada",
+        default=list,
+        blank=True,
+        help_text="Campos que se piden antes de cobrar (lista JSON).",
+    )
     active = models.BooleanField("activo", default=True)
 
     class Meta:
@@ -117,10 +146,19 @@ class Conversation(models.Model):
     state = models.CharField(
         "estado", max_length=20, choices=State.choices, default=State.NEW, db_index=True
     )
-    summary = models.TextField("resumen rodante", blank=True)
+    summary = models.TextField(
+        "resumen rodante", blank=True, help_text="Resumen rodante que se inyecta al prompt."
+    )
     last_inbound_at = models.DateTimeField("último mensaje entrante", default=timezone.now)
-    human_mode = models.BooleanField("modo humano", default=False)
-    sample_used_at = models.DateTimeField("muestra usada", null=True, blank=True)
+    human_mode = models.BooleanField(
+        "modo humano", default=False, help_text="Pausa el bot: los mensajes los contestas tú."
+    )
+    sample_used_at = models.DateTimeField(
+        "muestra usada",
+        null=True,
+        blank=True,
+        help_text="La muestra gratis es una sola vez por número, para siempre.",
+    )
     product = models.ForeignKey(
         Product,
         on_delete=models.SET_NULL,
@@ -131,7 +169,12 @@ class Conversation(models.Model):
     )
     questions_total = models.PositiveSmallIntegerField("preguntas totales", default=0)
     questions_used = models.PositiveSmallIntegerField("preguntas usadas", default=0)
-    session_expires_at = models.DateTimeField("vence la sesión", null=True, blank=True)
+    session_expires_at = models.DateTimeField(
+        "vence la sesión",
+        null=True,
+        blank=True,
+        help_text="24 h desde el pago; lo no usado se pierde.",
+    )
     paid_at = models.DateTimeField("pagado", null=True, blank=True)
     last_session_at = models.DateTimeField("última lectura", null=True, blank=True)
 
@@ -196,10 +239,20 @@ class Reading(models.Model):
         verbose_name="producto",
         help_text="Vacío en la muestra gratis.",
     )
-    question_index = models.PositiveSmallIntegerField("número de pregunta", default=0)
+    question_index = models.PositiveSmallIntegerField(
+        "número de pregunta",
+        default=0,
+        help_text="1..N; 0 en los productos narrativos.",
+    )
     question = models.TextField("pregunta", blank=True)
     cards = models.JSONField("cartas", default=list, blank=True)
-    verdict = models.CharField("veredicto", max_length=20, choices=Verdict.choices, blank=True)
+    verdict = models.CharField(
+        "veredicto",
+        max_length=20,
+        choices=Verdict.choices,
+        blank=True,
+        help_text="Solo en sí/no; nunca dos veredictos contradictorios.",
+    )
     bubbles = models.JSONField("burbujas", default=list, blank=True)
     delivered_at = models.DateTimeField("entregada", null=True, blank=True)
     created_at = models.DateTimeField("creada", auto_now_add=True)
@@ -239,7 +292,9 @@ class Job(models.Model):
     status = models.CharField(
         "estado", max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True
     )
-    attempts = models.PositiveSmallIntegerField("intentos", default=0)
+    attempts = models.PositiveSmallIntegerField(
+        "intentos", default=0, help_text="Reintentos; al quinto pasa a fallido."
+    )
     last_error = models.TextField("último error", blank=True)
     created_at = models.DateTimeField("creado", auto_now_add=True)
 
