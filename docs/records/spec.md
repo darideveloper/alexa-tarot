@@ -1,0 +1,63 @@
+# Spec — alexa-tarot (working plan)
+
+Updated: 2026-12-05
+
+This file is the order of work. It supersedes the phase order in
+`docs/plan-arquitectura.md` §21; the rest of that document (catalog, data model,
+pipeline, deck, realism, security) still holds. If the two disagree on sequence,
+this file wins.
+
+## Delivery order
+
+| # | Card | Depends on | Outcome |
+|---|---|---|---|
+| 1 | `core-reading-terminal` | — | A question returns a real reading in the terminal, fake or real model |
+| 2 | `agent-persona-crisis` | — | The tarotista has a name, a voice and a crisis protocol |
+| 3 | `sample-whatsapp` | 1, 2 | A stranger gets the free sample once, on a real number |
+| 4 | `paid-consulta` | 3 | Mark paid from the terminal and deliver three coherent questions in 24 h |
+| 5 | `other-products` | 4 | Binary, long consulta and love narrative as configuration |
+| 6 | `dashboard-operation` | 4 | A day runs with no terminal |
+| 7 | `ops-alerts` | 4 | Unstarted sessions and failed sends reach your phone |
+
+Cards 5, 6 and 7 are peers; 1 → 2 → 3 → 4 is a hard chain.
+
+## Decisions taken on 2026-12-05
+
+- Incremental, inside-out: the value core first, then channel, money, products,
+  dashboard, ops. Each card is demonstrable on its own.
+- The deck is 78 Spanish cards, no reversals, in `data/deck.json` with stable ids.
+- The free sample goes first: 1 question, 1 card, free once per phone forever.
+- No money until the paid consulta card; the sample carries the first vertical slice.
+- The dashboard is ignored until its card. Every operator action exists as a
+  `manage.py` command first, and the admin calls the same service function later.
+- The reading core is DB-free: `manage.py chat` prints bubbles and stores nothing.
+  Persistence of a `Reading` starts with the delivery cards.
+- `OPENROUTER_API_KEY` arrives before the reading core card; the key is added to
+  settings and both env examples in that same card.
+- Persona: three drafted candidates in Spanish, the owner picks one, and the owner
+  picks the disclosure policy. No default guess.
+
+## Rules every card inherits
+
+- One door: `handle_inbound(conversation, text, now, llm)` owns state transitions.
+  Webhook, worker and terminal are drivers, never logic.
+- `Channel` protocol with a console adapter and a GoWA adapter; GoWA parsing and
+  sending stay in `core/services/gowa.py`.
+- `now` and `rng` are injected arguments so time and draws are testable.
+- Every LLM call has a `--fake` path; the default suite never touches the network.
+- Tests: Django runner only, `venv/bin/python manage.py test`. No pytest.
+- Identifiers and docstrings in English; everything the client reads is Spanish.
+- New env keys update `.env.dev.example` and `.env.prod.example` in the same change.
+
+## Still open
+
+- Disclosure policy (plan §22.1) — decided at `agent-persona-crisis` p5.
+- Tarotista name and biography — `agent-persona-crisis` p3.
+- Crisis protocol text and resources — `agent-persona-crisis` p4.
+- The two above block `sample-whatsapp`.
+
+## Board
+
+Odoo project `alexa-tarot`. Stages: Backlog, Sprint Backlog, Sprint in Progress,
+Sprint Complete. Each card carries the frozen line `daridev: card/<slug>`, the tags
+`django`, `ai` and `agent`, and one subtask per step.
