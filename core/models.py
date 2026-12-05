@@ -1,5 +1,5 @@
-from django.core.validators import MaxValueValidator
-from django.db import models
+from django.core.validators import MaxValueValidator, RegexValidator
+from django.db import models, transaction
 from django.utils import timezone
 
 
@@ -59,6 +59,10 @@ class Agent(models.Model):
 
         Restoring is copying a row from the read-only inline back into the field.
         """
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "persona_prompt" not in update_fields:
+            return super().save(*args, **kwargs)
+
         previous = None
         if self.pk:
             previous = (
@@ -66,9 +70,10 @@ class Agent(models.Model):
                 .values_list("persona_prompt", flat=True)
                 .first()
             )
-        super().save(*args, **kwargs)
-        if previous != self.persona_prompt:
-            AgentVersion.objects.create(agent=self, prompt=self.persona_prompt)
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if self.persona_prompt and previous != self.persona_prompt:
+                AgentVersion.objects.create(agent=self, prompt=self.persona_prompt)
 
 
 
@@ -82,7 +87,7 @@ class AgentVersion(models.Model):
     class Meta:
         verbose_name = "versión de personalidad"
         verbose_name_plural = "versiones de personalidad"
-        ordering = ["-created_at"]
+        ordering = ["-created_at", "-id"]
 
     def __str__(self):
         return f"{self.agent.name} · {timezone.localtime(self.created_at):%d/%m/%Y %H:%M}"
@@ -132,6 +137,18 @@ class Product(models.Model):
         verbose_name_plural = "productos"
         unique_together = [("agent", "slug")]
         ordering = ["agent", "price"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0), name="product_price_non_negative"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(kind="narrative", questions=0)
+                    | models.Q(kind__in=["questions", "binary"], questions__gt=0)
+                ),
+                name="product_kind_questions_coherent",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.name} · ${self.price}"
@@ -149,7 +166,13 @@ class Conversation(models.Model):
     agent = models.ForeignKey(
         Agent, on_delete=models.CASCADE, related_name="conversations", verbose_name="agente"
     )
-    phone = models.CharField("teléfono", max_length=20, db_index=True)
+    phone = models.CharField(
+        "teléfono",
+        max_length=20,
+        db_index=True,
+        validators=[RegexValidator(r"^\d{8,20}$", "E.164 sin +: solo dígitos, 8–20.")],
+        help_text="E.164 sin el signo +.",
+    )
     name = models.CharField("nombre", max_length=80, blank=True)
     birthdate = models.DateField("fecha de nacimiento", null=True, blank=True)
     situation = models.TextField("situación", blank=True)
@@ -197,7 +220,7 @@ class Conversation(models.Model):
         verbose_name = "conversación"
         verbose_name_plural = "conversaciones"
         unique_together = [("agent", "phone")]
-        ordering = ["-last_inbound_at"]
+        ordering = ["-last_inbound_at", "-id"]
         indexes = [models.Index(fields=["agent", "-last_inbound_at"])]
 
     def __str__(self):
@@ -229,7 +252,8 @@ class Message(models.Model):
     class Meta:
         verbose_name = "mensaje"
         verbose_name_plural = "mensajes"
-        ordering = ["created_at"]
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["conversation", "created_at"])]
 
     def __str__(self):
         return f"{self.get_direction_display()}: {self.body[:60]}"
@@ -260,7 +284,10 @@ class Reading(models.Model):
         help_text="1..N; 0 en los productos narrativos.",
     )
     question = models.TextField("pregunta", blank=True)
-    cards = models.JSONField("cartas", default=list, blank=True)
+    cards = models.JSONField(
+        "cartas",
+        help_text="Lista [{id, name, position}] de las cartas sorteadas.",
+    )
     verdict = models.CharField(
         "veredicto",
         max_length=20,
@@ -275,10 +302,15 @@ class Reading(models.Model):
     class Meta:
         verbose_name = "lectura"
         verbose_name_plural = "lecturas"
-        ordering = ["-created_at"]
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["conversation", "-created_at"])]
 
     def __str__(self):
-        return f"{self.conversation.name or self.conversation.phone} · pregunta {self.question_index}"
+        who = self.conversation.name or self.conversation.phone
+        if self.question_index == 0:
+            kind = "muestra" if self.product_id is None else "lectura narrativa"
+            return f"{who} · {kind}"
+        return f"{who} · pregunta {self.question_index}"
 
 
 class Job(models.Model):
@@ -303,9 +335,9 @@ class Job(models.Model):
         verbose_name="conversación",
     )
     payload = models.JSONField("carga", default=dict, blank=True)
-    run_at = models.DateTimeField("ejecutar a las", default=timezone.now, db_index=True)
+    run_at = models.DateTimeField("ejecutar a las", default=timezone.now)
     status = models.CharField(
-        "estado", max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True
+        "estado", max_length=20, choices=Status.choices, default=Status.PENDING
     )
     started_at = models.DateTimeField("iniciado", null=True, blank=True)
     attempts = models.PositiveSmallIntegerField(
@@ -317,8 +349,15 @@ class Job(models.Model):
     class Meta:
         verbose_name = "trabajo"
         verbose_name_plural = "trabajos"
-        ordering = ["run_at"]
+        ordering = ["run_at", "id"]
         indexes = [models.Index(fields=["status", "run_at"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["conversation", "kind"],
+                condition=models.Q(status="pending"),
+                name="one_pending_per_kind",
+            )
+        ]
 
     def __str__(self):
         return f"{self.get_kind_display()} · {self.get_status_display()}"

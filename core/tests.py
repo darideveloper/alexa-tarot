@@ -8,7 +8,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Agent, Conversation, Job, Message
+from core.models import Agent, Conversation, Job, Message, Product, Reading
 from core.services import gowa
 from core.services.queue import next_run_at
 
@@ -475,6 +475,81 @@ class AdminFilterTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
+
+class ModelInvariantTests(TestCase):
+    def setUp(self):
+        self.agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+
+    def test_update_fields_without_prompt_does_not_version(self):
+        self.agent.persona_prompt = "v2"
+        self.agent.save(update_fields=["name"])
+
+        self.agent.refresh_from_db()
+        self.assertEqual(self.agent.persona_prompt, "p")
+        self.assertEqual(self.agent.versions.count(), 1)
+
+    def test_empty_prompt_is_not_versioned(self):
+        agent = Agent.objects.create(
+            slug="otra", name="Otra", persona_prompt="", reading_prompt="r"
+        )
+        self.assertEqual(agent.versions.count(), 0)
+
+        agent.persona_prompt = "v1"
+        agent.save()
+        self.assertEqual(agent.versions.count(), 1)
+
+    def test_product_price_cannot_be_negative(self):
+        from django.core.exceptions import ValidationError
+
+        product = Product(agent=self.agent, slug="p", name="P", questions=1, price="-1")
+        with self.assertRaises(ValidationError):
+            product.full_clean()
+
+    def test_product_kind_questions_must_be_coherent(self):
+        from django.core.exceptions import ValidationError
+
+        bad_questions = Product(agent=self.agent, slug="a", name="A", kind="questions", questions=0, price="1")
+        with self.assertRaises(ValidationError):
+            bad_questions.full_clean()
+
+        bad_narrative = Product(agent=self.agent, slug="b", name="B", kind="narrative", questions=3, price="1")
+        with self.assertRaises(ValidationError):
+            bad_narrative.full_clean()
+
+    def test_phone_must_be_e164_digits(self):
+        from django.core.exceptions import ValidationError
+
+        conversation = Conversation(agent=self.agent, phone="ablo")
+        with self.assertRaises(ValidationError):
+            conversation.full_clean()
+
+    def test_reading_str_for_sample_and_narrative(self):
+        conversation = Conversation.objects.create(
+            agent=self.agent, phone="5215512345678"
+        )
+        sample = Reading(conversation=conversation, cards=[{"id": "mago"}])
+        self.assertIn("muestra", str(sample))
+
+        product = Product.objects.create(
+            agent=self.agent, slug="amor", name="Amor", kind="narrative", questions=0, price="399"
+        )
+        narrative = Reading(conversation=conversation, product=product, cards=[{"id": "mago"}])
+        self.assertIn("lectura narrativa", str(narrative))
+
+    def test_second_pending_job_is_rejected(self):
+        from django.db import IntegrityError, transaction
+
+        conversation = Conversation.objects.create(
+            agent=self.agent, phone="5215512345678"
+        )
+        Job.objects.create(kind=Job.Kind.RESPOND, conversation=conversation)
+
+        with transaction.atomic():
+            with self.assertRaises(IntegrityError):
+                Job.objects.create(kind=Job.Kind.RESPOND, conversation=conversation)
 
 
 class ScheduleTests(TestCase):
