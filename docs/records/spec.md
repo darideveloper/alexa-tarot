@@ -11,21 +11,22 @@ this file wins.
 
 | # | Card | Depends on | Outcome |
 |---|---|---|---|
-| 1 | `core-reading-terminal` | — | A question returns a real reading in the terminal, fake or real model |
-| 2 | `agent-persona-crisis` | — | The tarotista has a name, a voice and a crisis protocol |
-| 3 | `sample-whatsapp` | 1, 2 | A stranger gets the free sample once, on a real number |
-| 4 | `paid-consulta` | 3 | Mark paid from the terminal and deliver three coherent questions in 24 h |
-| 5 | `other-products` | 4 | Binary, long consulta and love narrative as configuration |
-| 6 | `dashboard-operation` | 4 | A day runs with no terminal |
-| 7 | `ops-alerts` | 4 | Unstarted sessions and failed sends reach your phone |
+| 1 | `tarot-deck` | — | 78 RWS cards in `data/deck.json`, the five draw shapes and the inspection commands |
+| 2 | `core-reading-terminal` | 1 | A question returns a real reading in the terminal, fake or real model |
+| 3 | `agent-persona-crisis` | — | The tarotista has a name, a voice and a crisis protocol |
+| 4 | `sample-whatsapp` | 2, 3 | A stranger gets the free sample once, on a real number |
+| 5 | `paid-consulta` | 4 | Mark paid from the terminal and deliver three coherent questions in 24 h |
+| 6 | `other-products` | 5 | Binary, long consulta and love narrative as configuration |
+| 7 | `dashboard-operation` | 5 | A day runs with no terminal |
+| 8 | `ops-alerts` | 5 | Unstarted sessions and failed sends reach your phone |
 
-Cards 5, 6 and 7 are peers; 1 → 2 → 3 → 4 is a hard chain.
+Cards 6, 7 and 8 are peers; 1 → 2 → 4 → 5 is a hard chain, with persona (3) in parallel.
 
 ## Decisions taken on 2026-12-05
 
 - Incremental, inside-out: the value core first, then channel, money, products,
   dashboard, ops. Each card is demonstrable on its own.
-- The deck is 78 Spanish cards, no reversals, in `data/deck.json` with stable ids.
+- The deck is 78 RWS Spanish cards, upright and reversed, in `data/deck.json` with stable ids; `tarot-deck` ships it before the reading core.
 - The free sample goes first: 1 question, 1 card, free once per phone forever.
 - No money until the paid consulta card; the sample carries the first vertical slice.
 - The dashboard is ignored until its card. Every operator action exists as a
