@@ -3,6 +3,8 @@ venv
 .venv
 .env
 .env.*
+!.env.dev.example
+!.env.prod.example
 media
 staticfiles
 *.sqlite3
@@ -14,3 +16,5 @@ node_modules
 docs
 .opencode
 .github
+.playwright-cli
+temp.md

@@ -552,6 +552,54 @@ class ModelInvariantTests(TestCase):
                 Job.objects.create(kind=Job.Kind.RESPOND, conversation=conversation)
 
 
+class ProdGuardTests(TestCase):
+    VALID_KEY = "a" * 60
+
+    def _prod(self, **overrides):
+        values = dict(
+            DEBUG=False,
+            SECRET_KEY=self.VALID_KEY,
+            ALLOWED_HOSTS=["tarot.example.com"],
+            CSRF_TRUSTED_ORIGINS=["https://tarot.example.com"],
+            GOWA_BASE_URL="http://gowa:3000",
+            GOWA_WEBHOOK_SECRET="s3cret",
+        )
+        values.update(overrides)
+        return override_settings(**values)
+
+    def test_valid_prod_settings_pass(self):
+        with self._prod():
+            call_command("check_prod_security")
+
+    def test_placeholder_key_fails(self):
+        from django.core.management.base import CommandError
+
+        with self._prod(SECRET_KEY="change-me-" + "x" * 50):
+            with self.assertRaises(CommandError):
+                call_command("check_prod_security")
+
+    def test_empty_allowed_hosts_fails(self):
+        from django.core.management.base import CommandError
+
+        with self._prod(ALLOWED_HOSTS=[]):
+            with self.assertRaises(CommandError):
+                call_command("check_prod_security")
+
+    def test_empty_gowa_secret_fails(self):
+        from django.core.management.base import CommandError
+
+        with self._prod(GOWA_WEBHOOK_SECRET=""):
+            with self.assertRaises(CommandError):
+                call_command("check_prod_security")
+
+    def test_empty_gowa_url_fails(self):
+        from django.core.management.base import CommandError
+
+        with self._prod(GOWA_BASE_URL=""):
+            with self.assertRaises(CommandError):
+                call_command("check_prod_security")
+
+
 class ScheduleTests(TestCase):
     def setUp(self):
         self.agent = Agent.objects.create(
