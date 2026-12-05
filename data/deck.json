@@ -1,0 +1,760 @@
+{
+  "mayor-00-loco": {
+    "name": "El Loco",
+    "arcana": "mayor",
+    "number": 0,
+    "keywords": ["comienzo", "libertad", "fe"],
+    "meaning": "Estás en el borde de algo nuevo y todavía no tienes el mapa. La carta no te pide que lo tengas: te pide que des el primer paso con lo que traes. El riesgo está, pero quedarte quieto también cuesta.",
+    "reversed_keywords": ["imprudencia", "miedo", "dispersión"],
+    "reversed_meaning": "O te estás lanzando sin mirar, o el miedo te tiene parado antes de empezar. Ninguna de las dos es libertad. Antes de saltar, mira qué estás evitando y qué estás apurando."
+  },
+  "mayor-01-mago": {
+    "name": "El Mago",
+    "arcana": "mayor",
+    "number": 1,
+    "keywords": ["voluntad", "iniciativa", "recursos"],
+    "meaning": "Tienes más herramientas de las que crees: lo que sabes, a quién conoces, lo que ya hiciste antes. Esta carta habla de empezar a usarlas a favor y no de esperar a tener todo perfecto.",
+    "reversed_keywords": ["manipulación", "bloqueo", "promesas vacías"],
+    "reversed_meaning": "Algo se está usando mal: talento disperso, promesas que no se sostienen o alguien que mueve los hilos sin decirte todo. Revisa quién gana si las cosas siguen así."
+  },
+  "mayor-02-sacerdotisa": {
+    "name": "La Sacerdotisa",
+    "arcana": "mayor",
+    "number": 2,
+    "keywords": ["intuición", "silencio", "secreto"],
+    "meaning": "La respuesta ya está en ti, pero no va a salir con prisa ni a gritos. Es momento de escuchar más de lo que hablas y de confiar en lo que intuyes aunque no puedas explicarlo todavía.",
+    "reversed_keywords": ["ruido", "desconexión", "información oculta"],
+    "reversed_meaning": "Estás tapando tu propia voz con ruido, o alguien te está ocultando una parte. No tomes la decisión hasta que se aclare lo que no te están diciendo."
+  },
+  "mayor-03-emperatriz": {
+    "name": "La Emperatriz",
+    "arcana": "mayor",
+    "number": 3,
+    "keywords": ["abundancia", "cuidado", "creatividad"],
+    "meaning": "Lo que cuidas crece. Esta carta habla de nutrir un proyecto, una relación o tu propio cuerpo con paciencia. No es el momento de exigir resultados, sino de sostener lo que ya sembraste.",
+    "reversed_keywords": ["dependencia", "descuido", "asfixia"],
+    "reversed_meaning": "Estás dando tanto que te quedaste sin nada, o alguien te está cuidando de más para no soltarte. Vuelve a poner límites: cuidar no es cargar con todo."
+  },
+  "mayor-04-emperador": {
+    "name": "El Emperador",
+    "arcana": "mayor",
+    "number": 4,
+    "keywords": ["estructura", "autoridad", "límites"],
+    "meaning": "Necesitas orden, reglas claras y alguien que sostenga la estructura. Puede ser un jefe, una institución o tú mismo poniendo límites. Sin estructura, lo demás se desarma.",
+    "reversed_keywords": ["rigidez", "control", "abandono"],
+    "reversed_meaning": "El control se volvió rigidez, o la autoridad se ausentó y cada quien hace lo que quiere. Pregúntate si estás mandando por miedo o por responsabilidad."
+  },
+  "mayor-05-hierofante": {
+    "name": "El Hierofante",
+    "arcana": "mayor",
+    "number": 5,
+    "keywords": ["tradición", "enseñanza", "permiso"],
+    "meaning": "Hay una norma, una costumbre o una persona con experiencia que te marca el camino. No todo lo viejo está equivocado: revisa qué tradición te sostiene antes de romperla.",
+    "reversed_keywords": ["rebeldía", "dogmatismo", "hipocresía"],
+    "reversed_meaning": "La regla dejó de servirte, o alguien la usa para controlar. Cuidado con cambiar todo por rebeldía y con quedarte por miedo a decepcionar."
+  },
+  "mayor-06-enamorados": {
+    "name": "Los Enamorados",
+    "arcana": "mayor",
+    "number": 6,
+    "keywords": ["elección", "vínculo", "valores"],
+    "meaning": "Hay una decisión de fondo, no solo de pareja: entre dos caminos que te definen. Elige lo que va contigo, no lo que se ve mejor. Lo que decidas ahora habla de tus valores.",
+    "reversed_keywords": ["indecisión", "desequilibrio", "traición"],
+    "reversed_meaning": "La elección se está evitando, o estás cediendo de más para no perder a alguien. Un vínculo que te obliga a traicionarte no es un vínculo."
+  },
+  "mayor-07-carro": {
+    "name": "El Carro",
+    "arcana": "mayor",
+    "number": 7,
+    "keywords": ["avance", "voluntad", "dirección"],
+    "meaning": "Tienes el impulso y los medios para avanzar, pero necesitas tomar el volante. Sin dirección, la energía se gasta. Define a dónde vas y qué estás dispuesto a soltar por el camino.",
+    "reversed_keywords": ["dispersión", "freno", "choque"],
+    "reversed_meaning": "Vas rápido hacia ningún lado, o algo te está frenando y no lo nombras. Antes de acelerar, revisa qué estás cargando de más."
+  },
+  "mayor-08-fuerza": {
+    "name": "La Fuerza",
+    "arcana": "mayor",
+    "number": 8,
+    "keywords": ["coraje", "templanza", "dominio suave"],
+    "meaning": "La fuerza que necesitas no es gritar más fuerte: es sostener con calma lo que te altera. Tienes más aguante del que crees, y eso se nota en cómo respondes, no en cómo impones.",
+    "reversed_keywords": ["fuerza bruta", "inseguridad", "agotamiento"],
+    "reversed_meaning": "Estás peleando con lo que no se deja dominar a la fuerza, o dudando de ti hasta quedarte sin voz. Baja el tono y recupera el centro antes de seguir."
+  },
+  "mayor-09-ermitano": {
+    "name": "El Ermitaño",
+    "arcana": "mayor",
+    "number": 9,
+    "keywords": ["introspección", "pausa", "verdad propia"],
+    "meaning": "Necesitas un tiempo a solas para ver claro; no es huir, es bajar el ruido. La respuesta no está en lo que opinen los demás esta vez. Date espacio y vuelve con algo que sea tuyo.",
+    "reversed_keywords": ["aislamiento", "evasión", "soledad"],
+    "reversed_meaning": "Te estás aislando para no enfrentar algo, o llevas tanto tiempo solo que ya no distingues la pausa del abandono. Pide compañía si la necesitas."
+  },
+  "mayor-10-rueda": {
+    "name": "La Rueda de la Fortuna",
+    "arcana": "mayor",
+    "number": 10,
+    "keywords": ["cambio", "ciclo", "oportunidad"],
+    "meaning": "Algo se mueve aunque tú no lo controles. La rueda trae un cambio que puede jugar a tu favor si dejas de aferrarte a cómo estaban las cosas. Aprovecha la vuelta.",
+    "reversed_keywords": ["estancamiento", "mala racha", "resistencia"],
+    "reversed_meaning": "Sientes que todo se repite y nada avanza. La mala racha no es destino: es una posición en la rueda. Mira qué patrón tuyo la está sosteniendo."
+  },
+  "mayor-11-justicia": {
+    "name": "La Justicia",
+    "arcana": "mayor",
+    "number": 11,
+    "keywords": ["verdad", "equilibrio", "consecuencia"],
+    "meaning": "Lo que hagas va a tener consecuencia, y no hay atajo. Esta carta pide honestidad, papeles en orden y decisiones parejas. Lo justo no siempre es lo que quieres, pero te deja tranquilo.",
+    "reversed_keywords": ["injusticia", "sesgo", "evasión"],
+    "reversed_meaning": "Algo está desequilibrado y alguien no está diciendo toda la verdad. No firmes ni cierres nada hasta revisar los términos. La balanza inclinada se cae sola."
+  },
+  "mayor-12-colgado": {
+    "name": "El Colgado",
+    "arcana": "mayor",
+    "number": 12,
+    "keywords": ["pausa", "entrega", "otra perspectiva"],
+    "meaning": "No puedes forzar esto ahora. La carta te pide soltar el control y mirar desde otro ángulo; lo que parece detenido está madurando. La pausa es parte del movimiento.",
+    "reversed_keywords": ["resistencia", "sacrificio inútil", "prisa"],
+    "reversed_meaning": "Estás sacrificando demasiado por algo que no va a cambiar, o te niegas a esperar y empujas de más. Revisa si el costo vale la pena."
+  },
+  "mayor-13-muerte": {
+    "name": "La Muerte",
+    "arcana": "mayor",
+    "number": 13,
+    "keywords": ["cierre", "transformación", "final"],
+    "meaning": "Algo termina de verdad, y no es castigo: es el espacio que se abre. Un trabajo, una relación o una forma de verte a ti mismo ya no da para más. Déjalo ir para que lo siguiente entre.",
+    "reversed_keywords": ["miedo al cambio", "aferramiento", "final lento"],
+    "reversed_meaning": "Sabes que algo terminó, pero te aferras y alargas la agonía. El miedo al vacío te está costando más que el cambio mismo."
+  },
+  "mayor-14-templanza": {
+    "name": "La Templanza",
+    "arcana": "mayor",
+    "number": 14,
+    "keywords": ["equilibrio", "mezcla", "paciencia"],
+    "meaning": "Se trata de mezclar sin romper: dos tiempos, dos personas, dos deseos que necesitan su medida. La calma aquí no es pasividad, es la forma más eficaz de avanzar.",
+    "reversed_keywords": ["exceso", "impaciencia", "desorden"],
+    "reversed_meaning": "Te fuiste a un extremo: todo o nada, ya o nunca. El exceso está desordenando lo que ya funcionaba. Regresa a la medida media."
+  },
+  "mayor-15-diablo": {
+    "name": "El Diablo",
+    "arcana": "mayor",
+    "number": 15,
+    "keywords": ["deseo", "atadura", "sombra"],
+    "meaning": "Hay un deseo que te mueve y una atadura que no quieres ver: una persona, una costumbre, una deuda, un papel que te queda cómodo. La carta no juzga; te muestra la cadena.",
+    "reversed_keywords": ["liberación", "negación", "dependencia"],
+    "reversed_meaning": "Estás empezando a soltar lo que te tenía atado, pero todavía lo niegas o lo justificas. La salida existe y no es gratis."
+  },
+  "mayor-16-torre": {
+    "name": "La Torre",
+    "arcana": "mayor",
+    "number": 16,
+    "keywords": ["ruptura", "verdad", "caída"],
+    "meaning": "Algo que parecía firme se cae, y cae para que veas lo que estaba mal construido. Duele, pero es más honesto que sostener una fachada. Después se reconstruye distinto.",
+    "reversed_keywords": ["catástrofe evitada", "miedo", "resistencia"],
+    "reversed_meaning": "Estás sosteniendo con las manos una pared que ya se agrietó, o el golpe se está aplazando. Lo que no se cae a tiempo se cae más caro."
+  },
+  "mayor-17-estrella": {
+    "name": "La Estrella",
+    "arcana": "mayor",
+    "number": 17,
+    "keywords": ["esperanza", "sanación", "guía"],
+    "meaning": "Después de la caída aparece una luz que no promete magia, sino dirección. Hay una posibilidad real de sanar o de empezar de nuevo, y depende de que sigas caminando sin exigir pruebas.",
+    "reversed_keywords": ["desánimo", "desconfianza", "promesa rota"],
+    "reversed_meaning": "Perdiste la fe en algo y te cuesta creer que pueda mejorar. La desilusión no borra lo que ya avanzaste; no confundas una mala racha con el final."
+  },
+  "mayor-18-luna": {
+    "name": "La Luna",
+    "arcana": "mayor",
+    "number": 18,
+    "keywords": ["intuición", "miedo", "confusión"],
+    "meaning": "No todo es lo que parece y tu miedo está ampliando las sombras. No tomes decisiones definitivas con esta niebla; observa, pregunta y espera a que amanezca.",
+    "reversed_keywords": ["claridad", "engaño revelado", "ansiedad"],
+    "reversed_meaning": "La confusión empieza a disiparse y ves lo que estaba oculto, aunque duela. Cuidado con el alivio rápido: confirma los datos antes de creer que ya está claro."
+  },
+  "mayor-19-sol": {
+    "name": "El Sol",
+    "arcana": "mayor",
+    "number": 19,
+    "keywords": ["claridad", "éxito", "alegría"],
+    "meaning": "Lo que estaba en penumbra se ilumina: un logro, una verdad que sale, un momento que se disfruta. Es una carta de sí, de avance visible. Aprovecha para mostrarte.",
+    "reversed_keywords": ["orgullo", "retraso", "tristeza"],
+    "reversed_meaning": "El brillo está, pero algo lo tapa: orgullo, cansancio o una alegría que no te permites. No confundas un mal día con no merecer lo bueno."
+  },
+  "mayor-20-juicio": {
+    "name": "El Juicio",
+    "arcana": "mayor",
+    "number": 20,
+    "keywords": ["despertar", "llamada", "balance"],
+    "meaning": "Algo te llama a revisar tu historia y a responder por ella. No es castigo: es la oportunidad de cerrar cuentas, pedir perdón o perdonarte y empezar con más verdad.",
+    "reversed_keywords": ["culpa", "sordera", "repetición"],
+    "reversed_meaning": "Estás escuchando la llamada pero te haces el sordo, o la culpa te tiene mirando solo lo que hiciste mal. El balance sirve para avanzar, no para castigarte."
+  },
+  "mayor-21-mundo": {
+    "name": "El Mundo",
+    "arcana": "mayor",
+    "number": 21,
+    "keywords": ["cierre", "logro", "plenitud"],
+    "meaning": "Un ciclo se completa y puedes reconocer lo que construiste. Es momento de cerrar bien, celebrar y no quedarte a vivir en la última página. Lo que sigue ya se está abriendo.",
+    "reversed_keywords": ["cierre pendiente", "estancamiento", "miedo a terminar"],
+    "reversed_meaning": "Falta un paso para cerrar y lo estás evitando: una conversación, un papel, una despedida. Sin ese cierre, lo nuevo no termina de entrar."
+  },
+  "bastos-01": {
+    "name": "As de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "01",
+    "keywords": ["chispa", "inicio", "potencial"],
+    "meaning": "Algo se enciende: una idea, un deseo, unas ganas que llevaban tiempo dormidas. No hace falta tenerlo todo claro para empezar; la chispa pide acción, no análisis.",
+    "reversed_keywords": ["bloqueo", "chispa apagada", "planes sin acción"],
+    "reversed_meaning": "La chispa está, pero no prende: bloqueo creativo, planes que se quedan en la libreta o ganas que no encuentras por dónde sacar. Elige una sola cosa y dale fuego."
+  },
+  "bastos-02": {
+    "name": "Dos de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "02",
+    "keywords": ["plan", "horizonte", "decisión"],
+    "meaning": "Estás mirando el mapa antes de salir: tienes una posibilidad enfrente y todavía no te decides. La carta no pide certeza, pide elegir un rumbo y sostenerlo.",
+    "reversed_keywords": ["miedo a salir", "plan parado", "conformidad"],
+    "reversed_meaning": "El plan no arranca porque el miedo a equivocarte pesa más que las ganas. También puede ser que estés cómodo donde estás y no quieras admitirlo."
+  },
+  "bastos-03": {
+    "name": "Tres de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "03",
+    "keywords": ["expansión", "espera", "primeros resultados"],
+    "meaning": "Lo que mandaste a hacer ya salió y ahora toca esperar resultados. Hay avance real, aunque no lo veas completo; mantén la mirada larga.",
+    "reversed_keywords": ["retraso", "visión corta", "impaciencia"],
+    "reversed_meaning": "Los resultados se están retrasando o estás mirando solo lo que falta. Revisa si el plan tiene fondo o si solo estás empujando por no quedarte quieto."
+  },
+  "bastos-04": {
+    "name": "Cuatro de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "04",
+    "keywords": ["celebración", "hogar", "base"],
+    "meaning": "Hay un momento para celebrar lo construido: una meta, un hogar, un equipo que funciona. Reconoce lo que ya está en pie antes de lanzarte a lo siguiente.",
+    "reversed_keywords": ["fiesta tensa", "hogar inestable", "transición"],
+    "reversed_meaning": "La celebración se siente hueca o el hogar está en transición. Lo que parecía base firme todavía se está acomodando; no te exijas fiesta si no hay calma."
+  },
+  "bastos-05": {
+    "name": "Cinco de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "05",
+    "keywords": ["conflicto", "competencia", "choque"],
+    "meaning": "Hay roces, competencia o egos chocando. No es el fin del mundo: el conflicto también ordena quién está en qué lugar. Pelea por lo que importa y suelta lo demás.",
+    "reversed_keywords": ["evasión", "tensión sorda", "tregua falsa"],
+    "reversed_meaning": "El pleito se evita pero no se resuelve, y la tensión sigue debajo. Una tregua sin conversación no es paz; tarde o temprano vuelve."
+  },
+  "bastos-06": {
+    "name": "Seis de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "06",
+    "keywords": ["victoria", "reconocimiento", "orgullo sano"],
+    "meaning": "Te ven y te reconocen por algo que hiciste bien. Disfruta el momento sin volverte dependiente del aplauso; el logro es tuyo, no del público.",
+    "reversed_keywords": ["éxito sin disfrute", "arrogancia", "aplauso ajeno"],
+    "reversed_meaning": "El éxito llegó pero no lo sientes, o se te subió a la cabeza. Pregúntate para quién estás ganando: si la respuesta no te incluye, algo está fuera de lugar."
+  },
+  "bastos-07": {
+    "name": "Siete de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "07",
+    "keywords": ["defensa", "perseverancia", "límites"],
+    "meaning": "Estás defendiendo tu lugar y tienes razón en sostenerlo. Pero pelear todo el tiempo cansa: elige qué vale la pena defender y qué puedes soltar.",
+    "reversed_keywords": ["rendición", "desgaste", "paranoia"],
+    "reversed_meaning": "O te rendiste antes de tiempo, o llevas tanto defendiéndote que ya ves ataques en todas partes. Recupera el criterio: no todo es una amenaza."
+  },
+  "bastos-08": {
+    "name": "Ocho de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "08",
+    "keywords": ["velocidad", "noticias", "movimiento"],
+    "meaning": "Las cosas se mueven rápido y llegan noticias que cambian el ritmo. Aprovecha el impulso, pero no confundas velocidad con dirección.",
+    "reversed_keywords": ["prisa", "mensajes cruzados", "retraso"],
+    "reversed_meaning": "Todo va o demasiado rápido o trabado: mensajes que no llegan, prisas que embarran. Baja el ritmo y confirma antes de responder."
+  },
+  "bastos-09": {
+    "name": "Nueve de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "09",
+    "keywords": ["resistencia", "último empujón", "cicatrices"],
+    "meaning": "Estás cerca del final y te quedan pocas fuerzas, pero las que tienes alcanzan. No es momento de rendirse: es momento de defender lo que ya ganaste.",
+    "reversed_keywords": ["agotamiento", "terquedad", "defensa inútil"],
+    "reversed_meaning": "El agotamiento te está volviendo terco, y sigues defendiendo algo que ya no vale el costo. Pide ayuda o suelta la última batalla."
+  },
+  "bastos-10": {
+    "name": "Diez de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "10",
+    "keywords": ["carga", "responsabilidad", "esfuerzo"],
+    "meaning": "Llevas demasiado peso y lo sabes. La carta no dice que no puedas: dice que cargar todo solo no es la única forma. Reparte o suelta antes de que el cuerpo te obligue.",
+    "reversed_keywords": ["soltar", "delegar", "colapso"],
+    "reversed_meaning": "Estás a punto de soltar la carga, o ya colapsaste. Delegar no es fracasar; es reconocer que el peso era de más."
+  },
+  "bastos-sota": {
+    "name": "Sota de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "sota",
+    "keywords": ["entusiasmo", "noticia", "curiosidad"],
+    "meaning": "Te llega una noticia o una idea que te entusiasma, y todavía no sabes bien qué hacer con ella. La curiosidad es el regalo; la dirección se construye después.",
+    "reversed_keywords": ["dispersión", "idea sin rumbo", "impaciencia"],
+    "reversed_meaning": "El entusiasmo se dispersa en mil cosas y ninguna avanza. Elige una, aunque no sea la más brillante, y dale tiempo."
+  },
+  "bastos-caballo": {
+    "name": "Caballo de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "caballo",
+    "keywords": ["aventura", "impulso", "pasión en marcha"],
+    "meaning": "Hay ganas de lanzarte y el cuerpo te pide movimiento. La pasión abre puertas, pero necesita un rumbo; sin él, se vuelve pura agitación.",
+    "reversed_keywords": ["imprudencia", "fuego mal dirigido", "huida"],
+    "reversed_meaning": "El impulso se volvió imprudencia o una forma de huir de algo que no quieres enfrentar. Antes de arrancar, pregunta hacia dónde y de qué."
+  },
+  "bastos-reina": {
+    "name": "Reina de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "reina",
+    "keywords": ["confianza", "magnetismo", "sostener"],
+    "meaning": "Tu presencia pesa más de lo que crees: la gente te escucha cuando hablas con seguridad. Sostén tu fuego sin apagarlo para que otros estén cómodos.",
+    "reversed_keywords": ["inseguridad", "celos", "agotamiento"],
+    "reversed_meaning": "La confianza se resquebrajó y aparecen celos o comparaciones. Recupera tu centro antes de pedirle al exterior que te lo devuelva."
+  },
+  "bastos-rey": {
+    "name": "Rey de Bastos",
+    "arcana": "menor",
+    "suit": "bastos",
+    "rank": "rey",
+    "keywords": ["liderazgo", "visión", "emprender"],
+    "meaning": "Te toca liderar: dar la visión y sostener la decisión aunque no todos estén de acuerdo. Un buen rey no manda por mandar; responde por lo que pasa.",
+    "reversed_keywords": ["ego", "impaciencia", "mando sin escucha"],
+    "reversed_meaning": "El liderazgo se volvió ego o impaciencia. Si nadie te sigue, no es que falten ganas: es que no estás escuchando."
+  },
+  "copas-01": {
+    "name": "As de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "01",
+    "keywords": ["sentimiento nuevo", "amor", "intuición"],
+    "meaning": "Algo se siente por primera vez o vuelve a sentirse: un amor, una ilusión, una ternura que hacía falta. La carta pide recibirlo sin exigirle forma todavía.",
+    "reversed_keywords": ["emoción contenida", "copa vacía", "sentimentalismo"],
+    "reversed_meaning": "La emoción está, pero la estás conteniendo o la estás llenando de fantasía. Una copa tapada no se derrama, pero tampoco se bebe."
+  },
+  "copas-02": {
+    "name": "Dos de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "02",
+    "keywords": ["vínculo", "reciprocidad", "acuerdo"],
+    "meaning": "Hay un vínculo que funciona porque hay dos: uno da y el otro también. La carta habla de reciprocidad, no de fusión. Mira si el intercambio está parejo.",
+    "reversed_keywords": ["desequilibrio", "ruptura", "malentendido"],
+    "reversed_meaning": "Uno de los dos está dando de más o el acuerdo se rompió sin que se hablara. Lo que no se dice se cobra por otro lado."
+  },
+  "copas-03": {
+    "name": "Tres de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "03",
+    "keywords": ["amistad", "celebración", "comunidad"],
+    "meaning": "Tu gente está para celebrar contigo y sostenerte. Es un buen momento para rodearte y dejarte querer; no todo se resuelve a solas.",
+    "reversed_keywords": ["chisme", "tercero", "grupo que excluye"],
+    "reversed_meaning": "En el grupo hay ruido: chismes, comparaciones o alguien que quedó fuera. Cuidado con buscar aprobación donde no te la van a dar."
+  },
+  "copas-04": {
+    "name": "Cuatro de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "04",
+    "keywords": ["apatía", "oportunidad ignorada", "insatisfacción"],
+    "meaning": "Tienes algo enfrente y no lo tomas, quizá porque no es lo que esperabas. La apatía no siempre es falta de ganas: a veces es miedo disfrazado de aburrimiento.",
+    "reversed_keywords": ["salir de la apatía", "apertura", "aceptar"],
+    "reversed_meaning": "Estás saliendo de la apatía y empiezas a ver lo que sí hay. Acepta una invitación pequeña; no hace falta entusiasmo para empezar."
+  },
+  "copas-05": {
+    "name": "Cinco de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "05",
+    "keywords": ["pérdida", "duelo", "lo que queda"],
+    "meaning": "Hay una pérdida que duele y todavía estás mirando lo que se cayó. La carta no minimiza el duelo; te recuerda que quedan dos copas en pie. El duelo tiene salida.",
+    "reversed_keywords": ["aceptar", "perdonar", "seguir"],
+    "reversed_meaning": "Estás empezando a soltar la pérdida y a mirar lo que sigue. Perdonar no es olvidar: es dejar de cargar lo que ya pasó."
+  },
+  "copas-06": {
+    "name": "Seis de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "06",
+    "keywords": ["nostalgia", "recuerdos", "niñez"],
+    "meaning": "El pasado se aparece con cariño: un recuerdo, una persona, un lugar que te devuelve a otra época. Puedes visitarlo sin quedarte a vivir ahí.",
+    "reversed_keywords": ["pasado que atrapa", "idealización", "volver por miedo"],
+    "reversed_meaning": "La nostalgia se volvió refugio: idealizas lo que fue para no mirar lo que es. Vuelve al presente, aunque el presente no sea tan bonito."
+  },
+  "copas-07": {
+    "name": "Siete de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "07",
+    "keywords": ["opciones", "fantasía", "ilusión"],
+    "meaning": "Tienes muchas opciones y ninguna se ve completa; la fantasía está llenando los huecos. Antes de elegir, separa lo que es de lo que te gustaría que fuera.",
+    "reversed_keywords": ["claridad", "decisión", "despertar"],
+    "reversed_meaning": "La niebla se despeja y ves las opciones como son. Elige aunque no sea perfecta; la fantasía no paga renta."
+  },
+  "copas-08": {
+    "name": "Ocho de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "08",
+    "keywords": ["dejar atrás", "búsqueda", "renuncia"],
+    "meaning": "Algo que ya no te llena se queda atrás, y lo dejas aunque duela. Irte no es ingratitud: es reconocer que necesitas otra cosa. La búsqueda empieza al caminar.",
+    "reversed_keywords": ["miedo a irse", "volver", "estancamiento"],
+    "reversed_meaning": "Quieres irte pero no te vas, o te fuiste y estás volviendo por miedo. Pregúntate si regresas por amor o por no saber estar solo."
+  },
+  "copas-09": {
+    "name": "Nueve de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "09",
+    "keywords": ["deseo cumplido", "satisfacción", "placer"],
+    "meaning": "Se te cumple algo que deseabas, y está bien disfrutarlo. La carta es de satisfacción, no de abundancia infinita: saboréalo sin pedirle que dure para siempre.",
+    "reversed_keywords": ["exceso", "deseo vacío", "insatisfacción"],
+    "reversed_meaning": "El deseo se cumplió y no llenó, o te estás excediendo para tapar otra cosa. Lo que se busca afuera no siempre calma lo de adentro."
+  },
+  "copas-10": {
+    "name": "Diez de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "10",
+    "keywords": ["plenitud emocional", "familia", "armonía"],
+    "meaning": "Hay armonía en tu casa o en tu gente, y es de las que se construyen, no de las que caen del cielo. Disfruta el momento sin exigirle perfección.",
+    "reversed_keywords": ["familia tensa", "ideal roto", "desconexión"],
+    "reversed_meaning": "El ideal de familia no se sostiene como lo imaginabas, o hay tensión en casa. No todo se arregla, pero algo se puede hablar."
+  },
+  "copas-sota": {
+    "name": "Sota de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "sota",
+    "keywords": ["sensibilidad", "mensaje del corazón", "inocencia"],
+    "meaning": "Te llega un mensaje emocional: una confesión, una idea tierna, una ilusión que nace. Recíbela con curiosidad y sin burlarte de ti.",
+    "reversed_keywords": ["inmadurez emocional", "fantasía", "decepción"],
+    "reversed_meaning": "La emoción está en pañales: idealizas o te ofendes con facilidad. No tomes decisiones grandes con el corazón desbordado."
+  },
+  "copas-caballo": {
+    "name": "Caballo de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "caballo",
+    "keywords": ["romance", "búsqueda", "idealismo"],
+    "meaning": "Alguien llega con una propuesta del corazón, o tú vas detrás de lo que te enamora. El romance mueve, pero no siempre se queda; mira los hechos además de las palabras.",
+    "reversed_keywords": ["promesas", "huida emocional", "ilusión"],
+    "reversed_meaning": "Las promesas no se sostienen o estás huyendo hacia otra ilusión. Antes de creer, pide que las palabras se vuelvan acciones."
+  },
+  "copas-reina": {
+    "name": "Reina de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "reina",
+    "keywords": ["empatía", "intuición", "contención"],
+    "meaning": "Tu sensibilidad es una herramienta, no una debilidad: lees lo que otros no dicen. Cuida de no cargar con emociones que no te tocan.",
+    "reversed_keywords": ["dependencia", "sacrificio", "manipulación afectiva"],
+    "reversed_meaning": "Estás dando tanto que te pierdes, o alguien usa la culpa para retenerte. Querer no es aguantar todo."
+  },
+  "copas-rey": {
+    "name": "Rey de Copas",
+    "arcana": "menor",
+    "suit": "copas",
+    "rank": "rey",
+    "keywords": ["calma emocional", "madurez", "sostén"],
+    "meaning": "Hay una calma que no es indiferencia: es saber sentir sin que el sentimiento maneje el barco. Alguien, o tú, puede sostener el timón en medio de la marea.",
+    "reversed_keywords": ["frialdad", "control emocional", "evasión"],
+    "reversed_meaning": "La calma se volvió frialdad o evasión: no se habla de lo que duele para no mover nada. Lo que no se dice igual se siente."
+  },
+  "espadas-01": {
+    "name": "As de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "01",
+    "keywords": ["claridad", "verdad", "decisión"],
+    "meaning": "Una verdad se abre paso: algo que estabas evitando ver ya no se puede ignorar. La claridad duele un poco, pero te devuelve el control de la decisión.",
+    "reversed_keywords": ["confusión", "verdad a medias", "palabra que hiere"],
+    "reversed_meaning": "La claridad no llega o la verdad está a medias. Cuidado con la palabra rápida que corta más de lo que aclara."
+  },
+  "espadas-02": {
+    "name": "Dos de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "02",
+    "keywords": ["decisión difícil", "equilibrio", "punto ciego"],
+    "meaning": "Hay dos caminos y los dos tienen costo; por eso no te decides. Antes de elegir, mira qué no estás queriendo ver: la venda no es casualidad.",
+    "reversed_keywords": ["indecisión", "información incompleta", "evasión"],
+    "reversed_meaning": "La indecisión se está volviendo evasión, o decides sin la información completa. Pide lo que falta antes de firmar."
+  },
+  "espadas-03": {
+    "name": "Tres de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "03",
+    "keywords": ["dolor", "traición", "verdad que duele"],
+    "meaning": "Algo se rompió y duele de verdad: una traición, una noticia, una verdad que no querías. La carta no endulza el golpe; dice que la herida ya está identificada y eso es el primer paso.",
+    "reversed_keywords": ["sanación", "perdón", "herida que cierra"],
+    "reversed_meaning": "La herida empieza a cerrar o estás aprendiendo a soltar el reproche. Perdonar no es dar otra oportunidad: es dejar de cargar el cuchillo."
+  },
+  "espadas-04": {
+    "name": "Cuatro de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "04",
+    "keywords": ["descanso", "pausa", "recuperación"],
+    "meaning": "Necesitas parar, y no es pereza: es reparación. El cuerpo y la cabeza piden una pausa antes de la siguiente batalla; tómala aunque no esté todo resuelto.",
+    "reversed_keywords": ["insomnio", "no descansar", "pausa forzada"],
+    "reversed_meaning": "No puedes descansar aunque quieras, o la pausa te la impusieron. El agotamiento no se cura con más esfuerzo."
+  },
+  "espadas-05": {
+    "name": "Cinco de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "05",
+    "keywords": ["conflicto", "ganar a costa", "orgullo"],
+    "meaning": "Alguien está ganando el pleito y alguien está pagando el precio. Antes de celebrar la victoria, mira a quién le costó. No todas las batallas valen la pena.",
+    "reversed_keywords": ["reconciliación", "ceder", "costo del pleito"],
+    "reversed_meaning": "Hay ganas de reconciliar o de ceder, pero el orgullo pesa. Pregúntate si prefieres tener razón o tener paz."
+  },
+  "espadas-06": {
+    "name": "Seis de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "06",
+    "keywords": ["transición", "viaje", "salir del conflicto"],
+    "meaning": "Estás saliendo de una etapa revuelta hacia algo más tranquilo, aunque el viaje todavía incomode. Lleva lo que sirve y deja lo que te frena.",
+    "reversed_keywords": ["transición estancada", "cargar el pasado", "miedo"],
+    "reversed_meaning": "La salida se atoró porque sigues cargando el pasado o le temes a lo que viene. No hay barca que avance con el ancla puesta."
+  },
+  "espadas-07": {
+    "name": "Siete de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "07",
+    "keywords": ["estrategia", "secreto", "astucia"],
+    "meaning": "Hay algo que se está moviendo por debajo: una estrategia, un secreto, una jugada que no se dice en voz alta. Pregúntate quién se beneficia de que no lo sepas.",
+    "reversed_keywords": ["engaño revelado", "trampa", "conciencia"],
+    "reversed_meaning": "El engaño salió a la luz, o te das cuenta de que no puedes sostener la mentira. Devolver lo que no es tuyo también alivia."
+  },
+  "espadas-08": {
+    "name": "Ocho de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "08",
+    "keywords": ["atrapado", "limitación mental", "miedo"],
+    "meaning": "Te sientes atado y las ataduras no están tan apretadas como parecen: son miedo, culpa o una historia que te cuentas. Mira qué paso pequeño sí está en tus manos.",
+    "reversed_keywords": ["salir de la trampa", "miedo", "liberación"],
+    "reversed_meaning": "Empiezas a ver la salida y a soltar el relato que te tenía quieto. El miedo no desaparece de golpe, pero ya no manda."
+  },
+  "espadas-09": {
+    "name": "Nueve de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "09",
+    "keywords": ["angustia", "insomnio", "culpa"],
+    "meaning": "La cabeza no para y la noche se hace larga: angustia, culpa o un miedo que crece a solas. Lo que estás imaginando pesa más que lo que está pasando.",
+    "reversed_keywords": ["alivio", "pedir ayuda", "miedo que cede"],
+    "reversed_meaning": "La angustia empieza a ceder porque la estás hablando o pidiendo ayuda. No estás exagerando: necesitas salir de tu propia cabeza."
+  },
+  "espadas-10": {
+    "name": "Diez de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "10",
+    "keywords": ["final doloroso", "cierre", "fondo"],
+    "meaning": "Algo se acabó de la peor manera, pero ya tocaste fondo y desde ahí se empieza. La carta no promete que no duela: promete que lo peor ya pasó.",
+    "reversed_keywords": ["recuperación", "fin que no termina", "alivio"],
+    "reversed_meaning": "El final se está alargando o te resistes a darlo por cerrado. La recuperación empieza cuando dejas de contar la misma historia."
+  },
+  "espadas-sota": {
+    "name": "Sota de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "sota",
+    "keywords": ["curiosidad", "vigilancia", "ideas"],
+    "meaning": "Estás mirando, preguntando y juntando información: la mente está despierta y quiere entender. Úsalo para aclarar, no para alimentar el chisme.",
+    "reversed_keywords": ["chisme", "dispersión", "hablar de más"],
+    "reversed_meaning": "La curiosidad se volvió chisme o dispersión: muchas ideas y ninguna conclusión. Cierra una antes de abrir otra."
+  },
+  "espadas-caballo": {
+    "name": "Caballo de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "caballo",
+    "keywords": ["decisión", "velocidad mental", "confrontación"],
+    "meaning": "Hay una decisión que se toma rápido y una conversación que no se puede seguir aplazando. Ve de frente, pero elige las palabras: la prisa hiere.",
+    "reversed_keywords": ["impulsividad", "palabras duras", "huida"],
+    "reversed_meaning": "Estás atacando o huyendo con la palabra. Lo que digas ahora va a costar más de lo que crees."
+  },
+  "espadas-reina": {
+    "name": "Reina de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "reina",
+    "keywords": ["claridad", "límites", "honestidad"],
+    "meaning": "Tu criterio está afilado y ves lo que otros no quieren ver. Úsalo para poner límites claros, no para cortar cabezas; la honestidad sin tacto también lastima.",
+    "reversed_keywords": ["frialdad", "crítica", "amargura"],
+    "reversed_meaning": "La claridad se volvió dureza o autocrítica. Ser justo contigo también cuenta."
+  },
+  "espadas-rey": {
+    "name": "Rey de Espadas",
+    "arcana": "menor",
+    "suit": "espadas",
+    "rank": "rey",
+    "keywords": ["autoridad mental", "justicia", "verdad"],
+    "meaning": "Hay una verdad que se impone y una autoridad que decide con la cabeza fría. Es buen momento para lo legal, lo formal y lo que requiere criterio, no emoción.",
+    "reversed_keywords": ["tiranía", "rigidez", "abuso de poder"],
+    "reversed_meaning": "El criterio se volvió rigidez o abuso. Tener razón no te da permiso de pasar por encima."
+  },
+  "oros-01": {
+    "name": "As de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "01",
+    "keywords": ["oportunidad material", "semilla", "dinero"],
+    "meaning": "Aparece una oportunidad concreta: un trabajo, un ingreso, un proyecto que se puede tocar. Es una semilla; hay que plantarla y cuidarla, no solo mirarla.",
+    "reversed_keywords": ["oportunidad perdida", "escasez", "avaricia"],
+    "reversed_meaning": "La oportunidad se está dejando pasar o el miedo a la escasez te tiene apretado. Revisa si estás guardando de más o arriesgando de menos."
+  },
+  "oros-02": {
+    "name": "Dos de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "02",
+    "keywords": ["equilibrio", "malabares", "adaptación"],
+    "meaning": "Estás sosteniendo dos cosas a la vez y, por ahora, funciona. El equilibrio es dinámico: si una mano se llena demasiado, la otra se vacía.",
+    "reversed_keywords": ["desorden", "deudas", "sobrecarga"],
+    "reversed_meaning": "Los malabares se desordenaron: deudas, tiempos que no alcanzan, demasiadas pelotas. Suelta una antes de que se caigan todas."
+  },
+  "oros-03": {
+    "name": "Tres de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "03",
+    "keywords": ["trabajo en equipo", "oficio", "construcción"],
+    "meaning": "Lo que estás construyendo necesita más de una mano: un equipo, un socio, alguien que sepa lo que tú no. Reconoce lo que cada quien aporta.",
+    "reversed_keywords": ["colaboración fallida", "trabajo mal hecho", "competencia"],
+    "reversed_meaning": "El equipo no está funcionando o alguien no está poniendo lo suyo. Antes de culpar, revisa si las reglas estaban claras."
+  },
+  "oros-04": {
+    "name": "Cuatro de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "04",
+    "keywords": ["seguridad", "ahorro", "control"],
+    "meaning": "Estás cuidando lo que tienes y eso es sano hasta cierto punto. La carta pregunta si el control te está protegiendo o te está encerrando.",
+    "reversed_keywords": ["avaricia", "miedo a perder", "soltar"],
+    "reversed_meaning": "El miedo a perder se volvió avaricia o rigidez. A veces soltar una moneda abre una puerta."
+  },
+  "oros-05": {
+    "name": "Cinco de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "05",
+    "keywords": ["escasez", "exclusión", "necesidad"],
+    "meaning": "Hay una carencia real o una sensación de quedarte fuera, y pesa. La carta recuerda que la puerta iluminada está cerca, aunque no la veas todavía.",
+    "reversed_keywords": ["recuperación", "ayuda", "salir de la carencia"],
+    "reversed_meaning": "Estás saliendo de la carencia o te animas a pedir ayuda. Recibir también es parte del intercambio."
+  },
+  "oros-06": {
+    "name": "Seis de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "06",
+    "keywords": ["generosidad", "intercambio", "equilibrio"],
+    "meaning": "Hay un intercambio que puede ser justo: alguien da y alguien recibe, y los dos salen bien. Fíjate en la balanza, no solo en la mano que da.",
+    "reversed_keywords": ["deuda", "caridad interesada", "desequilibrio"],
+    "reversed_meaning": "La generosidad se volvió deuda o control. Pregúntate si estás dando para ayudar o para deber favores."
+  },
+  "oros-07": {
+    "name": "Siete de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "07",
+    "keywords": ["paciencia", "inversión", "espera"],
+    "meaning": "Lo que sembraste está creciendo bajo tierra y todavía no se ve. Es momento de revisar si el esfuerzo va al lugar correcto y de esperar sin arrancar la planta.",
+    "reversed_keywords": ["impaciencia", "esfuerzo sin fruto", "evaluación"],
+    "reversed_meaning": "La impaciencia te está haciendo abandonar algo que apenas iba a dar fruto, o estás invirtiendo en lo que no crece. Evalúa con datos, no con ansia."
+  },
+  "oros-08": {
+    "name": "Ocho de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "08",
+    "keywords": ["aprendizaje", "oficio", "constancia"],
+    "meaning": "Estás aprendiendo un oficio o perfeccionando uno, y el avance se nota en la repetición. Haz bien lo pequeño; ahí se construye lo grande.",
+    "reversed_keywords": ["trabajo repetitivo", "falta de foco", "perfeccionismo"],
+    "reversed_meaning": "La repetición se volvió rutina vacía o el perfeccionismo no te deja terminar. Hecho vale más que perfecto."
+  },
+  "oros-09": {
+    "name": "Nueve de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "09",
+    "keywords": ["independencia", "logro", "disfrute"],
+    "meaning": "Llegaste a un lugar de independencia que te costó, y puedes disfrutarlo sin culpa. El logro es tuyo; no necesitas permiso para gozarlo.",
+    "reversed_keywords": ["dependencia", "lujo vacío", "inseguridad"],
+    "reversed_meaning": "Lo material está, pero la seguridad no, o dependes de alguien para sostenerlo. Revisa qué estás comprando con tu libertad."
+  },
+  "oros-10": {
+    "name": "Diez de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "10",
+    "keywords": ["herencia", "familia", "estabilidad"],
+    "meaning": "Hay una base familiar o material que te sostiene: casa, herencia, un negocio que ya existe. La carta habla de lo que se hereda y de lo que se elige conservar.",
+    "reversed_keywords": ["conflicto familiar", "patrimonio tenso", "tradición que pesa"],
+    "reversed_meaning": "La herencia viene con tensión: pleitos, expectativas o una tradición que pesa más de lo que ayuda. Puedes respetar el origen sin repetir el guion."
+  },
+  "oros-sota": {
+    "name": "Sota de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "sota",
+    "keywords": ["estudio", "proyecto", "primer paso"],
+    "meaning": "Empiezas algo concreto: un curso, un trabajo, un ahorro. Todavía no eres experto y no hace falta; lo que importa es dar el primer paso real.",
+    "reversed_keywords": ["falta de foco", "pereza", "plan sin acción"],
+    "reversed_meaning": "El plan se queda en intención: falta foco o acción. Elige una tarea pequeña y termínala hoy."
+  },
+  "oros-caballo": {
+    "name": "Caballo de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "caballo",
+    "keywords": ["constancia", "trabajo", "avance lento"],
+    "meaning": "El avance es lento pero real, y depende de que sigas haciendo lo mismo bien. La constancia no es glamorosa, pero es la que construye.",
+    "reversed_keywords": ["estancamiento", "terquedad", "rutina"],
+    "reversed_meaning": "Estás estancado por terquedad o rutina: sigues haciendo lo mismo aunque ya no funciona. Cambia el método, no el objetivo."
+  },
+  "oros-reina": {
+    "name": "Reina de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "reina",
+    "keywords": ["cuidado material", "hogar", "sostén"],
+    "meaning": "Alguien sostiene la casa, la mesa y los detalles que nadie ve. Ese cuidado es trabajo, y merece reconocimiento, empezando por el tuyo.",
+    "reversed_keywords": ["descuido", "sobrecarga", "control doméstico"],
+    "reversed_meaning": "El cuidado se volvió sobrecarga o control: todo pasa por tus manos y nadie más puede hacerlo. Suelta algo antes de vaciarte."
+  },
+  "oros-rey": {
+    "name": "Rey de Oros",
+    "arcana": "menor",
+    "suit": "oros",
+    "rank": "rey",
+    "keywords": ["estabilidad", "éxito material", "administración"],
+    "meaning": "Hay estabilidad y capacidad de administrar lo que tienes: dinero, tiempo, recursos. El éxito se mide en lo que sostienes, no solo en lo que acumulas.",
+    "reversed_keywords": ["avaricia", "rigidez", "éxito vacío"],
+    "reversed_meaning": "La estabilidad se volvió rigidez o acumulación sin sentido. Pregúntate para qué estás construyendo tanto."
+  }
+}

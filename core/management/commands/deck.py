@@ -1,0 +1,45 @@
+"""Print the tarot deck in the terminal: one card or the whole list."""
+
+from django.core.management.base import BaseCommand, CommandError
+
+from core.services import deck
+
+
+class Command(BaseCommand):
+    help = "Muestra una carta del tarot o la lista de las 78 (revisión a mano del mazo)."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--card",
+            metavar="ID",
+            help="Id de la carta, por ejemplo mayor-00-loco.",
+        )
+
+    def handle(self, *args, **options):
+        if options["card"]:
+            try:
+                card = deck.card(options["card"])
+            except deck.DeckError as exc:
+                raise CommandError(str(exc))
+            self._print_card(options["card"], card)
+            return
+        data = deck.load()
+        for card_id, card in data.items():
+            self.stdout.write(f"{card_id}  {card['name']}")
+        self.stdout.write(f"{len(data)} cartas")
+
+    def _print_card(self, card_id, card):
+        label = f"{card['name']} ({card_id})"
+        if card["arcana"] == "mayor":
+            label += f" · mayor {card['number']}"
+        else:
+            label += f" · {card['suit']} {card['rank']}"
+        self.stdout.write(label)
+        self.stdout.write("")
+        self.stdout.write("A favor")
+        self.stdout.write("  palabras: " + ", ".join(card["keywords"]))
+        self.stdout.write("  " + card["meaning"])
+        self.stdout.write("")
+        self.stdout.write("Invertida")
+        self.stdout.write("  palabras: " + ", ".join(card["reversed_keywords"]))
+        self.stdout.write("  " + card["reversed_meaning"])
