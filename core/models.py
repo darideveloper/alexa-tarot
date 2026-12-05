@@ -1,6 +1,7 @@
 from django.core.validators import MaxValueValidator, RegexValidator
 from django.db import models, transaction
 from django.utils import timezone
+from django.utils.formats import date_format
 
 
 class Agent(models.Model):
@@ -90,7 +91,8 @@ class AgentVersion(models.Model):
         ordering = ["-created_at", "-id"]
 
     def __str__(self):
-        return f"{self.agent.name} · {timezone.localtime(self.created_at):%d/%m/%Y %H:%M}"
+        when = date_format(timezone.localtime(self.created_at), "SHORT_DATETIME_FORMAT")
+        return f"{self.agent.name} · {when}"
 
 
 class Product(models.Model):

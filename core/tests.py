@@ -420,12 +420,126 @@ class AdminTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("versiones de personalidad", response.content.decode().lower())
 
+    def test_branding_in_admin_index(self):
+        html = self.client.get("/admin/").content.decode()
+
+        for text in (
+            "Alexa Tarot — Dashboard",
+            "Dashboard de operación",
+            "favicon.png",
+            "css/style.css",
+            "translate_simplebar",
+        ):
+            self.assertIn(text, html)
+        self.assertNotIn("logo.webp", html)
+
+    def test_user_add_form_has_no_english_help(self):
+        html = self.client.get(reverse("admin:auth_user_add")).content.decode()
+
+        self.assertNotIn("After you've created a user", html)
+
+    def test_conversation_change_hides_editable_json(self):
+        agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+        product = Product.objects.create(
+            agent=agent, slug="consulta", name="Consulta", questions=1, price="199"
+        )
+        conversation = Conversation.objects.create(
+            agent=agent, phone="5215512345678", product=product
+        )
+        Message.objects.create(
+            conversation=conversation,
+            wa_id="wamid.1",
+            direction=Message.Direction.IN,
+            body="hola",
+        )
+        Reading.objects.create(
+            conversation=conversation, product=product, cards=[{"id": "mago"}]
+        )
+
+        html = self.client.get(
+            reverse("admin:core_conversation_change", args=[conversation.pk])
+        ).content.decode()
+
+        self.assertNotIn("readings-0-cards", html)
+        self.assertNotIn("readings-0-bubbles", html)
+        self.assertNotIn("messages-0-raw", html)
+
+    def test_conversation_changelist_has_no_n_plus_one(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+        product = Product.objects.create(
+            agent=agent, slug="consulta", name="Consulta", questions=1, price="199"
+        )
+        url = reverse("admin:core_conversation_changelist")
+        Conversation.objects.create(
+            agent=agent, phone="5215512345678", product=product
+        )
+        self.client.get(url)  # warm up template/translation caches
+
+        def queries():
+            with CaptureQueriesContext(connection) as captured:
+                self.client.get(url)
+            return len(captured)
+
+        base = queries()
+        for i in range(4):
+            Conversation.objects.create(
+                agent=agent, phone=f"52155123456{i:02d}", product=product
+            )
+
+        self.assertEqual(queries(), base)
+
+    def test_product_add_post_creates_product(self):
+        agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+
+        response = self.client.post(
+            reverse("admin:core_product_add"),
+            {
+                "agent": agent.pk,
+                "slug": "qa",
+                "name": "QA",
+                "kind": "questions",
+                "questions": 1,
+                "cards_main": 1,
+                "cards_other": 1,
+                "price": "99.00",
+                "pay_link": "",
+                "intake": "[]",
+                "active": "on",
+                "_save": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Product.objects.filter(slug="qa").exists())
+
 
 class PermissionNameTests(TestCase):
+    ACTIONS = ("Puede añadir", "Puede cambiar", "Puede eliminar", "Puede ver")
+
     def test_permission_names_are_spanish(self):
         from django.contrib.auth.models import Permission
 
         self.assertFalse(Permission.objects.filter(name__startswith="Can ").exists())
+
+    def test_permission_names_use_the_translated_model_name(self):
+        from django.contrib.auth.models import Permission
+
+        for permission in Permission.objects.select_related("content_type"):
+            for action in self.ACTIONS:
+                if permission.name.startswith(action + " "):
+                    model = permission.content_type.model_class()
+                    self.assertEqual(
+                        permission.name, f"{action} {model._meta.verbose_name}"
+                    )
 
 
 class AdminFilterTests(TestCase):
@@ -613,6 +727,12 @@ class LocaleTests(TestCase):
             translations = gettext.GNUTranslations(handle)
         self.assertEqual(translations.gettext("Apply Filters"), "Aplicar filtros")
         self.assertEqual(translations.gettext("Filters"), "Filtros")
+        self.assertEqual(
+            translations.gettext(
+                "After you've created a user, you’ll be able to edit more user options."
+            ),
+            "Después de crear un usuario, podrás editar más opciones del usuario.",
+        )
 
 
 class EnvContractTests(TestCase):

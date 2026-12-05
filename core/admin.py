@@ -14,6 +14,9 @@ class AgentVersionInline(admin.StackedInline):
     def has_add_permission(self, request, obj=None):
         return False
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("agent")
+
 
 @admin.register(Agent)
 class AgentAdmin(ModelAdminUnfoldBase):
@@ -32,26 +35,26 @@ class ProductAdmin(ModelAdminUnfoldBase):
     search_fields = ("name", "slug")
 
 
-class MessageInline(admin.TabularInline):
-    model = Message
-    extra = 0
-    can_delete = False
-    readonly_fields = ("wa_id", "direction", "body", "created_at")
-    ordering = ("created_at",)
-
-    def has_add_permission(self, request, obj=None):
-        return False
-
-
 class ReadingInline(admin.TabularInline):
     model = Reading
     extra = 0
     can_delete = False
-    readonly_fields = ("product", "question_index", "question", "verdict", "delivered_at")
+    readonly_fields = (
+        "product",
+        "question_index",
+        "question",
+        "verdict",
+        "cards",
+        "bubbles",
+        "delivered_at",
+    )
     ordering = ("created_at",)
 
     def has_add_permission(self, request, obj=None):
         return False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("product")
 
 
 @admin.register(Conversation)
@@ -76,7 +79,8 @@ class ConversationAdmin(ModelAdminUnfoldBase):
         "questions_used",
         "last_inbound_at",
     )
-    inlines = [MessageInline, ReadingInline]
+    inlines = [ReadingInline]
+    list_select_related = ("product",)
 
     @admin.display(description="Preguntas restantes")
     def questions_left(self, obj):
@@ -87,7 +91,7 @@ class ConversationAdmin(ModelAdminUnfoldBase):
 class MessageAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "chat"
     list_display = ("conversation", "direction", "short_body", "created_at")
-    list_filter = ("direction",)
+    list_filter = ("direction", "created_at")
     search_fields = ("body", "wa_id", "conversation__phone", "conversation__name")
     readonly_fields = ("wa_id", "raw", "created_at")
 
@@ -101,6 +105,7 @@ class ReadingAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "auto_awesome"
     list_display = ("conversation", "product", "question_index", "verdict", "delivered_at")
     list_filter = ("verdict", ("product", RelatedOnlyFieldListFilter), "created_at")
+    list_select_related = ("conversation", "product")
     search_fields = ("conversation__phone", "conversation__name", "question")
     readonly_fields = ("cards", "bubbles", "delivered_at", "created_at")
 
@@ -110,5 +115,6 @@ class JobAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "pending_actions"
     list_display = ("kind", "conversation", "status", "run_at", "attempts")
     list_filter = ("status", "kind", "run_at")
+    list_select_related = ("conversation",)
     search_fields = ("conversation__phone", "last_error")
     readonly_fields = ("created_at", "last_error")

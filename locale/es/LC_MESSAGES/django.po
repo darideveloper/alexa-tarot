@@ -174,3 +174,21 @@ msgstr "Esta página no tiene resultados. Crea un elemento nuevo o restablece lo
 
 msgid "Raw passwords are not stored, so there is no way to see this user’s password, but you can change the password using <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">this form</a>."
 msgstr "Las contraseñas no se almacenan en claro, así que no hay forma de ver la contraseña de este usuario, pero puedes cambiarla usando <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">este formulario</a>."
+
+msgid "After you've created a user, you’ll be able to edit more user options."
+msgstr "Después de crear un usuario, podrás editar más opciones del usuario."
+
+msgid "Forgotten your password or username?"
+msgstr "¿Ha olvidado su contraseña o nombre de usuario?"
+
+msgid "Choose file to upload"
+msgstr "Elige un archivo para subir"
+
+msgid "General"
+msgstr "General"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Has cerrado sesión correctamente en la administración"
