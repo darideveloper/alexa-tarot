@@ -64,15 +64,16 @@ took one afternoon for the whole fleet.
 
 1. **Bump the pins** in `requirements.txt` (`Django`, `certifi`, `pillow`, `requests`, …).
    Never widen a range to "let pip figure it out".
-2. **Rebuild without cache** so the base tag is re-resolved:
-   `docker build --no-cache -t <app>:<date> .`
+2. **Rebuild pulling the base, without cache** so the tag is re-resolved
+   (`--no-cache` alone reuses the cached base — a stale `python:3.12-slim`
+   once shipped 3.12.13 while the tag was already 3.12.16):
+   `docker build --pull --no-cache -t <app>:<date> .`
    Note the digest — rebuilds of the same commit are *not* byte-identical, because
    Debian packages move under `apt upgrade`.
 3. **Verify inside the container** (not on the host):
 
    ```bash
-   python3 -V
-   dpkg -s python3.12 | grep ^Version                      # distro backports
+   python3 -V                                               # python:slim compiles CPython from source (no distro python3.12 package)
    python3 -c "import certifi; print(certifi.__version__)"
    apt-get update -qq && apt-get -s upgrade | grep -c ^Inst  # expect 0
    python manage.py check --deploy                           # expect W004 only
