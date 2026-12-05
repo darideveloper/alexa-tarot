@@ -1,0 +1,214 @@
+import json
+from datetime import datetime, timedelta
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
+
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from core.models import Agent, Conversation, Job, Message
+from core.services import gowa
+from core.services.queue import next_run_at
+
+SECRET = "test-secret"
+PAYLOAD = {
+    "event": "message",
+    "device_id": "dev-1",
+    "payload": {
+        "id": "wamid.1",
+        "chat_id": "5215512345678@s.whatsapp.net",
+        "from": "5215512345678@s.whatsapp.net",
+        "from_name": "Ana",
+        "body": "hola",
+        "from_me": False,
+    },
+}
+
+
+def payload(wa_id="wamid.1", body="hola", **overrides):
+    data = json.loads(json.dumps(PAYLOAD))
+    data["payload"].update({"id": wa_id, "body": body, **overrides})
+    return data
+
+
+class GowaParseTests(TestCase):
+    def test_parses_gowa_envelope(self):
+        [inbound] = gowa.parsear(PAYLOAD)
+        self.assertEqual(inbound.wa_id, "wamid.1")
+        self.assertEqual(inbound.phone, "5215512345678")
+        self.assertEqual(inbound.body, "hola")
+        self.assertEqual(inbound.from_name, "Ana")
+        self.assertFalse(inbound.from_me)
+
+    def test_parses_baileys_shape(self):
+        data = {
+            "key": {"id": "abc", "remoteJid": "5215512345678@s.whatsapp.net", "fromMe": True},
+            "message": {"conversation": "texto"},
+            "pushName": "Ana",
+        }
+        [inbound] = gowa.parsear(data)
+        self.assertEqual((inbound.wa_id, inbound.phone, inbound.body), ("abc", "5215512345678", "texto"))
+        self.assertTrue(inbound.from_me)
+
+    def test_ignores_groups_and_non_text(self):
+        self.assertEqual(gowa.parsear(payload(chat_id="12345@g.us")), [])
+        self.assertEqual(gowa.parsear({"event": "message", "payload": {"id": "x", "chat_id": "1@s.whatsapp.net"}}), [])
+        self.assertEqual(gowa.parsear({"event": "presence"}), [])
+
+
+@override_settings(GOWA_WEBHOOK_SECRET=SECRET)
+class WebhookTests(TestCase):
+    def setUp(self):
+        self.agent = Agent.objects.create(
+            slug="tarota",
+            name="Tarota",
+            persona_prompt="persona",
+            reading_prompt="lectura",
+            hours_start=0,
+            hours_end=24,
+        )
+        self.url = reverse("gowa-webhook")
+
+    def post(self, data, secret=SECRET):
+        headers = {"HTTP_X_WEBHOOK_SECRET": secret} if secret is not None else {}
+        return self.client.post(self.url, data=json.dumps(data), content_type="application/json", **headers)
+
+    def test_stores_message_and_enqueues_one_job(self):
+        response = self.post(PAYLOAD)
+        self.assertEqual(response.status_code, 200)
+        conversation = Conversation.objects.get(phone="5215512345678")
+        self.assertEqual(conversation.name, "Ana")
+        self.assertEqual(conversation.messages.count(), 1)
+        self.assertEqual(Job.objects.filter(status=Job.Status.PENDING, kind=Job.Kind.RESPOND).count(), 1)
+        job = Job.objects.get()
+        self.assertGreater(job.run_at, timezone.now() + timedelta(seconds=9))
+
+    def test_duplicate_webhook_is_idempotent(self):
+        self.post(PAYLOAD)
+        first_job = Job.objects.get()
+
+        self.post(PAYLOAD)
+
+        self.assertEqual(Message.objects.count(), 1)
+        self.assertEqual(Job.objects.get().pk, first_job.pk)
+
+    def test_burst_collapses_into_one_pending_job(self):
+        self.post(payload("wamid.1", "hola"))
+        self.post(payload("wamid.2", "sigues ahí"))
+        self.post(payload("wamid.3", "quiero una consulta"))
+
+        self.assertEqual(Message.objects.count(), 3)
+        self.assertEqual(Job.objects.filter(kind=Job.Kind.RESPOND).count(), 1)
+
+    def test_rejects_bad_secret(self):
+        self.assertEqual(self.post(PAYLOAD, secret="nope").status_code, 403)
+        self.assertEqual(Message.objects.count(), 0)
+
+    def test_ignores_own_messages_and_groups(self):
+        self.post(payload("wamid.9", from_me=True))
+        self.post(payload("wamid.10", chat_id="123@g.us"))
+        self.assertEqual(Message.objects.count(), 0)
+        self.assertEqual(Job.objects.count(), 0)
+
+    @override_settings(GOWA_WEBHOOK_SECRET="")
+    def test_without_configured_secret_and_not_debug_is_503(self):
+        with override_settings(DEBUG=False):
+            self.assertEqual(self.post(PAYLOAD, secret=None).status_code, 503)
+
+
+class WorkerTests(TestCase):
+    def setUp(self):
+        self.agent = Agent.objects.create(
+            slug="tarota",
+            name="Tarota",
+            persona_prompt="persona",
+            reading_prompt="lectura",
+            hours_start=0,
+            hours_end=24,
+        )
+        self.conversation = Conversation.objects.create(
+            agent=self.agent,
+            phone="5215512345678",
+            last_inbound_at=timezone.now() - timedelta(minutes=1),
+        )
+        Message.objects.create(
+            conversation=self.conversation,
+            wa_id="wamid.1",
+            direction=Message.Direction.IN,
+            body="hola",
+        )
+
+    def test_responds_once_with_fixed_text(self):
+        job = Job.objects.create(kind=Job.Kind.RESPOND, conversation=self.conversation)
+
+        call_command("worker", "--once")
+
+        job.refresh_from_db()
+        self.assertEqual(job.status, Job.Status.DONE)
+        out = Message.objects.get(direction=Message.Direction.OUT)
+        self.assertEqual((out.body, out.wa_id.startswith("out-")), ("recibido", True))
+        self.assertEqual(Job.objects.count(), 1)
+
+    def test_human_mode_skips_send(self):
+        self.conversation.human_mode = True
+        self.conversation.save(update_fields=["human_mode"])
+        job = Job.objects.create(kind=Job.Kind.RESPOND, conversation=self.conversation)
+
+        call_command("worker", "--once")
+
+        self.assertEqual(Job.objects.get().status, Job.Status.DONE)
+        self.assertFalse(Message.objects.filter(direction=Message.Direction.OUT).exists())
+
+
+class AgentVersionTests(TestCase):
+    def test_each_prompt_change_is_kept(self):
+        agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="v1", reading_prompt="r"
+        )
+        self.assertEqual(agent.versions.count(), 1)
+
+        agent.persona_prompt = "v2"
+        agent.save()
+        agent.save()  # no prompt change: no duplicate row
+
+        self.assertEqual(list(agent.versions.values_list("prompt", flat=True)), ["v2", "v1"])
+
+
+class AdminTests(TestCase):
+    def test_admin_index_renders_with_sidebar_links(self):
+        from django.contrib.auth import get_user_model
+
+        get_user_model().objects.create_superuser("admin", "admin@example.com", "test-pass-123")
+        self.client.force_login(get_user_model().objects.get(username="admin"))
+
+        response = self.client.get("/admin/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Conversaciones")
+        self.assertContains(response, "Trabajos")
+        self.assertContains(response, "Productos")
+
+
+class ScheduleTests(TestCase):
+    def setUp(self):
+        self.agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r", hours_start=8, hours_end=22
+        )
+
+    def test_inside_hours_delays_the_burst(self):
+        tz = ZoneInfo("America/Mexico_City")
+        noon = datetime(2026, 12, 4, 12, 0, tzinfo=tz)
+        with patch("core.services.queue.timezone.now", return_value=noon):
+            run_at = next_run_at(self.agent, noon)
+        self.assertGreaterEqual(run_at, noon + timedelta(seconds=10))
+        self.assertLessEqual(run_at, noon + timedelta(seconds=19))
+
+    def test_after_hours_waits_for_the_morning(self):
+        tz = ZoneInfo("America/Mexico_City")
+        late = datetime(2026, 12, 4, 23, 30, tzinfo=tz)
+        with patch("core.services.queue.timezone.now", return_value=late):
+            run_at = timezone.localtime(next_run_at(self.agent, late))
+        self.assertEqual(run_at.date(), (late + timedelta(days=1)).date())
+        self.assertEqual(run_at.hour, 8)
