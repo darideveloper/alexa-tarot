@@ -218,6 +218,55 @@ class PermissionNameTests(TestCase):
         self.assertFalse(Permission.objects.filter(name__startswith="Can ").exists())
 
 
+class AdminFilterTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.admin import RelatedOnlyFieldListFilter
+        from django.contrib import admin
+
+        self.RelatedOnly = RelatedOnlyFieldListFilter
+        self.Conversation = Conversation
+        self.model_admin = admin.site._registry[Conversation]
+
+        get_user_model().objects.create_superuser("admin", "admin@example.com", "test-pass-123")
+        self.client.force_login(get_user_model().objects.get(username="admin"))
+
+        self.agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+        self.human = Conversation.objects.create(
+            agent=self.agent, phone="5215500000001", state=Conversation.State.HUMAN
+        )
+        self.new = Conversation.objects.create(
+            agent=self.agent, phone="5215500000002", state=Conversation.State.NEW
+        )
+
+    def test_composition(self):
+        self.assertIn("state", self.model_admin.list_filter)
+        self.assertIn("last_inbound_at", self.model_admin.list_filter)
+        self.assertIn(("agent", self.RelatedOnly), self.model_admin.list_filter)
+        self.assertFalse(self.model_admin.list_filter_submit)
+
+    def test_state_filter_applies_over_http(self):
+        response = self.client.get(
+            reverse("admin:core_conversation_changelist"), {"state__exact": "humano"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        ids = {obj.pk for obj in response.context["cl"].result_list}
+        self.assertEqual(ids, {self.human.pk})
+
+    def test_invalid_date_input_degrades(self):
+        # Stock Django drops the bad lookup with a 302 to ?e=1 (never a 500).
+        response = self.client.get(
+            reverse("admin:core_conversation_changelist"),
+            {"last_inbound_at__year": "not-a-year"},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+
 class ScheduleTests(TestCase):
     def setUp(self):
         self.agent = Agent.objects.create(

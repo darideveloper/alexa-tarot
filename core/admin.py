@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.admin import RelatedOnlyFieldListFilter
 
 from core.models import Agent, AgentVersion, Conversation, Job, Message, Product, Reading
 from project.admin_base import ModelAdminUnfoldBase
@@ -27,7 +28,7 @@ class AgentAdmin(ModelAdminUnfoldBase):
 class ProductAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "sell"
     list_display = ("name", "agent", "kind", "questions", "price", "active")
-    list_filter = ("agent", "kind", "active")
+    list_filter = (("agent", RelatedOnlyFieldListFilter), "kind", "active")
     search_fields = ("name", "slug")
 
 
@@ -57,7 +58,13 @@ class ReadingInline(admin.TabularInline):
 class ConversationAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "forum"
     list_display = ("phone", "name", "state", "product", "questions_left", "last_inbound_at", "human_mode")
-    list_filter = ("agent", "state", "human_mode", "product")
+    list_filter = (
+        ("agent", RelatedOnlyFieldListFilter),
+        "state",
+        "human_mode",
+        ("product", RelatedOnlyFieldListFilter),
+        "last_inbound_at",
+    )
     search_fields = ("phone", "name")
     readonly_fields = (
         "sample_used_at",
@@ -92,7 +99,7 @@ class MessageAdmin(ModelAdminUnfoldBase):
 class ReadingAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "auto_awesome"
     list_display = ("conversation", "product", "question_index", "verdict", "delivered_at")
-    list_filter = ("verdict", "product")
+    list_filter = ("verdict", ("product", RelatedOnlyFieldListFilter), "created_at")
     search_fields = ("conversation__phone", "conversation__name", "question")
     readonly_fields = ("cards", "bubbles", "delivered_at", "created_at")
 
@@ -101,6 +108,6 @@ class ReadingAdmin(ModelAdminUnfoldBase):
 class JobAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "pending_actions"
     list_display = ("kind", "conversation", "status", "run_at", "attempts")
-    list_filter = ("status", "kind")
+    list_filter = ("status", "kind", "run_at")
     search_fields = ("conversation__phone", "last_error")
     readonly_fields = ("created_at", "last_error")
