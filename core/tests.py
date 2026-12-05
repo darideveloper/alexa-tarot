@@ -4,8 +4,10 @@ import tempfile
 from datetime import datetime, timedelta
 from io import StringIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo
+
+import requests
 
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -13,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core.models import Agent, Conversation, Job, Message, Product, Reading
-from core.services import deck, gowa
+from core.services import deck, gowa, llm, reading
 from core.services.queue import next_run_at
 
 SECRET = "test-secret"
@@ -912,3 +914,123 @@ class CommandTests(TestCase):
         self.assertEqual(first.getvalue(), second.getvalue())
         self.assertIn("Tú en la relación", first.getvalue())
         self.assertIn("Hacia dónde va", first.getvalue())
+
+
+class LlmClientTests(TestCase):
+    @override_settings(OPENROUTER_API_KEY="test-key", LLM_MODEL="test/model")
+    def test_retries_then_raises_llm_error(self):
+        with (
+            patch(
+                "core.services.llm.requests.post",
+                side_effect=requests.RequestException("boom"),
+            ) as post,
+            patch("core.services.llm.time.sleep") as sleep,
+        ):
+            with self.assertRaises(llm.LlmError):
+                llm.complete([{"role": "user", "content": "hola"}])
+        self.assertEqual(post.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    @override_settings(OPENROUTER_API_KEY="test-key", LLM_MODEL="test/model")
+    def test_timeout_and_output_cap(self):
+        response = Mock()
+        response.json.return_value = {"choices": [{"message": {"content": "ok"}}]}
+        with patch("core.services.llm.requests.post", return_value=response) as post:
+            text = llm.complete([{"role": "user", "content": "hola"}], max_tokens=99_999)
+        self.assertEqual(text, "ok")
+        self.assertEqual(post.call_args.kwargs["timeout"], llm.TIMEOUT)
+        self.assertEqual(post.call_args.kwargs["json"]["max_tokens"], llm.MAX_OUTPUT_TOKENS)
+
+
+class ReadingCoreTests(TestCase):
+    PROMPT = "eres tarotista"
+
+    def cards(self, reversed=False):
+        return [
+            {
+                "id": "mayor-00-loco",
+                "name": "El Loco",
+                "position": "la situación",
+                "reversed": reversed,
+            }
+        ]
+
+    def test_three_kinds(self):
+        for kind in ("questions", "binary", "narrative"):
+            verdict = '"veredicto": "si", ' if kind == "binary" else ""
+            reply = f'{{{verdict}"burbujas": ["una", "dos"]}}'
+            got = reading.read(
+                "¿qué hago?",
+                self.cards(),
+                kind,
+                prompt=self.PROMPT,
+                complete=lambda messages, reply=reply: reply,
+            )
+            self.assertEqual(got.bubbles, ["una", "dos"])
+            self.assertEqual(bool(got.verdict), kind == "binary")
+
+    def test_cards_carry_position_and_orientation(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        reading.read(
+            "¿qué hago?",
+            self.cards(reversed=True),
+            "questions",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        self.assertIn("El Loco", seen["text"])
+        self.assertIn("la situación", seen["text"])
+        self.assertIn("invertida", seen["text"])
+
+    def test_binary_verdict_is_one_of_four(self):
+        for verdict in reading.VERDICTS:
+            reply = f'{{"veredicto": "{verdict}", "burbujas": ["ok"]}}'
+            got = reading.read(
+                "¿sí?",
+                self.cards(),
+                "binary",
+                prompt=self.PROMPT,
+                complete=lambda messages, reply=reply: reply,
+            )
+            self.assertEqual(got.verdict, verdict)
+
+        bad = reading.read(
+            "¿sí?",
+            self.cards(),
+            "binary",
+            prompt=self.PROMPT,
+            complete=lambda messages: '{"veredicto": "quizá", "burbujas": ["ok"]}',
+        )
+        self.assertEqual(bad.verdict, "")
+
+    def test_broken_json_degrades_to_paragraphs(self):
+        got = reading.read(
+            "¿qué hago?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            complete=lambda messages: "Primera parte.\n\nSegunda parte.",
+        )
+        self.assertEqual(got.bubbles, ["Primera parte.", "Segunda parte."])
+
+
+class ChatCommandTests(TestCase):
+    def test_chat_menu_then_reads_stdin_line_by_line(self):
+        out = StringIO()
+        with patch("sys.stdin", StringIO("1\n¿qué hago?\n¿y después?\n")):
+            call_command("chat", fake=True, stdout=out)
+        text = out.getvalue()
+        self.assertIn("1) consulta", text)
+        self.assertEqual(text.count("Una respuesta."), 2)
+        self.assertIn("Otra respuesta.", text)
+
+    def test_eof_exits(self):
+        out = StringIO()
+        with patch("sys.stdin", StringIO("")):
+            call_command("chat", fake=True, stdout=out)
+        self.assertIn("narrativa", out.getvalue())

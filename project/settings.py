@@ -181,6 +181,10 @@ GOWA_USER = os.getenv("GOWA_USER", "")
 GOWA_PASSWORD = os.getenv("GOWA_PASSWORD", "")
 GOWA_WEBHOOK_SECRET = os.getenv("GOWA_WEBHOOK_SECRET", "")
 
+# --- LLM (OpenRouter) -----------------------------------------------------
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "deepseek/deepseek-v4.1-flash")
+
 # --- Admin (Unfold) -------------------------------------------------------
 # Explicit navigation: the dashboard is six models and one operator. Add a link
 # when a model is added; no template override to keep in sync with Unfold.
