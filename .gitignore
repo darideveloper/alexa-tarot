@@ -14,3 +14,8 @@ testing.sqlite3
 .DS_Store
 *~.temp
 *.log
+
+# Ignore hidden directories (.pytest_cache, .opencode, .github, ...).
+# .opencode/commands/guard.sh and .github/workflows/ are tracked on purpose —
+# commit any new one with `git add -f`.
+.*/

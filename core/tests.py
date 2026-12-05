@@ -177,18 +177,38 @@ class AgentVersionTests(TestCase):
 
 
 class AdminTests(TestCase):
-    def test_admin_index_renders_with_sidebar_links(self):
+    def setUp(self):
         from django.contrib.auth import get_user_model
 
         get_user_model().objects.create_superuser("admin", "admin@example.com", "test-pass-123")
         self.client.force_login(get_user_model().objects.get(username="admin"))
 
+    def test_admin_index_renders_with_sidebar_links(self):
         response = self.client.get("/admin/")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Conversaciones")
         self.assertContains(response, "Trabajos")
         self.assertContains(response, "Productos")
+
+    def test_every_admin_changelist_and_add_form_renders(self):
+        from django.contrib import admin
+
+        for model in list(admin.site._registry):
+            label = f"{model._meta.app_label}_{model._meta.model_name}"
+            with self.subTest(model=label):
+                self.assertEqual(self.client.get(reverse(f"admin:{label}_changelist")).status_code, 200)
+                self.assertEqual(self.client.get(reverse(f"admin:{label}_add")).status_code, 200)
+
+    def test_agent_change_form_renders(self):
+        agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="v1", reading_prompt="r"
+        )
+
+        response = self.client.get(reverse("admin:core_agent_change", args=[agent.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("versiones de personalidad", response.content.decode().lower())
 
 
 class ScheduleTests(TestCase):

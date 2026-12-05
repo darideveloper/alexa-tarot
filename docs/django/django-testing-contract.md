@@ -172,18 +172,17 @@ venv
 .venv
 /.venv/
 # ... existing
-.*/        # already covers .pytest_cache and any dotfile (e.g. .pytest.ini) — canonical
+.*/        # hidden directories (e.g. .pytest_cache/); dot-files are guard-only — canonical
 ```
 
-- Do **not** add explicit `/.pytest_cache/` or `/conftest.py` — `.*/` handles dotfiles; `conftest.py`/`pytest.ini` (no dot) intentionally not gitignored — blocked by the guard instead (fail-loud > silent ignore). Minimal-file decision.
+- Do **not** add explicit `/.pytest_cache/` or `/conftest.py` — `.*/` handles hidden **directories** (`.pytest_cache/`, `.opencode/`, `.github/`); dot-prefixed **files** such as `.pytest.ini` are not matched by `.*/` (the pattern requires a directory), so they are guard-only too. `conftest.py`/`pytest.ini` (no dot) intentionally not gitignored — blocked by the guard instead (fail-loud > silent ignore). Minimal-file decision.
 - Full `.gitignore` (including `openspec/changes/*` + `!openspec/changes/archive/`) lives in [django-project-setup](./django-project-setup.md) §4 — this section owns only the `.*/` minimal rationale.
 - Verification (proves `.*/` works, don't grep `.gitignore`):
   ```bash
-  touch .hidden_test_file && git check-ignore -v .hidden_test_file  # → .gitignore:57:.*/
-  touch .pytest_cache && git check-ignore -v .pytest_cache          # → .*/ (dotfile)
-  touch .pytest.ini && git check-ignore -v .pytest.ini              # → .*/ (dotfile)
-  touch .opencode/test && git check-ignore -v .opencode/test        # → .*/ (vault already at .gitignore:59)
-  # conftest.py / pytest.ini (no dot) intentionally NOT ignored — guard.sh fails them
+  mkdir -p .pytest_cache && git check-ignore -v .pytest_cache   # → .gitignore:.*/ (hidden dir)
+  touch .opencode/test && git check-ignore -v .opencode/test     # → .*/ (under a hidden dir)
+  # dot-files (.pytest.ini) are NOT matched by .*/ (directories only) — guard.sh fails them
+  rm -rf .pytest_cache .opencode/test
   ```
 
 ### 2.4 `requirements.txt` — no pytest deps
@@ -298,12 +297,11 @@ grep -R --include="*.py" -nE "^\s*(import pytest|from pytest|@pytest\.)" --exclu
 ls conftest.py pytest.ini 2>&1                # expect no such file
 venv/bin/pip freeze | grep -qi pytest && echo "has pytest" || echo "clean"
 
-# .gitignore — dotfiles via .*/
-touch .pytest_cache && git check-ignore -v .pytest_cache  # → .gitignore:.*/ (dotfile)
-touch .pytest.ini && git check-ignore -v .pytest.ini      # → .gitignore:.*/ (dotfile)
-touch .opencode/test && git check-ignore -v .opencode/test # → .gitignore:.*/ (vault .gitignore:59)
-# conftest.py / pytest.ini (no dot) intentionally NOT ignored — guard FAILs them instead
-rm -rf .pytest_cache                          # stale cache from previous pytest runs
+# .gitignore — dot-directories via .*/
+mkdir -p .pytest_cache && git check-ignore -v .pytest_cache  # → .gitignore:.*/ (hidden dir)
+touch .opencode/test && git check-ignore -v .opencode/test    # → .*/ (under a hidden dir)
+# dot-files (.pytest.ini) are not matched by .*/ — guard.sh FAILs them instead
+rm -rf .pytest_cache .opencode/test
 
 # .gitignore — openspec proposals (pair defined in [django-project-setup](./django-project-setup.md) §4)
 mkdir -p openspec/changes/proposal-test openspec/changes/archive
