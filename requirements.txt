@@ -1,0 +1,12 @@
+# core — PINNED. A range lets a patch day silently reintroduce a CVE; bump the
+# pin explicitly and rebuild (see docs/django/django-security-baseline.md).
+Django==5.2.18             # Core web framework (LTS until 2028-04)
+whitenoise==6.12.0         # Static file serving for production
+gunicorn==26.2.0           # Production WSGI server
+python-dotenv==1.2.4       # Environment variable management (only loader)
+certifi==2026.10.19        # CA bundle — drops the compromised emSign roots
+psycopg==3.3.6             # PostgreSQL database adapter
+requests==2.34.2           # GoWA + OpenRouter HTTP calls
+
+# admin
+django-unfold==0.77.1      # Admin theme (pinned — CSS selectors depend on it)
