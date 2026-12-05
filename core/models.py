@@ -1,0 +1,253 @@
+from django.db import models
+from django.utils import timezone
+
+
+class Agent(models.Model):
+    class Disclosure(models.TextChoices):
+        NONE = "none", "Nunca menciona IA"
+        ON_ASK = "on_ask", "Si le preguntan directamente"
+        FIRST_CONTACT = "first_contact", "Lo declara al inicio"
+
+    slug = models.SlugField("identificador", unique=True)
+    name = models.CharField("nombre público", max_length=80)
+    persona_prompt = models.TextField(
+        "prompt de personalidad",
+        help_text="Se edita desde el panel. Cada guardado conserva una versión anterior.",
+    )
+    reading_prompt = models.TextField("prompt de lectura")
+    model = models.CharField("modelo", max_length=120, default="deepseek/deepseek-v4.1-flash")
+    disclosure = models.CharField(
+        "política de divulgación",
+        max_length=20,
+        choices=Disclosure.choices,
+        default=Disclosure.NONE,
+    )
+    hours_start = models.PositiveSmallIntegerField("hora de inicio", default=8)
+    hours_end = models.PositiveSmallIntegerField("hora de fin", default=22)
+    active = models.BooleanField("activo", default=True)
+
+    class Meta:
+        verbose_name = "agente"
+        verbose_name_plural = "agentes"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        """Keep every persona prompt that was ever live (plan §6).
+
+        Restoring is copying a row from the read-only inline back into the field.
+        """
+        previous = None
+        if self.pk:
+            previous = (
+                Agent.objects.filter(pk=self.pk)
+                .values_list("persona_prompt", flat=True)
+                .first()
+            )
+        super().save(*args, **kwargs)
+        if previous != self.persona_prompt:
+            AgentVersion.objects.create(agent=self, prompt=self.persona_prompt)
+
+
+
+class AgentVersion(models.Model):
+    agent = models.ForeignKey(
+        Agent, on_delete=models.CASCADE, related_name="versions", verbose_name="agente"
+    )
+    prompt = models.TextField("prompt")
+    created_at = models.DateTimeField("creado", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "versión de personalidad"
+        verbose_name_plural = "versiones de personalidad"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.agent.name} · {timezone.localtime(self.created_at):%d/%m/%Y %H:%M}"
+
+
+class Product(models.Model):
+    class Kind(models.TextChoices):
+        QUESTIONS = "questions", "Por preguntas"
+        BINARY = "binary", "Sí o no"
+        NARRATIVE = "narrative", "Narrativa"
+
+    agent = models.ForeignKey(
+        Agent, on_delete=models.CASCADE, related_name="products", verbose_name="agente"
+    )
+    slug = models.SlugField("identificador")
+    name = models.CharField("nombre", max_length=80)
+    kind = models.CharField("tipo", max_length=20, choices=Kind.choices, default=Kind.QUESTIONS)
+    questions = models.PositiveSmallIntegerField("preguntas", default=0)
+    cards_main = models.PositiveSmallIntegerField("cartas de la principal", default=1)
+    cards_other = models.PositiveSmallIntegerField("cartas de las demás", default=1)
+    price = models.DecimalField("precio", max_digits=8, decimal_places=2)
+    pay_link = models.URLField("link de pago", blank=True)
+    intake = models.JSONField("datos de entrada", default=list, blank=True)
+    active = models.BooleanField("activo", default=True)
+
+    class Meta:
+        verbose_name = "producto"
+        verbose_name_plural = "productos"
+        unique_together = [("agent", "slug")]
+        ordering = ["agent", "price"]
+
+    def __str__(self):
+        return f"{self.name} · ${self.price}"
+
+
+class Conversation(models.Model):
+    class State(models.TextChoices):
+        NEW = "nuevo", "Nuevo"
+        SELLING = "vendiendo", "Vendiendo"
+        AWAITING_PAYMENT = "esperando_pago", "Esperando pago"
+        READING = "en_lectura", "En lectura"
+        DELIVERED = "entregada", "Entregada"
+        HUMAN = "humano", "Humano"
+
+    agent = models.ForeignKey(
+        Agent, on_delete=models.CASCADE, related_name="conversations", verbose_name="agente"
+    )
+    phone = models.CharField("teléfono", max_length=20, db_index=True)
+    name = models.CharField("nombre", max_length=80, blank=True)
+    birthdate = models.DateField("fecha de nacimiento", null=True, blank=True)
+    situation = models.TextField("situación", blank=True)
+    state = models.CharField(
+        "estado", max_length=20, choices=State.choices, default=State.NEW, db_index=True
+    )
+    summary = models.TextField("resumen rodante", blank=True)
+    last_inbound_at = models.DateTimeField("último mensaje entrante", default=timezone.now)
+    human_mode = models.BooleanField("modo humano", default=False)
+    sample_used_at = models.DateTimeField("muestra usada", null=True, blank=True)
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="conversations",
+        verbose_name="producto comprado",
+    )
+    questions_total = models.PositiveSmallIntegerField("preguntas totales", default=0)
+    questions_used = models.PositiveSmallIntegerField("preguntas usadas", default=0)
+    session_expires_at = models.DateTimeField("vence la sesión", null=True, blank=True)
+    paid_at = models.DateTimeField("pagado", null=True, blank=True)
+    last_session_at = models.DateTimeField("última lectura", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "conversación"
+        verbose_name_plural = "conversaciones"
+        unique_together = [("agent", "phone")]
+        ordering = ["-last_inbound_at"]
+        indexes = [models.Index(fields=["agent", "-last_inbound_at"])]
+
+    def __str__(self):
+        return f"{self.name or self.phone} · {self.get_state_display()}"
+
+    @property
+    def questions_left(self):
+        return max(self.questions_total - self.questions_used, 0)
+
+    @property
+    def sample_available(self):
+        return self.sample_used_at is None
+
+
+class Message(models.Model):
+    class Direction(models.TextChoices):
+        IN = "in", "Entrante"
+        OUT = "out", "Saliente"
+
+    conversation = models.ForeignKey(
+        Conversation, on_delete=models.CASCADE, related_name="messages", verbose_name="conversación"
+    )
+    wa_id = models.CharField("id de WhatsApp", max_length=255, unique=True)
+    direction = models.CharField("dirección", max_length=3, choices=Direction.choices)
+    body = models.TextField("texto")
+    raw = models.JSONField("payload original", default=dict, blank=True)
+    created_at = models.DateTimeField("creado", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "mensaje"
+        verbose_name_plural = "mensajes"
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.get_direction_display()}: {self.body[:60]}"
+
+
+class Reading(models.Model):
+    class Verdict(models.TextChoices):
+        YES = "si", "Sí"
+        NOT_NOW = "no_por_ahora", "No por ahora"
+        NOT_YET = "todavia_no", "Todavía no"
+        UP_TO_YOU = "depende_de_ti", "Depende de ti"
+
+    conversation = models.ForeignKey(
+        Conversation, on_delete=models.CASCADE, related_name="readings", verbose_name="conversación"
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="readings",
+        verbose_name="producto",
+        help_text="Vacío en la muestra gratis.",
+    )
+    question_index = models.PositiveSmallIntegerField("número de pregunta", default=0)
+    question = models.TextField("pregunta", blank=True)
+    cards = models.JSONField("cartas", default=list, blank=True)
+    verdict = models.CharField("veredicto", max_length=20, choices=Verdict.choices, blank=True)
+    bubbles = models.JSONField("burbujas", default=list, blank=True)
+    delivered_at = models.DateTimeField("entregada", null=True, blank=True)
+    created_at = models.DateTimeField("creada", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "lectura"
+        verbose_name_plural = "lecturas"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.conversation.name or self.conversation.phone} · pregunta {self.question_index}"
+
+
+class Job(models.Model):
+    class Kind(models.TextChoices):
+        RESPOND = "respond", "Responder"
+        DELIVER = "deliver", "Entregar lectura"
+        SUMMARIZE = "summarize", "Resumir"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pendiente"
+        RUNNING = "running", "Ejecutando"
+        DONE = "done", "Terminado"
+        FAILED = "failed", "Fallido"
+
+    kind = models.CharField("tipo", max_length=20, choices=Kind.choices)
+    conversation = models.ForeignKey(
+        Conversation,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="jobs",
+        verbose_name="conversación",
+    )
+    payload = models.JSONField("carga", default=dict, blank=True)
+    run_at = models.DateTimeField("ejecutar a las", default=timezone.now, db_index=True)
+    status = models.CharField(
+        "estado", max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True
+    )
+    attempts = models.PositiveSmallIntegerField("intentos", default=0)
+    last_error = models.TextField("último error", blank=True)
+    created_at = models.DateTimeField("creado", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "trabajo"
+        verbose_name_plural = "trabajos"
+        ordering = ["run_at"]
+        indexes = [models.Index(fields=["status", "run_at"])]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} · {self.get_status_display()}"
