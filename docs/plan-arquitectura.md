@@ -381,7 +381,7 @@ Cada 30 mensajes se encola un `summarize`: el mismo modelo recibe el resumen ant
 ### Idempotencia y errores
 
 - `Message.wa_id` único: GoWA puede reintentar el webhook.
-- Envío con 3 reintentos y backoff. Si falla, `job.failed`, y n8n te avisa. Nunca se pierde un mensaje en silencio.
+- Envío con 5 reintentos y backoff. Si falla, `job.failed`, y n8n te avisa. Nunca se pierde un mensaje en silencio.
 - Tope de 30 mensajes/hora por teléfono; por encima, se ignora y se marca para revisión.
 
 ---

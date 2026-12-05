@@ -6,7 +6,7 @@ tags:
   - docs
 type: area-note
 status: active
-source: /develop/docs/django (template 2026-10-28+28a9c8d)
+source: /develop/docs/django (template, synced 2026-12-05)
 ---
 
 # Django docs — alexa-tarot
@@ -18,11 +18,11 @@ Adoption decisions taken with the project plan ([plan-arquitectura.md](../plan-a
 
 | Decision | Value |
 |---|---|
-| Admin theme | Django Unfold (`project/admin_base.py` + auto sidebar) |
+| Admin theme | Django Unfold (`project/admin_base.py` + explicit sidebar navigation in `settings.py`) |
 | API | Plain Django JSON views — no DRF |
 | Local dev | `dev.sh` + portless **and** `worktree-new.sh` / `worktree-done.sh` |
 | Admin language | Spanish (`django-i18n-es-admin.md`) |
-| Seed data | No fixtures loader — persona via data migration, catalog in the dashboard |
+| Seed data | No fixtures loader — the persona is saved in the dashboard on first save, catalog in the dashboard |
 | Media | Local/Whitenoise only; no S3, no images in v1 |
 
 Placeholders: `project` = project package, `<APP_LABEL>` = domain app, `<MODEL>` = model. The plan's

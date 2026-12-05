@@ -201,6 +201,11 @@ ALLOWED_HOSTS=localhost,127.0.0.1,project-name.localhost
 CORS_ALLOWED_ORIGINS=https://project-name.localhost
 CSRF_TRUSTED_ORIGINS=https://project-name.localhost
 HOST=https://project-name.localhost
+# Injected by portless per checkout; leave it empty so the shell value wins.
+# (load_dotenv uses override=True, so a non-empty value here would beat it.)
+PORTLESS_URL=
+# portless rewrites Host; without this every admin POST fails CSRF with 403.
+USE_X_FORWARDED_HOST=True
 DB_ENGINE=django.db.backends.postgresql
 DB_NAME=
 DB_USER=db_user
@@ -246,6 +251,10 @@ ALLOWED_HOSTS=your-domain.com,www.your-domain.com
 CORS_ALLOWED_ORIGINS=https://your-domain.com
 CSRF_TRUSTED_ORIGINS=https://your-domain.com
 HOST=https://your-domain.com
+# Not used in production; kept so the env contract has the same keys everywhere.
+PORTLESS_URL=
+# Traefik preserves Host; portless is the one that rewrites it (dev only).
+USE_X_FORWARDED_HOST=False
 DB_ENGINE=django.db.backends.postgresql
 DB_NAME=
 DB_USER=db_user
@@ -1045,7 +1054,13 @@ baked into the image, so the container only works if these exist at runtime:
 | `ALLOWED_HOSTS` | your real domains — never `*`, never `localhost` |
 | `CORS_ALLOWED_ORIGINS` / `CSRF_TRUSTED_ORIGINS` | `https://…` only |
 | `DB_*` | container name + `5432` (see §5) |
+| `USE_X_FORWARDED_HOST` | `False` behind Traefik (only portless, in dev, rewrites `Host`) |
 | `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | `True` (optional — the defaults are already safe when `DEBUG=False`) |
+
+> **Project-specific variables** (e.g. the `GOWA_*` block in alexa-tarot) live in
+> the same Coolify environment and in both `.example` files; `check_env` enforces
+> the parity. `start.sh` runs it on boot, so a missing key fails the deploy instead
+> of silently disabling a feature.
 
 **Storage variables need both scopes.** `STORAGE_AWS`, `AWS_*` and
 `AWS_PROJECT_FOLDER` are declared as `ARG` for the build **and** read again at
