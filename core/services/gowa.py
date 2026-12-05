@@ -44,7 +44,13 @@ def _first(mapping, *keys):
 def _phone(raw_chat: str) -> str:
     """+52155...@s.whatsapp.net:12 -> 52155... (E.164 digits, no '+')."""
     value = str(raw_chat or "").split("@")[0].split(":")[0]
-    return "".join(ch for ch in value if ch.isdigit())
+    return "".join(ch for ch in value if ch.isdigit())[:20]
+
+
+def _as_bool(value) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in ("1", "true", "yes", "si", "sí")
+    return bool(value)
 
 
 def parsear(payload: dict) -> list[Inbound]:
@@ -60,13 +66,14 @@ def parsear(payload: dict) -> list[Inbound]:
     message = node.get("message") if isinstance(node.get("message"), dict) else {}
 
     chat = _first(node, "chat_id", "from", "remoteJid") or key.get("remoteJid")
-    if not chat or str(chat).endswith("@g.us"):
+    if not chat or str(chat).endswith(("@g.us", "@newsletter", "@broadcast")):
         return []  # grupos y canales: fuera de v1
 
+    extended = message.get("extendedTextMessage")
     body = (
         _first(node, "body", "text", "caption")
         or message.get("conversation")
-        or (message.get("extendedTextMessage") or {}).get("text")
+        or (extended.get("text") if isinstance(extended, dict) else None)
     )
     wa_id = _first(node, "id") or key.get("id") or (message.get("key") or {}).get("id")
     if not wa_id or not body:
@@ -81,8 +88,8 @@ def parsear(payload: dict) -> list[Inbound]:
             wa_id=str(wa_id),
             phone=phone,
             body=str(body),
-            from_me=bool(_first(node, "from_me", "is_from_me") or key.get("fromMe")),
-            from_name=str(_first(node, "from_name", "pushName") or ""),
+            from_me=_as_bool(_first(node, "from_me", "is_from_me") or key.get("fromMe")),
+            from_name=str(_first(node, "from_name", "pushName") or "")[:80],
             raw=payload,
         )
     ]

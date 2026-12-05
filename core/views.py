@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
@@ -14,6 +15,10 @@ from core.services import gowa
 from core.services.queue import enqueue_respond, next_run_at
 
 logger = logging.getLogger(__name__)
+
+# plan §18: 30 messages/hour per phone; above that the message is ignored and
+# the conversation is flagged for review.
+RATE_LIMIT_PER_HOUR = 30
 
 
 @csrf_exempt
@@ -44,7 +49,7 @@ def gowa_webhook(request):
             continue
 
         now = timezone.now()
-        conversation, created = Conversation.objects.get_or_create(
+        conversation, _ = Conversation.objects.get_or_create(
             agent=agent,
             phone=inbound.phone,
             defaults={
@@ -53,13 +58,19 @@ def gowa_webhook(request):
                 "name": inbound.from_name,
             },
         )
-        if not created:
-            conversation.last_inbound_at = now
-            fields = ["last_inbound_at"]
-            if inbound.from_name and not conversation.name:
-                conversation.name = inbound.from_name
-                fields.append("name")
-            conversation.save(update_fields=fields)
+
+        last_hour = now - timedelta(hours=1)
+        recent = Message.objects.filter(
+            conversation=conversation,
+            direction=Message.Direction.IN,
+            created_at__gte=last_hour,
+        ).count()
+        if recent >= RATE_LIMIT_PER_HOUR:
+            if not conversation.needs_review:
+                conversation.needs_review = True
+                conversation.save(update_fields=["needs_review"])
+            logger.warning("rate limit hit for %s; message ignored", conversation.phone)
+            continue
 
         try:
             with transaction.atomic():
@@ -71,7 +82,14 @@ def gowa_webhook(request):
                     raw=inbound.raw,
                 )
         except IntegrityError:
-            continue  # GoWA retried the webhook
+            continue  # GoWA retried the webhook: do not touch timestamps
+
+        conversation.last_inbound_at = now
+        fields = ["last_inbound_at"]
+        if inbound.from_name and not conversation.name:
+            conversation.name = inbound.from_name
+            fields.append("name")
+        conversation.save(update_fields=fields)
 
         enqueue_respond(conversation, next_run_at(agent, conversation.last_inbound_at))
         accepted += 1

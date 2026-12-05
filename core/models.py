@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -31,15 +32,24 @@ class Agent(models.Model):
     hours_start = models.PositiveSmallIntegerField(
         "hora de inicio",
         default=8,
+        validators=[MaxValueValidator(24)],
         help_text="Hora local de inicio; fuera del rango no responde hasta la mañana.",
     )
-    hours_end = models.PositiveSmallIntegerField("hora de fin", default=22)
+    hours_end = models.PositiveSmallIntegerField(
+        "hora de fin", default=22, validators=[MaxValueValidator(24)]
+    )
     active = models.BooleanField("activo", default=True)
 
     class Meta:
         verbose_name = "agente"
         verbose_name_plural = "agentes"
         ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(hours_start__lt=models.F("hours_end")),
+                name="agent_hours_valid",
+            )
+        ]
 
     def __str__(self):
         return self.name
@@ -152,6 +162,11 @@ class Conversation(models.Model):
     last_inbound_at = models.DateTimeField("último mensaje entrante", default=timezone.now)
     human_mode = models.BooleanField(
         "modo humano", default=False, help_text="Pausa el bot: los mensajes los contestas tú."
+    )
+    needs_review = models.BooleanField(
+        "revisar",
+        default=False,
+        help_text="Marcada automáticamente al superar 30 mensajes por hora.",
     )
     sample_used_at = models.DateTimeField(
         "muestra usada",

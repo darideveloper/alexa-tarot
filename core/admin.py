@@ -57,11 +57,12 @@ class ReadingInline(admin.TabularInline):
 @admin.register(Conversation)
 class ConversationAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "forum"
-    list_display = ("phone", "name", "state", "product", "questions_left", "last_inbound_at", "human_mode")
+    list_display = ("phone", "name", "state", "product", "questions_left", "last_inbound_at", "human_mode", "needs_review")
     list_filter = (
         ("agent", RelatedOnlyFieldListFilter),
         "state",
         "human_mode",
+        "needs_review",
         ("product", RelatedOnlyFieldListFilter),
         "last_inbound_at",
     )

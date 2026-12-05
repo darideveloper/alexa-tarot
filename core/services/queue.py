@@ -12,8 +12,11 @@ from core.models import Job
 def next_run_at(agent, last_inbound):
     """One reply per burst, and never at 3 AM."""
     now = timezone.now()
-    local = timezone.localtime(last_inbound)
     base = max(now, last_inbound)
+    # The wall clock must come from the moment the job will run, not from the
+    # message timestamp: a backlog processed at night must not wake "this
+    # morning" (already in the past).
+    local = timezone.localtime(base)
 
     if agent.hours_start <= local.hour < agent.hours_end:
         return base + timedelta(seconds=random.randint(10, 18))

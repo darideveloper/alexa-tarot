@@ -57,6 +57,35 @@ class GowaParseTests(TestCase):
         self.assertEqual(gowa.parsear({"event": "message", "payload": {"id": "x", "chat_id": "1@s.whatsapp.net"}}), [])
         self.assertEqual(gowa.parsear({"event": "presence"}), [])
 
+    def test_ignores_channels_and_broadcasts(self):
+        self.assertEqual(gowa.parsear(payload(chat_id="120363123456789012@newsletter")), [])
+        self.assertEqual(gowa.parsear(payload(chat_id="120363123456789012@broadcast")), [])
+
+    def test_string_false_from_me_is_inbound(self):
+        [inbound] = gowa.parsear(payload(from_me="false"))
+        self.assertFalse(inbound.from_me)
+
+    def test_wrong_field_types_never_raise(self):
+        self.assertEqual(
+            gowa.parsear(
+                {
+                    "event": "message",
+                    "payload": {
+                        "id": "x",
+                        "chat_id": "1@s.whatsapp.net",
+                        "message": {"extendedTextMessage": "boom"},
+                    },
+                }
+            ),
+            [],
+        )
+        self.assertEqual(
+            gowa.parsear(
+                {"event": "message", "payload": {"id": "x", "chat_id": "1@s.whatsapp.net", "message": "boom"}}
+            ),
+            [],
+        )
+
 
 @override_settings(GOWA_WEBHOOK_SECRET=SECRET)
 class WebhookTests(TestCase):
@@ -88,11 +117,61 @@ class WebhookTests(TestCase):
     def test_duplicate_webhook_is_idempotent(self):
         self.post(PAYLOAD)
         first_job = Job.objects.get()
+        conversation = Conversation.objects.get()
+        first_inbound = conversation.last_inbound_at
+        first_run_at = first_job.run_at
 
         self.post(PAYLOAD)
 
         self.assertEqual(Message.objects.count(), 1)
         self.assertEqual(Job.objects.get().pk, first_job.pk)
+        conversation.refresh_from_db()
+        first_job.refresh_from_db()
+        self.assertEqual(conversation.last_inbound_at, first_inbound)
+        self.assertEqual(first_job.run_at, first_run_at)
+
+    def test_invalid_json_returns_400(self):
+        response = self.client.post(
+            self.url, data="{", content_type="application/json", HTTP_X_WEBHOOK_SECRET=SECRET
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Message.objects.count(), 0)
+
+    def test_get_is_rejected(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_no_active_agent_is_ignored(self):
+        self.agent.active = False
+        self.agent.save(update_fields=["active"])
+
+        response = self.post(PAYLOAD)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Message.objects.count(), 0)
+
+    def test_newsletter_is_ignored(self):
+        self.post(payload(chat_id="120363123456789012@newsletter"))
+        self.assertEqual(Message.objects.count(), 0)
+
+    def test_rate_limit_flags_the_conversation(self):
+        conversation = Conversation.objects.create(
+            agent=self.agent, phone="5215512345678", last_inbound_at=timezone.now()
+        )
+        for i in range(30):
+            Message.objects.create(
+                conversation=conversation,
+                wa_id=f"wamid.old.{i}",
+                direction=Message.Direction.IN,
+                body="spam",
+            )
+
+        response = self.post(payload("wamid.31", "uno más"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(conversation.messages.count(), 30)
+        conversation.refresh_from_db()
+        self.assertTrue(conversation.needs_review)
+        self.assertFalse(Job.objects.exists())
 
     def test_burst_collapses_into_one_pending_job(self):
         self.post(payload("wamid.1", "hola"))
@@ -419,3 +498,41 @@ class ScheduleTests(TestCase):
             run_at = timezone.localtime(next_run_at(self.agent, late))
         self.assertEqual(run_at.date(), (late + timedelta(days=1)).date())
         self.assertEqual(run_at.hour, 8)
+
+    def test_hours_boundaries(self):
+        tz = ZoneInfo("America/Mexico_City")
+        at_start = datetime(2026, 12, 4, 8, 0, tzinfo=tz)
+        with patch("core.services.queue.timezone.now", return_value=at_start):
+            run_at = next_run_at(self.agent, at_start)
+        self.assertGreaterEqual(run_at, at_start + timedelta(seconds=10))
+        self.assertLessEqual(run_at, at_start + timedelta(seconds=19))
+
+        at_end = datetime(2026, 12, 4, 22, 0, tzinfo=tz)
+        with patch("core.services.queue.timezone.now", return_value=at_end):
+            run_at = timezone.localtime(next_run_at(self.agent, at_end))
+        self.assertEqual(run_at.date(), (at_end + timedelta(days=1)).date())
+        self.assertEqual(run_at.hour, 8)
+
+    def test_before_hours_waits_for_the_same_morning(self):
+        tz = ZoneInfo("America/Mexico_City")
+        early = datetime(2026, 12, 4, 5, 0, tzinfo=tz)
+        with patch("core.services.queue.timezone.now", return_value=early):
+            run_at = timezone.localtime(next_run_at(self.agent, early))
+        self.assertEqual(run_at.date(), early.date())
+        self.assertEqual(run_at.hour, 8)
+
+    def test_backlog_never_schedules_in_the_past(self):
+        tz = ZoneInfo("America/Mexico_City")
+        last_inbound = datetime(2026, 12, 4, 3, 0, tzinfo=tz)
+        now = datetime(2026, 12, 4, 23, 0, tzinfo=tz)
+        with patch("core.services.queue.timezone.now", return_value=now):
+            run_at = next_run_at(self.agent, last_inbound)
+        self.assertGreater(run_at, now)
+
+    def test_inverted_hours_are_rejected(self):
+        from django.core.exceptions import ValidationError
+
+        self.agent.hours_start = 22
+        self.agent.hours_end = 8
+        with self.assertRaises(ValidationError):
+            self.agent.full_clean()
