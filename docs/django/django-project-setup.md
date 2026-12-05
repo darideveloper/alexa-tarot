@@ -294,7 +294,9 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         base = Path(__file__).resolve().parents[3]
         settings_src = (base / "project" / "settings.py").read_text()
-        code = set(READER.findall(settings_src)) | set(SUBSCRIPT.findall(settings_src)) - {"ENV"}
+        # `-` binds tighter than `|`, so the parentheses are required: without
+        # them ENV (read from .env) is reported missing from both .example files.
+        code = (set(READER.findall(settings_src)) | set(SUBSCRIPT.findall(settings_src))) - {"ENV"}
         failures = []
         for example in (".env.dev.example", ".env.prod.example"):
             p = base / example
