@@ -1,0 +1,176 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: alexa-tarot\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Unfold-only strings: it ships no Spanish catalog. Django's own catalogs
+# merge with this file; only the Unfold chrome is translated here.
+
+msgid "Action"
+msgstr "Acción"
+
+msgid "Add row"
+msgstr "Añadir fila"
+
+msgid "All applications"
+msgstr "Todas las aplicaciones"
+
+msgid "Apply Filters"
+msgstr "Aplicar filtros"
+
+msgid "Clear all filters"
+msgstr "Borrar todos los filtros"
+
+msgid "Clear selection"
+msgstr "Borrar selección"
+
+msgid "Click here to select the objects across all pages"
+msgstr "Haz clic aquí para seleccionar los objetos de todas las páginas"
+
+msgid "Click to download"
+msgstr "Haz clic para descargar"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Delete?"
+msgstr "¿Eliminar?"
+
+msgid "Expand row"
+msgstr "Expandir fila"
+
+msgid "False"
+msgstr "No"
+
+msgid "Filter navigation items"
+msgstr "Filtrar la navegación"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Hide counts"
+msgstr "Ocultar recuentos"
+
+msgid "Image preview"
+msgstr "Vista previa de la imagen"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Loading more results..."
+msgstr "Cargando más resultados..."
+
+msgid "More actions"
+msgstr "Más acciones"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "No data"
+msgstr "Sin datos"
+
+msgid "No recent searches"
+msgstr "Sin búsquedas recientes"
+
+msgid "No results found"
+msgstr "Sin resultados"
+
+msgid "No results matching your query"
+msgstr "Sin resultados para tu búsqueda"
+
+msgid "No, take me back"
+msgstr "No, volver"
+
+msgid "Objects"
+msgstr "Objetos"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Recent searches"
+msgstr "Búsquedas recientes"
+
+msgid "Record picture"
+msgstr "Imagen del registro"
+
+msgid "Remove from sorting"
+msgstr "Quitar del orden"
+
+msgid "Reset filters"
+msgstr "Restablecer filtros"
+
+msgid "Run"
+msgstr "Ejecutar"
+
+msgid "Run the selected action"
+msgstr "Ejecutar la acción seleccionada"
+
+msgid "Search apps and models..."
+msgstr "Buscar apps y modelos..."
+
+msgid "Select all rows"
+msgstr "Seleccionar todas las filas"
+
+msgid "Show all"
+msgstr "Mostrar todo"
+
+msgid "Show counts"
+msgstr "Mostrar recuentos"
+
+msgid "Summary"
+msgstr "Resumen"
+
+msgid "Toggle sorting"
+msgstr "Alternar orden"
+
+msgid "Type to search"
+msgstr "Escribe para buscar"
+
+msgid "Unknown"
+msgstr "Desconocido"
+
+msgid "Unknown content"
+msgstr "Contenido desconocido"
+
+msgid "Yes, I’m sure"
+msgstr "Sí, estoy seguro"
+
+msgid "Return to site"
+msgstr "Volver al sitio"
+
+msgid "Select action"
+msgstr "Seleccionar acción"
+
+msgid "Select action to run"
+msgstr "Seleccionar acción a ejecutar"
+
+msgid "Select record"
+msgstr "Seleccionar registro"
+
+msgid "Select value"
+msgstr "Seleccionar valor"
+
+msgid "True"
+msgstr "Sí"
+
+msgid "Welcome back to"
+msgstr "Bienvenido de nuevo a"
+
+msgid "Go back"
+msgstr "Volver"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "This page yielded into no results. Create a new item or reset your filters."
+msgstr "Esta página no tiene resultados. Crea un elemento nuevo o restablece los filtros."
+
+msgid "Raw passwords are not stored, so there is no way to see this user’s password, but you can change the password using <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">this form</a>."
+msgstr "Las contraseñas no se almacenan en claro, así que no hay forma de ver la contraseña de este usuario, pero puedes cambiarla usando <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">este formulario</a>."

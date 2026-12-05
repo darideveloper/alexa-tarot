@@ -140,6 +140,10 @@ TIME_ZONE = "America/Mexico_City"
 USE_I18N = True
 USE_TZ = True
 
+# Only for Unfold-only strings (it ships no Spanish catalog); Django's own
+# catalogs merge with this one, they are not replaced.
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
 DATE_FORMAT = "d/m/Y"
 TIME_FORMAT = "H:i"
 DATETIME_FORMAT = f"{DATE_FORMAT} {TIME_FORMAT}"
@@ -195,6 +199,7 @@ UNFOLD = {
     "THEME": "light",
     # Admin assets on every page (Unfold's index bypasses admin/base_site.html).
     "STYLES": [lambda request: static("css/style.css")],
+    "SCRIPTS": [lambda request: static("js/translate_simplebar.js")],
     # Brand blue (~#0066FF), same scale as the services dashboard.
     "COLORS": {
         "primary": {

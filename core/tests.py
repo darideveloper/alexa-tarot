@@ -211,6 +211,13 @@ class AdminTests(TestCase):
         self.assertIn("versiones de personalidad", response.content.decode().lower())
 
 
+class PermissionNameTests(TestCase):
+    def test_permission_names_are_spanish(self):
+        from django.contrib.auth.models import Permission
+
+        self.assertFalse(Permission.objects.filter(name__startswith="Can ").exists())
+
+
 class ScheduleTests(TestCase):
     def setUp(self):
         self.agent = Agent.objects.create(

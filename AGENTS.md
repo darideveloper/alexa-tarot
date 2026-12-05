@@ -35,6 +35,10 @@ Allowed bases/helpers: `django.test.TestCase`, `django.test.RequestFactory`, `dj
 
 - **Language:** code, identifiers and docstrings in English; every admin-visible string
   (`verbose_name`, `help_text`, choices, `Meta`) in Spanish. `LANGUAGE_CODE = "es"`.
+- **Admin UI language:** Unfold-only strings live in `locale/es/LC_MESSAGES/django.po`
+  (Django's own Spanish catalog is not touched). After editing it, run
+  `venv/bin/python manage.py compilemessages -l es` and commit the `.mo` — the
+  production image has no gettext.
 - **Admin:** every model admin inherits `project.admin_base.ModelAdminUnfoldBase`. Sidebar links
   are explicit in `UNFOLD["SIDEBAR"]["navigation"]` (settings.py) — add an entry when adding a model.
 - **Queue:** enqueue through `core/services/queue.py`; `Job` rows are the only queue. The partial

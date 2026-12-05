@@ -87,7 +87,7 @@ Once `LANGUAGE_CODE = "es"`, this list renders in Spanish **with zero code**:
 - Change-list: the action drop-down (label **Acción:**, tooltip **Ejecutar la acción seleccionada**), the selection counter (**0 de 0 seleccionado**), **Buscar**, and pagination as page numbers + **Mostrar todo**
 - Delete confirmation: **¿Está seguro?**, plus **¿Está seguro de que quiere borrar los "…"? Se borrarán los siguientes objetos relacionados:**
 - Login/logout page, date/time widgets, filter drop-downs
-- Built-in `auth` labels on the `User` admin (field labels, permission names), coming from the shipped catalogs
+- Built-in `auth` labels on the `User` admin (field labels) come from the shipped catalogs. **Permission names are rows, not catalog strings**: `create_permissions` builds them with a hardcoded English `"Can %s %s"` and the model's raw name, so they stay English unless a `post_migrate` hook rebuilds them from the translated content-type (see the project's `core/signals.py`).
 
 These come from `django/conf/locale/es/LC_MESSAGES/django.po` (core + auth) and
 `django/contrib/admin/locale/es/LC_MESSAGES/django.po` (admin). They're shipped
