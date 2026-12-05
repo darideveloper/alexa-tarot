@@ -365,6 +365,10 @@ git -C "$MAIN" branch -d "$BRANCH"
 echo "Merged $BRANCH into $INTO and removed $DIR."
 ```
 
+> **Not using OpenSpec?** Drop step 5 from `worktree-new.sh` and the
+> `openspec/changes/archive` copy from `worktree-done.sh`. Nothing else depends
+> on them; the project simply has no active proposals to isolate.
+
 ## Copy-paste: `dev.sh` (worktree-aware)
 
 See [Local Development & Subdomain Setup](./django-local-subdomain-setup.md) for
