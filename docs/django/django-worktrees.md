@@ -58,9 +58,10 @@ port (portless-injected `$PORT` first, else auto-scanned from 8000).
 ## Layout
 
 Siblings only, in the same session. Never nest a worktree inside the main
-checkout. Manual siblings only — never use agent `worktree_create` /
-`worktree_delete` plugin tools (they open a new terminal and nest under a
-central store).
+checkout. OpenCode's `worktree_create` tool is fine when `worktree.directory`
+keeps the sibling next to the canonical checkout; it does not copy gitignored
+files, so run the env copy below right after. Never use a tool that nests under
+a central store.
 
 ```bash
 <projects-root>/
@@ -87,6 +88,12 @@ git worktree prune
 `worktree-new.sh` performs the full bootstrap per sibling: fresh `venv`,
 `pip install -r requirements.txt`, `.env`/`.env.dev` copy (from main, else
 `.env.dev.example`), `migrate`, and `.opencode` openspec skills/commands sync.
+
+With `worktree_create`, do the same by hand before the first command: copy
+`.env` and `.env.dev` from the canonical checkout, create the fresh `venv`, and
+install the requirements. Re-copy `.env.dev` when a key is added to the
+canonical checkout later — the sibling keeps the old copy and the failure is a
+runtime error such as `OPENROUTER_API_KEY is not set`.
 
 ## Finish (merge + delete)
 
@@ -130,7 +137,7 @@ remains a meaningful guard. Squash compresses the branch to one commit on
 | Path | Why | Action per sibling |
 |---|---|---|
 | `venv/` / `.venv/` | gitignored | fresh `python3 -m venv venv` + `pip install` (never symlink) |
-| `.env`, `.env.dev` | gitignored (secrets) | copied by `worktree-new.sh` (`$MAIN/.env.dev` → `.env.dev.example` fallback) |
+| `.env`, `.env.dev` | gitignored (secrets) | copied by `worktree-new.sh` (`$MAIN/.env.dev` → `.env.dev.example` fallback); after `worktree_create`, copy them from main by hand and re-copy `.env.dev` when a key changes. `.env.prod` is not copied |
 | `db.sqlite3`, `testing.sqlite3` | gitignored | recreated; tests always use sqlite |
 | `media/`, `staticfiles/` | gitignored | recreated |
 | Dotfolders (`.opencode/`, …) | gitignored via `.*/` | openspec skills/commands synced by script |
@@ -197,8 +204,9 @@ Full runbook: `docs/django-worktrees.md`.
   (`--no-ff`), stops + asks on any conflict (never auto-resolve), then full cleanup
   (stop server, remove, prune, `branch -d`). Sibling must be fully committed clean,
   main tracked-clean first.
-- Bootstrap per sibling is fresh `venv` + `pip install` (never symlink), `.env` copy
-  (harmless — settings resolve `PORTLESS_URL → HOST`), `migrate`, openspec skills sync.
+- Bootstrap per sibling is fresh `venv` + `pip install` (never symlink), `.env`/`.env.dev` copy
+  from main (harmless — settings resolve `PORTLESS_URL → HOST`), `migrate`, openspec skills sync.
+  With `worktree_create`, copy the two env files by hand; re-copy `.env.dev` when a key changes.
 - Gotchas: shared Postgres `DB_NAME=<project>` (migrate from one sibling at a time;
   `DB_ENGINE=django.db.backends.sqlite3` escape hatch); openspec active proposals stay
   isolated (only `archive/` synced back by `worktree-done.sh`); agents never autostart servers

@@ -82,6 +82,10 @@ sibling `../alexa-tarot-<branch>` → `https://alexa-tarot-<branch>.localhost`).
 - Siblings only, in the same session; never nest a worktree inside the main checkout.
 - Create: `git status` clean first, then `./worktree-new.sh ../alexa-tarot-<slug> <branch> [base]`,
   `cd` in, `./dev.sh`. It creates a fresh `venv` (never symlink) and copies `.env` / `.env.dev`.
+- With OpenCode's `worktree_create`, the tree arrives without the gitignored files: copy `.env` and
+  `.env.dev` from the canonical checkout and create the fresh `venv` before the first command.
+  `worktree-new.sh` does all three in one step. Re-copy `.env.dev` whenever a key is added to the
+  canonical checkout — the sibling keeps the old copy. `.env.prod` stays in the canonical checkout.
 - Finish: `./worktree-done.sh ../alexa-tarot-<slug> [into]` merges `--no-ff`, stops on conflicts,
   then removes the worktree and deletes the branch.
 - Postgres is shared (`DB_NAME=alexa_tarot`): migrate from one sibling at a time. Tests always use
