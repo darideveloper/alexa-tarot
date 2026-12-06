@@ -1,6 +1,6 @@
 # Spec — alexa-tarot (working plan)
 
-Updated: 2026-12-05
+Updated: 2026-12-06
 
 This file is the order of work. It supersedes the phase order in
 `docs/plan-arquitectura.md` §21; the rest of that document (catalog, data model,
@@ -53,6 +53,12 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - Initial content comes from a data migration; `seed_deck` is manual and never runs on deploy.
 - No draw simulator in the admin; `manage.py draw` stays the inspection tool.
 - Plan first: `docs/records/plan-deck-admin.md`.
+
+## Decisions taken on 2026-12-06
+
+- The deck carries `other_meaning` / `other_reversed_meaning`; the reading engine reads that field
+  for "La otra persona" and treats the lean as favorable to the outcome the client wants (ADR 0002,
+  0003).
 
 ## Rules every card inherits
 

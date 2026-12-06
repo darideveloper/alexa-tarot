@@ -8,7 +8,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["imprudencia", "miedo", "dispersión"],
-    "reversed_meaning": "O te estás lanzando sin mirar, o el miedo te tiene parado antes de empezar. Ninguna de las dos es libertad. Antes de saltar, mira qué estás evitando y qué estás apurando."
+    "reversed_meaning": "O te estás lanzando sin mirar, o el miedo te tiene parado antes de empezar. Ninguna de las dos es libertad. Antes de saltar, mira qué estás evitando y qué estás apurando.",
+    "other_meaning": "Llega desde un borde: con algo que empieza y sin mapa. Su energía es de salto y de prueba. Se acerca sin prometer estructura.",
+    "other_reversed_meaning": "Llega desde el borde pero sin decidirse: o se lanza sin mirar o se queda quieto. Su energía es de tanteo y de fuga. El vínculo pide un paso concreto, no otro amague."
   },
   "mayor-01-bateleur": {
     "name": "El Bateleur",
@@ -19,7 +21,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["dispersión", "promesas vacías", "bloqueo"],
-    "reversed_meaning": "Algo se está usando mal: talento disperso, promesas que no se sostienen o una parte de la historia que no tienes. Revisa qué estás cediendo tú en esa negociación y qué necesitas poner por escrito."
+    "reversed_meaning": "Algo se está usando mal: talento disperso, promesas que no se sostienen o una parte de la historia que no tienes. Revisa qué estás cediendo tú en esa negociación y qué necesitas poner por escrito.",
+    "other_meaning": "Llega con recursos: sabe moverse, conoce gente y tiene con qué. Su energía es de iniciativa y de mostrar lo que trae. Se acerca con una propuesta.",
+    "other_reversed_meaning": "Llega con recursos mal usados: promete más de lo que sostiene o dispersa lo que tiene. Su energía es de vértigo. El vínculo pide hechos, no promesas."
   },
   "mayor-02-papisa": {
     "name": "La Papisa",
@@ -30,7 +34,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["ruido", "desconexión", "información oculta"],
-    "reversed_meaning": "Hay ruido tapando tu propia voz, o información que todavía no tienes. No tomes la decisión hasta que aparezca el dato que falta; mientras, escucha qué se repite en tu cabeza."
+    "reversed_meaning": "Hay ruido tapando tu propia voz, o información que todavía no tienes. No tomes la decisión hasta que aparezca el dato que falta; mientras, escucha qué se repite en tu cabeza.",
+    "other_meaning": "Llega en silencio: observa, escucha y no muestra todo de golpe. Su energía es de reserva y de intuición. Se acerca despacio y pide tiempo.",
+    "other_reversed_meaning": "Llega con ruido o con una parte guardada: se muestra esquiva o dispersa. Su energía es de desconexión. El vínculo pide paciencia y datos, no adivinar."
   },
   "mayor-03-emperatriz": {
     "name": "La Emperatriz",
@@ -41,7 +47,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["dependencia", "descuido", "asfixia"],
-    "reversed_meaning": "Estás dando tanto que te quedaste sin nada, o cuidas para no soltar. Cuidar no es cargar con todo ni sujetar a nadie. Vuelve a poner un límite."
+    "reversed_meaning": "Estás dando tanto que te quedaste sin nada, o cuidas para no soltar. Cuidar no es cargar con todo ni sujetar a nadie. Vuelve a poner un límite.",
+    "other_meaning": "Llega con abundancia: cuida, nutre y hace lugar. Su energía es de sostén y de creatividad. Se acerca con generosidad.",
+    "other_reversed_meaning": "Llega desde el exceso de cuidado: da tanto que no deja respirar, o se descuida. Su energía es de asfixia o de vacío. El vínculo pide límites claros."
   },
   "mayor-04-emperador": {
     "name": "El Emperador",
@@ -52,7 +60,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["rigidez", "control", "abandono"],
-    "reversed_meaning": "El control se volvió rigidez, o la autoridad se ausentó y cada quien hace lo que quiere. Pregúntate si estás mandando por miedo o por responsabilidad."
+    "reversed_meaning": "El control se volvió rigidez, o la autoridad se ausentó y cada quien hace lo que quiere. Pregúntate si estás mandando por miedo o por responsabilidad.",
+    "other_meaning": "Llega con estructura: pone orden, reglas y límites. Su energía es de sostén y de autoridad. Se acerca con un plan.",
+    "other_reversed_meaning": "Llega con rigidez o con ausencia de autoridad: controla de más o se desentiende. Su energía es de marco que aprieta o que falta. El vínculo pide acuerdos."
   },
   "mayor-05-papa": {
     "name": "El Papa",
@@ -63,7 +73,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["rebeldía", "dogmatismo", "hipocresía"],
-    "reversed_meaning": "La regla dejó de servirte, o se volvió una forma de control. Cuidado con cambiar todo por rebeldía y con quedarte por miedo a decepcionar. Revisa qué norma te sostiene y cuál solo te frena."
+    "reversed_meaning": "La regla dejó de servirte, o se volvió una forma de control. Cuidado con cambiar todo por rebeldía y con quedarte por miedo a decepcionar. Revisa qué norma te sostiene y cuál solo te frena.",
+    "other_meaning": "Llega desde la tradición: trae una norma, una costumbre o una enseñanza. Su energía es de permiso y de pertenencia. Se acerca con un marco.",
+    "other_reversed_meaning": "Llega con la regla torcida: dogmatismo, rebeldía o hipocresía. Su energía es de norma que no sostiene. El vínculo pide revisar qué se acepta."
   },
   "mayor-06-enamorado": {
     "name": "El Enamorado",
@@ -74,7 +86,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["indecisión", "desequilibrio", "traición"],
-    "reversed_meaning": "La elección se está evitando, o estás cediendo de más para no perder a alguien. Un vínculo que te obliga a traicionarte no es un vínculo."
+    "reversed_meaning": "La elección se está evitando, o estás cediendo de más para no perder a alguien. Un vínculo que te obliga a traicionarte no es un vínculo.",
+    "other_meaning": "Llega con una elección: hay algo que define y no es solo deseo. Su energía es de vínculo y de valores. Se acerca con una decisión en la mano.",
+    "other_reversed_meaning": "Llega con la elección evitada: se queda en el medio o cede de más. Su energía es de indecisión. El vínculo pide nombrar lo que se elige."
   },
   "mayor-07-carro": {
     "name": "El Carro",
@@ -85,7 +99,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["dispersión", "freno", "choque"],
-    "reversed_meaning": "Vas rápido hacia ningún lado, o algo te está frenando y no lo nombras. Antes de acelerar, revisa qué estás cargando de más."
+    "reversed_meaning": "Vas rápido hacia ningún lado, o algo te está frenando y no lo nombras. Antes de acelerar, revisa qué estás cargando de más.",
+    "other_meaning": "Llega con impulso y dirección: toma el volante y avanza. Su energía es de empuje y de conquista. Se acerca con decisión.",
+    "other_reversed_meaning": "Llega con impulso sin rumbo: acelera de más o frena de golpe. Su energía es de choque o de dispersión. El vínculo pide un destino claro."
   },
   "mayor-08-justicia": {
     "name": "La Justicia",
@@ -96,7 +112,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["injusticia", "sesgo", "evasión"],
-    "reversed_meaning": "Algo está desequilibrado y falta información para cerrar. No firmes ni cierres nada hasta revisar los términos; lo que no está claro se cobra después."
+    "reversed_meaning": "Algo está desequilibrado y falta información para cerrar. No firmes ni cierres nada hasta revisar los términos; lo que no está claro se cobra después.",
+    "other_meaning": "Llega con la balanza: mide, pesa y pide cuentas. Su energía es de verdad y de consecuencia. Se acerca con términos claros.",
+    "other_reversed_meaning": "Llega con la balanza torcida: algo no cuadra y falta información. Su energía es de injusticia o de evasión. El vínculo pide números y palabras claras."
   },
   "mayor-09-ermitano": {
     "name": "El Ermitaño",
@@ -107,7 +125,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["aislamiento", "evasión", "soledad"],
-    "reversed_meaning": "Te estás aislando para no enfrentar algo, o llevas tanto tiempo solo que ya no distingues la pausa del abandono. Pide compañía si la necesitas."
+    "reversed_meaning": "Te estás aislando para no enfrentar algo, o llevas tanto tiempo solo que ya no distingues la pausa del abandono. Pide compañía si la necesitas.",
+    "other_meaning": "Llega desde la pausa: necesita distancia para ver claro. Su energía es de introspección. Se acerca despacio y con su propio ritmo.",
+    "other_reversed_meaning": "Llega desde el aislamiento: se aparta de más o se pierde en su mundo. Su energía es de evasión. El vínculo pide compañía sin invadir."
   },
   "mayor-10-rueda": {
     "name": "La Rueda de la Fortuna",
@@ -118,7 +138,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["estancamiento", "mala racha", "resistencia"],
-    "reversed_meaning": "Sientes que todo se repite y nada avanza. La mala racha no es destino: es una posición en la rueda. Mira qué patrón tuyo la está sosteniendo."
+    "reversed_meaning": "Sientes que todo se repite y nada avanza. La mala racha no es destino: es una posición en la rueda. Mira qué patrón tuyo la está sosteniendo.",
+    "other_meaning": "Llega con el cambio: algo se mueve y no depende de nadie. Su energía es de ciclo y de oportunidad. Se acerca en una vuelta.",
+    "other_reversed_meaning": "Llega con la rueda trabada: repite lo mismo o se aferra a lo que ya fue. El vínculo pide soltar un patrón."
   },
   "mayor-11-fuerza": {
     "name": "La Fuerza",
@@ -129,7 +151,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["fuerza bruta", "inseguridad", "agotamiento"],
-    "reversed_meaning": "Estás peleando con lo que no se deja dominar a la fuerza, o dudando de ti hasta quedarte sin voz. Baja el tono y recupera el centro antes de seguir."
+    "reversed_meaning": "Estás peleando con lo que no se deja dominar a la fuerza, o dudando de ti hasta quedarte sin voz. Baja el tono y recupera el centro antes de seguir.",
+    "other_meaning": "Llega con dominio suave: sostiene sin imponer. Su energía es de coraje y de calma. Se acerca con temple.",
+    "other_reversed_meaning": "Llega con la fuerza torcida: impone, se desborda o se queda sin voz. El vínculo pide bajar el tono."
   },
   "mayor-12-colgado": {
     "name": "El Colgado",
@@ -140,10 +164,12 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["resistencia", "sacrificio inútil", "prisa"],
-    "reversed_meaning": "Estás sacrificando demasiado por algo que no va a cambiar, o te niegas a esperar y empujas de más. Revisa si el costo vale la pena."
+    "reversed_meaning": "Estás sacrificando demasiado por algo que no va a cambiar, o te niegas a esperar y empujas de más. Revisa si el costo vale la pena.",
+    "other_meaning": "Llega en pausa: algo está detenido y pide otra mirada. Su energía es de entrega y de espera. Se acerca sin prisa.",
+    "other_reversed_meaning": "Llega con la pausa forzada: se sacrifica de más o empuja lo que no se mueve. El vínculo pide soltar el control."
   },
   "mayor-13-muerte": {
-    "name": "La Muerte",
+    "name": "El Arcano sin Nombre (La Muerte)",
     "arcana": "mayor",
     "number": 13,
     "keywords": ["cierre", "transformación", "final"],
@@ -151,7 +177,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["miedo al cambio", "aferramiento", "final lento"],
-    "reversed_meaning": "Sabes que algo terminó, pero te aferras y alargas la agonía. El miedo al vacío te está costando más que el cambio mismo."
+    "reversed_meaning": "Sabes que algo terminó, pero te aferras y alargas la agonía. El miedo al vacío te está costando más que el cambio mismo.",
+    "other_meaning": "Llega un cierre: algo termina y abre espacio. Su energía es de transformación. Se acerca desde el final de una etapa.",
+    "other_reversed_meaning": "Llega con el cierre a medias: se aferra a lo que ya terminó. El vínculo pide despedir lo que toca."
   },
   "mayor-14-templanza": {
     "name": "La Templanza",
@@ -162,7 +190,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["exceso", "impaciencia", "desorden"],
-    "reversed_meaning": "Te fuiste a un extremo: todo o nada, ya o nunca. El exceso está desordenando lo que ya funcionaba. Regresa a la medida media."
+    "reversed_meaning": "Te fuiste a un extremo: todo o nada, ya o nunca. El exceso está desordenando lo que ya funcionaba. Regresa a la medida media.",
+    "other_meaning": "Llega con medida: mezcla, ajusta y espera el punto. Su energía es de equilibrio. Se acerca con paciencia.",
+    "other_reversed_meaning": "Llega desde el extremo: todo o nada, ya o nunca. Su energía es de exceso. El vínculo pide volver al medio."
   },
   "mayor-15-diablo": {
     "name": "El Diablo",
@@ -173,7 +203,9 @@
     "lean": "no",
     "reversed_lean": "depende",
     "reversed_keywords": ["liberación", "negación", "dependencia"],
-    "reversed_meaning": "Estás empezando a soltar lo que te tenía atado, pero todavía lo niegas o lo justificas. La salida existe y no es gratis."
+    "reversed_meaning": "Estás empezando a soltar lo que te tenía atado, pero todavía lo niegas o lo justificas. La salida existe y no es gratis.",
+    "other_meaning": "Llega con deseo y atadura: hay algo que tira y algo que no se suelta. Su energía es de intensidad y de cadena. Se acerca con magnetismo.",
+    "other_reversed_meaning": "Llega con la cadena a medio soltar: se libera pero lo niega o lo justifica. El vínculo pide nombrar el costo."
   },
   "mayor-16-torre": {
     "name": "La Torre",
@@ -184,7 +216,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["catástrofe evitada", "miedo", "resistencia"],
-    "reversed_meaning": "Estás sosteniendo con las manos una pared que ya se agrietó, o el golpe se está aplazando. Lo que no se cae a tiempo se cae más caro."
+    "reversed_meaning": "Estás sosteniendo con las manos una pared que ya se agrietó, o el golpe se está aplazando. Lo que no se cae a tiempo se cae más caro.",
+    "other_meaning": "Llega una caída: lo que parecía firme se rompe. Su energía es de derrumbe y de verdad. Se acerca desde la crisis.",
+    "other_reversed_meaning": "Llega con la pared agrietada: sostiene lo que ya se cae. Su energía es de demora. El vínculo pide no tapar la grieta."
   },
   "mayor-17-estrella": {
     "name": "La Estrella",
@@ -195,7 +229,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["desánimo", "desconfianza", "promesa rota"],
-    "reversed_meaning": "Perdiste la fe en algo y te cuesta creer que pueda mejorar. La desilusión no borra lo que ya avanzaste; no confundas una mala racha con el final."
+    "reversed_meaning": "Perdiste la fe en algo y te cuesta creer que pueda mejorar. La desilusión no borra lo que ya avanzaste; no confundas una mala racha con el final.",
+    "other_meaning": "Llega con una luz: hay dirección después de la caída. Su energía es de esperanza y de sanación. Se acerca con fe.",
+    "other_reversed_meaning": "Llega con la fe perdida: lo que vino antes pesa más que lo que viene. El vínculo pide pruebas pequeñas."
   },
   "mayor-18-luna": {
     "name": "La Luna",
@@ -206,7 +242,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["confusión", "evasión", "sospecha"],
-    "reversed_meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir. O el miedo te hace ver amenazas donde hay sombras. No tomes decisiones definitivas con esta niebla."
+    "reversed_meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir. O el miedo te hace ver amenazas donde hay sombras. No tomes decisiones definitivas con esta niebla.",
+    "other_meaning": "Llega con niebla: no todo se ve y las sombras crecen. Su energía es de confusión y de intuición. Se acerca con cautela.",
+    "other_reversed_meaning": "Llega con la niebla espesa: se refugia en no saber o mira con recelo. Su energía es de evasión. El vínculo pide datos, no corazonadas."
   },
   "mayor-19-sol": {
     "name": "El Sol",
@@ -217,7 +255,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["orgullo", "retraso", "tristeza"],
-    "reversed_meaning": "El brillo está, pero algo lo tapa: orgullo, cansancio o una alegría que no te permites. No confundas un mal día con no merecer lo bueno."
+    "reversed_meaning": "El brillo está, pero algo lo tapa: orgullo, cansancio o una alegría que no te permites. No confundas un mal día con no merecer lo bueno.",
+    "other_meaning": "Llega con luz: se muestra, comparte y ocupa su lugar. Su energía es de claridad y de disfrute. Se acerca abierto.",
+    "other_reversed_meaning": "Llega con la luz tapada: no muestra lo que tiene o lo muestra a medias. El vínculo pide no confundir un mal día con el final."
   },
   "mayor-20-juicio": {
     "name": "El Juicio",
@@ -228,7 +268,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["culpa", "sordera", "repetición"],
-    "reversed_meaning": "Estás escuchando la llamada pero te haces el sordo, o la culpa te tiene mirando solo lo que hiciste mal. El balance sirve para avanzar, no para castigarte."
+    "reversed_meaning": "Estás escuchando la llamada pero te haces el sordo, o la culpa te tiene mirando solo lo que hiciste mal. El balance sirve para avanzar, no para castigarte.",
+    "other_meaning": "Llega una llamada: algo pide revisar la historia y responder. Su energía es de balance y de despertar. Se acerca con una verdad.",
+    "other_reversed_meaning": "Llega con la llamada desoída: se hace el sordo o se queda en el reproche. Su energía es de balance atascado. El vínculo pide cerrar cuentas."
   },
   "mayor-21-mundo": {
     "name": "El Mundo",
@@ -239,7 +281,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["cierre pendiente", "estancamiento", "miedo a terminar"],
-    "reversed_meaning": "Falta un paso para cerrar y lo estás evitando: una conversación, un papel, una despedida. Sin ese cierre, lo nuevo no termina de entrar."
+    "reversed_meaning": "Falta un paso para cerrar y lo estás evitando: una conversación, un papel, una despedida. Sin ese cierre, lo nuevo no termina de entrar.",
+    "other_meaning": "Llega un cierre de ciclo: lo construido se completa. Su energía es de plenitud y de logro. Se acerca desde el final de un camino.",
+    "other_reversed_meaning": "Llega con el cierre pendiente: falta un paso y se evita. El vínculo pide terminar lo que falta."
   },
   "bastos-01": {
     "name": "As de Bastos",
@@ -251,7 +295,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["bloqueo", "dispersión", "duda"],
-    "reversed_meaning": "La chispa existe pero la estás apagando con dudas o con prisa. O esperas el momento perfecto, o enciendes todo a la vez y no queda nada. Elige una sola cosa y dale fuego."
+    "reversed_meaning": "La chispa existe pero la estás apagando con dudas o con prisa. O esperas el momento perfecto, o enciendes todo a la vez y no queda nada. Elige una sola cosa y dale fuego.",
+    "other_meaning": "Llega con una chispa: algo que empieza a moverse. Su energía es de impulso y de prueba. Se acerca con una idea.",
+    "other_reversed_meaning": "Llega con la chispa apagada o dispersa: mucho movimiento y ningún cauce. El vínculo pide un primer paso concreto."
   },
   "bastos-02": {
     "name": "Dos de Bastos",
@@ -263,7 +309,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["indecisión", "miedo", "estancamiento"],
-    "reversed_meaning": "El plan no arranca porque el miedo a equivocarte pesa más que las ganas, o porque estás cómodo donde estás. La indecisión también es una elección, y te está eligiendo ella a ti. Nombra qué te detiene antes de seguir."
+    "reversed_meaning": "El plan no arranca porque el miedo a equivocarte pesa más que las ganas, o porque estás cómodo donde estás. La indecisión también es una elección, y te está eligiendo ella a ti. Nombra qué te detiene antes de seguir.",
+    "other_meaning": "Llega con una decisión de rumbo: mira hacia dónde ir. Su energía es de plan y de elección. Se acerca con una propuesta de camino.",
+    "other_reversed_meaning": "Llega con el plan parado: una parte tira y la otra frena. El vínculo pide nombrar qué frena."
   },
   "bastos-03": {
     "name": "Tres de Bastos",
@@ -275,7 +323,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["retraso", "impaciencia", "rumbo errado"],
-    "reversed_meaning": "Los resultados se están retrasando o estás mirando solo lo que falta. Puede que el plan no tenga fondo y lo estés empujando por no quedarte quieto. Revisa el rumbo antes de invertir más."
+    "reversed_meaning": "Los resultados se están retrasando o estás mirando solo lo que falta. Puede que el plan no tenga fondo y lo estés empujando por no quedarte quieto. Revisa el rumbo antes de invertir más.",
+    "other_meaning": "Llega con los primeros frutos: algo empieza a crecer. Su energía es de expansión. Se acerca con visión de futuro.",
+    "other_reversed_meaning": "Llega con los frutos retrasados: mira lo que falta y no lo que hay. Su energía es de impaciencia. El vínculo pide revisar el rumbo."
   },
   "bastos-04": {
     "name": "Cuatro de Bastos",
@@ -287,7 +337,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["inestabilidad", "transición", "hogar tenso"],
-    "reversed_meaning": "La base se siente inestable o la celebración hueca. Lo que parecía firme todavía se está acomodando, y exigirte calma no la produce. Ajusta los cimientos antes de construir encima."
+    "reversed_meaning": "La base se siente inestable o la celebración hueca. Lo que parecía firme todavía se está acomodando, y exigirte calma no la produce. Ajusta los cimientos antes de construir encima.",
+    "other_meaning": "Llega con una base: hay un lugar, una rutina o un grupo que sostiene. Su energía es de estabilidad. Se acerca con calma.",
+    "other_reversed_meaning": "Llega con la base inestable: algo se acomoda y no termina de asentar. Su energía es de transición. El vínculo pide cuidar los cimientos."
   },
   "bastos-05": {
     "name": "Cinco de Bastos",
@@ -299,7 +351,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["tensión", "evasión", "tregua falsa"],
-    "reversed_meaning": "El pleito se evita pero no se resuelve, y la tensión sigue debajo. Una tregua sin conversación no es paz: es aplazamiento. Di lo que quedó callado antes de que vuelva más grande."
+    "reversed_meaning": "El pleito se evita pero no se resuelve, y la tensión sigue debajo. Una tregua sin conversación no es paz: es aplazamiento. Di lo que quedó callado antes de que vuelva más grande.",
+    "other_meaning": "Llega con un roce: varias voluntades empujan y no todas caben. Su energía es de conflicto. Se acerca con competencia.",
+    "other_reversed_meaning": "Llega con el pleito callado: lo que no se dijo sigue debajo. El vínculo pide la conversación que falta."
   },
   "bastos-06": {
     "name": "Seis de Bastos",
@@ -311,7 +365,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["orgullo", "éxito vacío", "comparación"],
-    "reversed_meaning": "El éxito llegó pero no lo sientes, o se te subió a la cabeza. Pregúntate para quién estás ganando: si la respuesta no te incluye, algo está fuera de lugar. Vuelve a medir el logro con tu propia vara."
+    "reversed_meaning": "El éxito llegó pero no lo sientes, o se te subió a la cabeza. Pregúntate para quién estás ganando: si la respuesta no te incluye, algo está fuera de lugar. Vuelve a medir el logro con tu propia vara.",
+    "other_meaning": "Llega con un logro: algo se reconoce y se comparte. Su energía es de victoria. Se acerca con lo que logró.",
+    "other_reversed_meaning": "Llega con el éxito vacío o subido a la cabeza. El vínculo pide medir el logro con otra vara."
   },
   "bastos-07": {
     "name": "Siete de Bastos",
@@ -323,19 +379,23 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["rendición", "paranoia", "desgaste"],
-    "reversed_meaning": "O te rendiste antes de tiempo, o llevas tanto defendiéndote que ya ves ataques en todas partes. El criterio se te fue al extremo. Recupera la medida antes de contestar."
+    "reversed_meaning": "O te rendiste antes de tiempo, o llevas tanto defendiéndote que ya ves ataques en todas partes. El criterio se te fue al extremo. Recupera la medida antes de contestar.",
+    "other_meaning": "Llega en posición de defensa: sostiene lo suyo y espera el embate. Su energía es de criterio. Se acerca con guardia.",
+    "other_reversed_meaning": "Llega con la guardia agotada: se rinde antes o ve ataques en todas partes. Su energía es de desgaste. El vínculo pide bajar la pelea."
   },
   "bastos-08": {
     "name": "Ocho de Bastos",
     "arcana": "menor",
     "suit": "bastos",
     "rank": "08",
-    "keywords": ["ritmo", "oficio", "avance"],
-    "meaning": "Las cosas se mueven rápido y el oficio se nota en los detalles. No es magia: es práctica sostenida. Aprovecha el impulso, pero confirma antes de responder.",
+    "keywords": ["ritmo", "movimiento", "noticias"],
+    "meaning": "Las cosas se mueven rápido y las noticias cambian el ritmo. Es un momento de mensajes, viajes cortos y cosas que por fin avanzan. Aprovecha el impulso y ordena el siguiente paso.",
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["prisa", "trabazón", "desorden"],
-    "reversed_meaning": "Todo va demasiado rápido o se trabó: mensajes que no llegan, prisas que embarran. La velocidad sin dirección te está costando. Baja el ritmo y ordena el siguiente paso."
+    "reversed_meaning": "Todo va demasiado rápido o se trabó: mensajes que no llegan, prisas que embarran. La velocidad sin dirección te está costando. Baja el ritmo y ordena el siguiente paso.",
+    "other_meaning": "Llega con ritmo: las cosas se mueven rápido y hay noticias. Su energía es de movimiento. Se acerca con impulso.",
+    "other_reversed_meaning": "Llega con la prisa trabada: todo va demasiado rápido o no llega. Su energía es de desorden. El vínculo pide ordenar el siguiente paso."
   },
   "bastos-09": {
     "name": "Nueve de Bastos",
@@ -347,7 +407,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["agotamiento", "terquedad", "carga"],
-    "reversed_meaning": "El agotamiento te está volviendo terco y sigues defendiendo algo que ya no vale el costo. Cargar más no te hace más fuerte. Pide ayuda o suelta la última batalla."
+    "reversed_meaning": "El agotamiento te está volviendo terco y sigues defendiendo algo que ya no vale el costo. Cargar más no te hace más fuerte. Pide ayuda o suelta la última batalla.",
+    "other_meaning": "Llega con desgaste y cicatrices: sigue en pie. Su energía es de último tramo. Se acerca con cautela.",
+    "other_reversed_meaning": "Llega con el agotamiento encima: se vuelve terco y defiende lo que ya no vale. Su energía es de carga. El vínculo pide soltar una batalla."
   },
   "bastos-10": {
     "name": "Diez de Bastos",
@@ -359,7 +421,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["soltar", "delegar", "colapso"],
-    "reversed_meaning": "Estás cargando de más y lo llamas responsabilidad; el costo ya se nota. Delegar no es fracasar: es reconocer que el peso era de más. Suelta una cosa concreta."
+    "reversed_meaning": "Estás cargando de más y lo llamas responsabilidad; el costo ya se nota. Delegar no es fracasar: es reconocer que el peso era de más. Suelta una cosa concreta.",
+    "other_meaning": "Llega con demasiado peso: trae una carga que se nota. Su energía es de responsabilidad. Se acerca con esfuerzo.",
+    "other_reversed_meaning": "Llega al límite de la carga: está por soltar o ya colapsó. Su energía es de exceso. El vínculo pide repartir el peso."
   },
   "bastos-sota": {
     "name": "Sota de Bastos",
@@ -371,7 +435,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["dispersión", "inseguridad", "foco"],
-    "reversed_meaning": "El entusiasmo se dispersa en mil cosas y ninguna avanza, o el miedo a no saber te frena. La curiosidad sin foco no construye. Elige una y sostenla el tiempo suficiente."
+    "reversed_meaning": "El entusiasmo se dispersa en mil cosas y ninguna avanza, o el miedo a no saber te frena. La curiosidad sin foco no construye. Elige una y sostenla el tiempo suficiente.",
+    "other_meaning": "Llega como aprendiz: con curiosidad y poca experiencia. Su energía es de prueba. Se acerca con entusiasmo.",
+    "other_reversed_meaning": "Llega disperso: muchas cosas y ninguna avanza. Su energía es de foco perdido. El vínculo pide una sola cosa."
   },
   "bastos-caballo": {
     "name": "Caballo de Bastos",
@@ -383,7 +449,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["imprudencia", "huida", "prisa"],
-    "reversed_meaning": "El impulso se volvió imprudencia o una forma de huir de algo que no quieres enfrentar. Correr no es lo mismo que avanzar. Pregunta hacia dónde y de qué antes de arrancar."
+    "reversed_meaning": "El impulso se volvió imprudencia o una forma de huir de algo que no quieres enfrentar. Correr no es lo mismo que avanzar. Pregunta hacia dónde y de qué antes de arrancar.",
+    "other_meaning": "Llega con impulso: se mueve y se lanza. Su energía es de audacia. Se acerca con prisa.",
+    "other_reversed_meaning": "Llega con el impulso desbocado: imprudencia o huida. Su energía es de choque. El vínculo pide dirección."
   },
   "bastos-reina": {
     "name": "Reina de Bastos",
@@ -395,7 +463,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["celos", "comparación", "inseguridad"],
-    "reversed_meaning": "Tu confianza se resquebrajó y aparecen celos o comparaciones. Estás pidiendo afuera el centro que te toca sostener. Recupera tu medida antes de medirte con otros."
+    "reversed_meaning": "Tu confianza se resquebrajó y aparecen celos o comparaciones. Estás pidiendo afuera el centro que te toca sostener. Recupera tu medida antes de medirte con otros.",
+    "other_meaning": "Llega con confianza: sabe lo que vale y lo muestra sin ruido. Su energía es de calor y criterio. Se acerca con presencia.",
+    "other_reversed_meaning": "Llega con la confianza rota: comparaciones o distancia. El vínculo pide recuperar el centro."
   },
   "bastos-rey": {
     "name": "Rey de Bastos",
@@ -407,7 +477,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["ego", "impaciencia", "sordera"],
-    "reversed_meaning": "El liderazgo se volvió ego o impaciencia, y si nadie te sigue no es que falten ganas: es que no estás escuchando. La autoridad sin escucha se queda sola. Baja el volumen y vuelve a mirar al equipo."
+    "reversed_meaning": "El liderazgo se volvió ego o impaciencia, y si nadie te sigue no es que falten ganas: es que no estás escuchando. La autoridad sin escucha se queda sola. Baja el volumen y vuelve a mirar al equipo.",
+    "other_meaning": "Llega con liderazgo: ordena, decide y sostiene. Su energía es de autoridad. Se acerca con visión.",
+    "other_reversed_meaning": "Llega con el liderazgo torcido: ego o impaciencia. Su energía es de mando sin escucha. El vínculo pide bajar el volumen."
   },
   "copas-01": {
     "name": "As de Copas",
@@ -419,7 +491,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["contención", "fantasía", "bloqueo"],
-    "reversed_meaning": "La emoción está, pero la estás conteniendo o llenando de fantasía. Una copa tapada no se derrama, pero tampoco se bebe. Nombra lo que sientes antes de decidir qué hacer con ello."
+    "reversed_meaning": "La emoción está, pero la estás conteniendo o llenando de fantasía. Una copa tapada no se derrama, pero tampoco se bebe. Nombra lo que sientes antes de decidir qué hacer con ello.",
+    "other_meaning": "Llega con un sentimiento nuevo: algo empieza a moverse. Su energía es de ternura. Se acerca con apertura.",
+    "other_reversed_meaning": "Llega con la emoción contenida o fantasiosa: no termina de mostrarla. El vínculo pide nombrar lo que hay."
   },
   "copas-02": {
     "name": "Dos de Copas",
@@ -431,7 +505,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["desequilibrio", "silencio", "desacuerdo"],
-    "reversed_meaning": "Uno de los dos está dando de más o el acuerdo se rompió sin que se hablara. Lo que no se dice se cobra por otro lado. Pon sobre la mesa qué esperas y qué puedes dar."
+    "reversed_meaning": "Uno de los dos está dando de más o el acuerdo se rompió sin que se hablara. Lo que no se dice se cobra por otro lado. Pon sobre la mesa qué esperas y qué puedes dar.",
+    "other_meaning": "Llega con reciprocidad: hay un intercambio que funciona. Su energía es de vínculo. Se acerca con acuerdo.",
+    "other_reversed_meaning": "Llega con el intercambio desparejo: uno da de más o el acuerdo se rompió. Su energía es de desequilibrio. El vínculo pide hablar de expectativas."
   },
   "copas-03": {
     "name": "Tres de Copas",
@@ -443,19 +519,23 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["chisme", "exclusión", "comparación"],
-    "reversed_meaning": "En el grupo hay ruido: chismes, comparaciones o alguien que quedó fuera. Buscar aprobación donde no la hay te vacía. Elige menos gente y más presencia."
+    "reversed_meaning": "En el grupo hay ruido: chismes, comparaciones o alguien que quedó fuera. Buscar aprobación donde no la hay te vacía. Elige menos gente y más presencia.",
+    "other_meaning": "Llega con su gente: amistad, celebración, comunidad. Su energía es de grupo. Se acerca con alegría.",
+    "other_reversed_meaning": "Llega con el grupo en ruido: chismes, comparaciones o alguien fuera. Su energía es de exclusión. El vínculo pide elegir menos gente y más presencia."
   },
   "copas-04": {
     "name": "Cuatro de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "04",
-    "keywords": ["apatía", "pausa", "insatisfacción"],
-    "meaning": "Tienes algo enfrente y no lo tomas, quizá porque no es lo que esperabas. La apatía no siempre es falta de ganas: a veces es miedo disfrazado de aburrimiento. Mira qué estás rechazando por costumbre.",
+    "keywords": ["saciedad", "pausa", "insatisfacción"],
+    "meaning": "Tienes algo enfrente y no lo tomas, quizá porque ya no te dice nada. La saciedad también puede ser miedo a querer y perder. Mira qué estás rechazando por costumbre.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["apatía", "rechazo", "espera"],
-    "reversed_meaning": "La apatía se está volviendo costumbre: rechazas antes de mirar para no arriesgarte a querer. O esperas una señal tan grande que ninguna te alcanza. Acepta algo pequeño aunque no te entusiasme."
+    "reversed_keywords": ["saciedad", "rechazo", "espera"],
+    "reversed_meaning": "La saciedad se está volviendo costumbre: rechazas antes de mirar para no arriesgarte a querer. O esperas una señal tan grande que ninguna te alcanza. Acepta algo pequeño aunque no te entusiasme.",
+    "other_meaning": "Llega con algo enfrente que no toma: hay saciedad o desinterés. Su energía es de pausa. Se acerca con distancia.",
+    "other_reversed_meaning": "Llega con la saciedad hecha costumbre: rechaza antes de mirar. Su energía es de rechazo. El vínculo pide un gesto pequeño."
   },
   "copas-05": {
     "name": "Cinco de Copas",
@@ -467,7 +547,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["duelo atascado", "culpa", "identidad"],
-    "reversed_meaning": "Sigues contando la pérdida para no mirar lo que queda en pie, o estás perdonando antes de tiempo para no sentir el enojo. El duelo se volvió identidad. Nómbralo sin adornarlo."
+    "reversed_meaning": "Sigues contando la pérdida para no mirar lo que queda en pie, o estás perdonando antes de tiempo para no sentir el enojo. El duelo se volvió identidad. Nómbralo sin adornarlo.",
+    "other_meaning": "Llega con una pérdida: hay duelo y algo que quedó en pie. Se acerca con la mirada en lo que se fue.",
+    "other_reversed_meaning": "Llega con el duelo atascado: cuenta la pérdida o perdona antes de tiempo. Su energía es de identidad. El vínculo pide nombrar lo que duele."
   },
   "copas-06": {
     "name": "Seis de Copas",
@@ -479,7 +561,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["nostalgia", "idealización", "evasión"],
-    "reversed_meaning": "La nostalgia se volvió refugio: idealizas lo que fue para no mirar lo que es. El pasado no te va a devolver el presente. Vuelve a lo concreto aunque no sea tan bonito."
+    "reversed_meaning": "La nostalgia se volvió refugio: idealizas lo que fue para no mirar lo que es. El pasado no te va a devolver el presente. Vuelve a lo concreto aunque no sea tan bonito.",
+    "other_meaning": "Llega con memoria: algo del pasado devuelve el centro. Su energía es de nostalgia. Se acerca con ternura.",
+    "other_reversed_meaning": "Llega con la nostalgia como refugio: idealiza lo que fue. Su energía es de evasión. El vínculo pide volver al presente."
   },
   "copas-07": {
     "name": "Siete de Copas",
@@ -491,7 +575,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["parálisis", "evasión", "exceso"],
-    "reversed_meaning": "Tantas opciones te tienen paralizado: la fantasía se volvió excusa para no elegir. O eliges cualquier cosa con tal de no quedarte con la duda. Reduce a dos y decide con lo que sabes."
+    "reversed_meaning": "Tantas opciones te tienen paralizado: la fantasía se volvió excusa para no elegir. O eliges cualquier cosa con tal de no quedarte con la duda. Reduce a dos y decide con lo que sabes.",
+    "other_meaning": "Llega con muchas opciones y ninguna completa. Su energía es de fantasía. Se acerca sin decidirse.",
+    "other_reversed_meaning": "Llega con la fantasía como excusa: no elige o elige cualquier cosa. Su energía es de parálisis. El vínculo pide reducir la lista."
   },
   "copas-08": {
     "name": "Ocho de Copas",
@@ -503,7 +589,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["indecisión", "regreso", "miedo"],
-    "reversed_meaning": "Quieres irte pero no te vas, o te fuiste y estás volviendo por miedo. La indecisión te tiene en dos lugares a la vez. Pregúntate si regresas por amor o por no saber estar solo."
+    "reversed_meaning": "Quieres irte pero no te vas, o te fuiste y estás volviendo por miedo. La indecisión te tiene en dos lugares a la vez. Pregúntate si regresas por amor o por no saber estar solo.",
+    "other_meaning": "Llega con una retirada: algo pide irse a buscar lo que aquí no cabe. Su energía es de búsqueda. Se acerca con distancia.",
+    "other_reversed_meaning": "Llega con la retirada a medias: se va y vuelve o no se va. Su energía es de indecisión. El vínculo pide decidir."
   },
   "copas-09": {
     "name": "Nueve de Copas",
@@ -515,7 +603,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["exceso", "insatisfacción", "hambre"],
-    "reversed_meaning": "El deseo se cumplió y no llenó, o te estás excediendo para tapar otra cosa. Lo que se busca afuera no siempre calma lo de adentro. Mira qué falta cuando ya lo tienes."
+    "reversed_meaning": "El deseo se cumplió y no llenó, o te estás excediendo para tapar otra cosa. Lo que se busca afuera no siempre calma lo de adentro. Mira qué falta cuando ya lo tienes.",
+    "other_meaning": "Llega con un deseo cumplido: hay disfrute y satisfacción. Su energía es de gusto. Se acerca con placer.",
+    "other_reversed_meaning": "Llega con el deseo que no llena o el exceso que tapa. El vínculo pide mirar qué falta."
   },
   "copas-10": {
     "name": "Diez de Copas",
@@ -527,7 +617,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["tensión", "ideal", "distancia"],
-    "reversed_meaning": "El ideal de familia no se sostiene como lo imaginabas, o hay tensión en casa. No todo se arregla, pero algo se puede hablar. Nombra lo que sí está y suelta la foto perfecta."
+    "reversed_meaning": "El ideal de familia no se sostiene como lo imaginabas, o hay tensión en casa. No todo se arregla, pero algo se puede hablar. Nombra lo que sí está y suelta la foto perfecta.",
+    "other_meaning": "Llega con plenitud: hay un hogar, un ciclo que se completa. Su energía es de calma. Se acerca con pertenencia.",
+    "other_reversed_meaning": "Llega con el ideal de familia tenso: algo no se sostiene. Su energía es de distancia. El vínculo pide nombrar lo que sí está."
   },
   "copas-sota": {
     "name": "Sota de Copas",
@@ -539,7 +631,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["desborde", "ocultamiento", "impulsividad"],
-    "reversed_meaning": "La emoción te desborda o la escondes por no parecer débil. Decidir con el corazón en carne viva te deja a merced del viento. Espera a que baje la marea antes de elegir."
+    "reversed_meaning": "La emoción te desborda o la escondes por no parecer débil. Decidir con el corazón en carne viva te deja a merced del viento. Espera a que baje la marea antes de elegir.",
+    "other_meaning": "Llega con la emoción en pañales: todo le llega fuerte y rápido. Su energía es de descubrimiento. Se acerca con ternura.",
+    "other_reversed_meaning": "Llega desbordado o guardándose la emoción. Su energía es de marea. El vínculo pide tiempo."
   },
   "copas-caballo": {
     "name": "Caballo de Copas",
@@ -551,7 +645,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["promesa vacía", "huida", "ilusión"],
-    "reversed_meaning": "Estás prometiendo más de lo que puedes sostener, o huyes hacia otra ilusión. La emoción sin palabra se queda en gesto. Antes de creer, pide que las palabras se vuelvan acciones."
+    "reversed_meaning": "Estás prometiendo más de lo que puedes sostener, o huyes hacia otra ilusión. La emoción sin palabra se queda en gesto. Antes de creer, pide que las palabras se vuelvan acciones.",
+    "other_meaning": "Llega con seducción: se acerca y lo dice. Su energía es de impulso. Se acerca con encanto.",
+    "other_reversed_meaning": "Llega con promesas que no se sostienen o huyendo a otra ilusión. Su energía es de gesto. El vínculo pide acciones."
   },
   "copas-reina": {
     "name": "Reina de Copas",
@@ -563,7 +659,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["sacrificio", "culpa", "límites"],
-    "reversed_meaning": "Estás dando tanto que te pierdes, o confundes culpa con amor. Querer no es aguantar todo. Pon un límite concreto y sosténlo."
+    "reversed_meaning": "Estás dando tanto que te pierdes, o confundes culpa con amor. Querer no es aguantar todo. Pon un límite concreto y sosténlo.",
+    "other_meaning": "Llega con empatía: lee el ambiente y contiene. Su energía es de sensibilidad. Se acerca con cuidado.",
+    "other_reversed_meaning": "Llega dando de más o aguantando de más: se pierde en el otro. El vínculo pide un límite."
   },
   "copas-rey": {
     "name": "Rey de Copas",
@@ -575,7 +673,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["frialdad", "evasión", "silencio"],
-    "reversed_meaning": "La calma se volvió frialdad o evasión: no se habla de lo que duele para no mover nada. Lo que no se dice igual se siente. Nombra lo que estás evitando."
+    "reversed_meaning": "La calma se volvió frialdad o evasión: no se habla de lo que duele para no mover nada. Lo que no se dice igual se siente. Nombra lo que estás evitando.",
+    "other_meaning": "Llega con calma: sostiene lo que otros no sostienen. Su energía es de madurez. Se acerca con firmeza.",
+    "other_reversed_meaning": "Llega con la calma fría: evita lo que duele y no lo dice. Su energía es de evasión. El vínculo pide nombrarlo."
   },
   "espadas-01": {
     "name": "As de Espadas",
@@ -587,7 +687,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["confusión", "medias verdades", "filtro"],
-    "reversed_meaning": "La claridad no llega o la verdad está a medias. La palabra rápida corta más de lo que aclara. Pide el dato que falta antes de opinar."
+    "reversed_meaning": "La claridad no llega o la verdad está a medias. La palabra rápida corta más de lo que aclara. Pide el dato que falta antes de opinar.",
+    "other_meaning": "Llega con una verdad: algo pide decirse y ordenarse. Su energía es de claridad. Se acerca con la palabra.",
+    "other_reversed_meaning": "Llega con la verdad a medias o la palabra rápida. Su energía es de confusión. El vínculo pide el dato que falta."
   },
   "espadas-02": {
     "name": "Dos de Espadas",
@@ -599,7 +701,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["evasión", "impaciencia", "ceguera"],
-    "reversed_meaning": "La indecisión se está volviendo evasión, o decides sin la información completa. Elegir por cansancio también es elegir. Pide lo que falta antes de firmar."
+    "reversed_meaning": "La indecisión se está volviendo evasión, o decides sin la información completa. Elegir por cansancio también es elegir. Pide lo que falta antes de firmar.",
+    "other_meaning": "Llega con una decisión en tensión: dos opciones y ninguna mirada de frente. Su energía es de pausa. Se acerca sin decidirse.",
+    "other_reversed_meaning": "Llega con la indecisión hecha evasión o la decisión sin datos. Su energía es de ceguera. El vínculo pide información."
   },
   "espadas-03": {
     "name": "Tres de Espadas",
@@ -611,7 +715,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["herida tapada", "rencor", "prisa"],
-    "reversed_meaning": "La herida sigue abierta pero la estás tapando con prisa; perdonar se volvió una forma de no mirar lo que pasó. O el reproche se quedó viviendo en ti. Nombra qué te dolió antes de decir que ya pasó."
+    "reversed_meaning": "La herida sigue abierta pero la estás tapando con prisa; perdonar se volvió una forma de no mirar lo que pasó. O el reproche se quedó viviendo en ti. Nombra qué te dolió antes de decir que ya pasó.",
+    "other_meaning": "Llega con una herida: algo se rompió y duele. Su energía es de dolor. Se acerca con la verdad del golpe.",
+    "other_reversed_meaning": "Llega con la herida tapada o el reproche vivo. Su energía es de prisa. El vínculo pide nombrar lo que pasó."
   },
   "espadas-04": {
     "name": "Cuatro de Espadas",
@@ -623,19 +729,23 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["insomnio", "agotamiento", "obligación"],
-    "reversed_meaning": "No puedes descansar aunque quieras, o la pausa te la impusieron. El agotamiento no se cura con más esfuerzo. Recupera una hora tuya antes de seguir."
+    "reversed_meaning": "No puedes descansar aunque quieras, o la pausa te la impusieron. El agotamiento no se cura con más esfuerzo. Recupera una hora tuya antes de seguir.",
+    "other_meaning": "Llega con una pausa: necesita parar y descansar. Su energía es de recuperación. Se acerca con calma.",
+    "other_reversed_meaning": "Llega sin poder parar o con una pausa impuesta. Su energía es de agotamiento. El vínculo pide una hora de tregua."
   },
   "espadas-05": {
     "name": "Cinco de Espadas",
     "arcana": "menor",
     "suit": "espadas",
     "rank": "05",
-    "keywords": ["conflicto", "costo", "victoria"],
-    "meaning": "Hay un pleito y alguien gana a costa de algo. Antes de celebrar la razón, mira el precio. No todas las batallas valen la pena.",
+    "keywords": ["conflicto", "derrota", "costo"],
+    "meaning": "Hay un pleito y no todos pueden ganar: alguien va a pagar el precio. Antes de celebrar la razón, mira qué se pierde. No todas las batallas valen la pena.",
     "lean": "no",
     "reversed_lean": "depende",
     "reversed_keywords": ["orgullo", "reconciliación", "costo"],
-    "reversed_meaning": "Hay ganas de reconciliar o de ceder, pero el orgullo pesa. Preferir tener razón puede costarte la paz. Pregúntate qué quieres conservar."
+    "reversed_meaning": "Hay ganas de reconciliar o de ceder, pero el orgullo pesa. Preferir tener razón puede costarte la paz. Pregúntate qué quieres conservar.",
+    "other_meaning": "Llega con un pleito: hay conflicto y un costo. Su energía es de derrota. Se acerca con la guardia alta.",
+    "other_reversed_meaning": "Llega a medio camino entre ceder y sostener. Su energía es de reconciliación trabada. El vínculo pide elegir qué conservar."
   },
   "espadas-06": {
     "name": "Seis de Espadas",
@@ -647,7 +757,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["ancla", "miedo", "estancamiento"],
-    "reversed_meaning": "La salida se atoró porque sigues cargando el pasado o le temes a lo que viene. No hay barca que avance con el ancla puesta. Suelta una cosa concreta del equipaje."
+    "reversed_meaning": "La salida se atoró porque sigues cargando el pasado o le temes a lo que viene. No hay barca que avance con el ancla puesta. Suelta una cosa concreta del equipaje.",
+    "other_meaning": "Llega en tránsito: va hacia algo más tranquilo. Su energía es de alivio. Se acerca con movimiento.",
+    "other_reversed_meaning": "Llega con el tránsito atorado: carga el pasado o se frena ante lo que viene. Su energía es de ancla. El vínculo pide soltar equipaje."
   },
   "espadas-07": {
     "name": "Siete de Espadas",
@@ -658,8 +770,10 @@
     "meaning": "Estás pensando en cómo salir de algo sin decirlo todo, y eso puede ser estrategia o evitación. La mente astuta también se engaña a sí misma. Mira si el atajo te deja tranquilo.",
     "lean": "depende",
     "reversed_lean": "depende",
-    "reversed_keywords": ["verdad", "culpa", "devolver"],
-    "reversed_meaning": "El engaño salió a la luz, o te das cuenta de que no puedes sostener la mentira. Devolver lo que no es tuyo también alivia. Dilo antes de que se descubra."
+    "reversed_keywords": ["secreto", "culpa", "devolver"],
+    "reversed_meaning": "El secreto se te está volviendo una carga: lo sostienes con culpa o ya no sabes a quién proteger. Devolver lo que no es tuyo también alivia. Dilo antes de que el costo crezca.",
+    "other_meaning": "Llega con estrategia: busca salir sin decirlo todo. Su energía es de astucia. Se acerca con reserva.",
+    "other_reversed_meaning": "Llega con el secreto hecho carga: un reproche o protección de más. El vínculo pide decirlo."
   },
   "espadas-08": {
     "name": "Ocho de Espadas",
@@ -671,7 +785,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["jaula", "permiso", "parálisis"],
-    "reversed_meaning": "La salida existe pero no la tomas: cambiaste una jaula por otra o esperas permiso para irte. El miedo ya no grita, pero decide por ti. Da un paso que no dependa de que te lo autoricen."
+    "reversed_meaning": "La salida existe pero no la tomas: cambiaste una jaula por otra o esperas permiso para irte. El miedo ya no grita, pero decide por ti. Da un paso que no dependa de que te lo autoricen.",
+    "other_meaning": "Llega atado: una historia, un reproche o un límite lo tienen quieto. Su energía es de trampa. Se acerca sin moverse.",
+    "other_reversed_meaning": "Llega con la salida a la vista pero sin tomarla: otra jaula o permiso. Su energía es de parálisis. El vínculo pide un paso propio."
   },
   "espadas-09": {
     "name": "Nueve de Espadas",
@@ -683,7 +799,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["rumiación", "culpa", "rutina"],
-    "reversed_meaning": "La angustia se está volviendo rutina: ya no la cuentas, la habitas. O la culpa se disfraza de responsabilidad y no te deja parar. Pide ayuda antes de que sea tu forma de vivir."
+    "reversed_meaning": "La angustia se está volviendo rutina: ya no la cuentas, la habitas. O la culpa se disfraza de responsabilidad y no te deja parar. Pide ayuda antes de que sea tu forma de vivir.",
+    "other_meaning": "Llega con angustia: la cabeza no para. Su energía es de insomnio. Se acerca con desvelo.",
+    "other_reversed_meaning": "Llega con la angustia hecha rutina: la habita o el reproche la tapa. Su energía es de rumiación. El vínculo pide ayuda."
   },
   "espadas-10": {
     "name": "Diez de Espadas",
@@ -695,7 +813,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["resistencia", "final lento", "recuperación"],
-    "reversed_meaning": "El final se está alargando porque te resistes a darlo por cerrado. La recuperación empieza cuando dejas de revivir lo que ya pasó. Cierra una conversación o un archivo."
+    "reversed_meaning": "El final se está alargando porque te resistes a darlo por cerrado. La recuperación empieza cuando dejas de revivir lo que ya pasó. Cierra una conversación o un archivo.",
+    "other_meaning": "Llega un final: algo se cierra de golpe. Su energía es de fondo. Se acerca desde el cierre.",
+    "other_reversed_meaning": "Llega con el final alargado: se resiste a cerrar. El vínculo pide cerrar una conversación."
   },
   "espadas-sota": {
     "name": "Sota de Espadas",
@@ -707,7 +827,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["chisme", "dispersión", "superficie"],
-    "reversed_meaning": "La curiosidad se volvió chisme o dispersión: muchas ideas y ninguna conclusión. Cierra una antes de abrir otra. Elige la pregunta que sí te mueve."
+    "reversed_meaning": "La curiosidad se volvió chisme o dispersión: muchas ideas y ninguna conclusión. Cierra una antes de abrir otra. Elige la pregunta que sí te mueve.",
+    "other_meaning": "Llega con curiosidad: pregunta y mira debajo de las cosas. Su energía es de investigación. Se acerca con preguntas.",
+    "other_reversed_meaning": "Llega con la curiosidad hecha chisme o dispersión. Su energía es de superficie. El vínculo pide una pregunta que importe."
   },
   "espadas-caballo": {
     "name": "Caballo de Espadas",
@@ -719,7 +841,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["ataque", "huida", "palabra dura"],
-    "reversed_meaning": "Estás atacando o huyendo con la palabra. Lo que digas ahora va a costar más de lo que crees. Espera a que baje el impulso antes de enviarlo."
+    "reversed_meaning": "Estás atacando o huyendo con la palabra. Lo que digas ahora va a costar más de lo que crees. Espera a que baje el impulso antes de enviarlo.",
+    "other_meaning": "Llega con una idea clara y la dice. Su energía es de palabra. Se acerca con prisa.",
+    "other_reversed_meaning": "Llega atacando o huyendo con la palabra. Su energía es de filo. El vínculo pide esperar el impulso."
   },
   "espadas-reina": {
     "name": "Reina de Espadas",
@@ -731,7 +855,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["dureza", "autocrítica", "frialdad"],
-    "reversed_meaning": "La claridad se volvió dureza o autocrítica. Ser justo contigo también cuenta. Suaviza el tono sin perder el fondo."
+    "reversed_meaning": "La claridad se volvió dureza o autocrítica. Ser justo contigo también cuenta. Suaviza el tono sin perder el fondo.",
+    "other_meaning": "Llega con criterio: pone límites sin ruido. Su energía es de honestidad. Se acerca con precisión.",
+    "other_reversed_meaning": "Llega con la claridad hecha dureza o autocrítica. Su energía es de filo. El vínculo pide suavizar el tono."
   },
   "espadas-rey": {
     "name": "Rey de Espadas",
@@ -743,7 +869,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["rigidez", "abuso", "sordera"],
-    "reversed_meaning": "El criterio se volvió rigidez o abuso. Tener razón no te da permiso de pasar por encima. Escucha antes de sentenciar."
+    "reversed_meaning": "El criterio se volvió rigidez o abuso. Tener razón no te da permiso de pasar por encima. Escucha antes de sentenciar.",
+    "other_meaning": "Llega con autoridad: ordena, decide y sostiene la palabra. Su energía es de verdad. Se acerca con mando.",
+    "other_reversed_meaning": "Llega con el criterio rígido o abusivo. Su energía es de sentencia. El vínculo pide escuchar antes de fallar."
   },
   "oros-01": {
     "name": "As de Oros",
@@ -755,7 +883,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["escasez", "miedo", "oportunidad perdida"],
-    "reversed_meaning": "La oportunidad se está dejando pasar o el miedo a la escasez te tiene apretado. Guardar de más también es una forma de no vivir. Revisa qué estás protegiendo de más."
+    "reversed_meaning": "La oportunidad se está dejando pasar o el miedo a la escasez te tiene apretado. Guardar de más también es una forma de no vivir. Revisa qué estás protegiendo de más.",
+    "other_meaning": "Llega con una oportunidad concreta: un trabajo, un recurso, una semilla. Su energía es de comienzo material. Se acerca con algo en la mano.",
+    "other_reversed_meaning": "Llega con la oportunidad dejándose pasar o la escasez apretando. El vínculo pide un primer paso."
   },
   "oros-02": {
     "name": "Dos de Oros",
@@ -767,7 +897,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["desorden", "deuda", "sobrecarga"],
-    "reversed_meaning": "Los malabares se desordenaron: deudas, tiempos que no alcanzan, demasiadas pelotas. El equilibrio forzado termina en caída. Quita una cosa de la lista esta semana."
+    "reversed_meaning": "Los malabares se desordenaron: deudas, tiempos que no alcanzan, demasiadas pelotas. El equilibrio forzado termina en caída. Quita una cosa de la lista esta semana.",
+    "other_meaning": "Llega con equilibrio: sostiene dos cosas a la vez. Su energía es de intercambio. Se acerca con malabares.",
+    "other_reversed_meaning": "Llega con los malabares desordenados: deudas o tiempos que no alcanzan. Su energía es de sobrecarga. El vínculo pide soltar una pelota."
   },
   "oros-03": {
     "name": "Tres de Oros",
@@ -779,7 +911,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["descoordinación", "reglas", "renegociar"],
-    "reversed_meaning": "El equipo no está funcionando o las reglas no estaban claras. Antes de culpar, revisa qué acordaste y qué faltó. Renegocia lo que haga falta."
+    "reversed_meaning": "El equipo no está funcionando o las reglas no estaban claras. Antes de culpar, revisa qué acordaste y qué faltó. Renegocia lo que haga falta.",
+    "other_meaning": "Llega con oficio: trae un equipo, un socio o un trabajo que se aprende con otros. Su energía es de colaboración. Se acerca con una mano.",
+    "other_reversed_meaning": "Llega con el equipo descoordinado o las reglas poco claras. Su energía es de renegociación. El vínculo pide acordar."
   },
   "oros-04": {
     "name": "Cuatro de Oros",
@@ -791,7 +925,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["avaricia", "rigidez", "miedo a perder"],
-    "reversed_meaning": "El miedo a perder se volvió avaricia o rigidez. A veces soltar una moneda abre una puerta. Suelta algo pequeño y mira qué pasa."
+    "reversed_meaning": "El miedo a perder se volvió avaricia o rigidez. A veces soltar una moneda abre una puerta. Suelta algo pequeño y mira qué pasa.",
+    "other_meaning": "Llega con estabilidad: sostiene lo que tiene y lo cuida. Su energía es de posesión. Se acerca con control.",
+    "other_reversed_meaning": "Llega con la posesión apretada: avaricia o rigidez. El vínculo pide soltar algo pequeño."
   },
   "oros-05": {
     "name": "Cinco de Oros",
@@ -803,7 +939,9 @@
     "lean": "no",
     "reversed_lean": "no",
     "reversed_keywords": ["carencia", "desconfianza", "miedo"],
-    "reversed_meaning": "La carencia se volvió identidad: pides ayuda pero no la recibes, o la recibes y no te la crees. También puede ser que estés saliendo, con miedo a que vuelva. Revisa qué estás rechazando por costumbre."
+    "reversed_meaning": "La carencia se volvió identidad: pides ayuda pero no la recibes, o la recibes y no te la crees. También puede ser que estés saliendo, con miedo a que vuelva. Revisa qué estás rechazando por costumbre.",
+    "other_meaning": "Llega con carencia: hay una falta real o una sensación de quedar fuera. Su energía es de necesidad. Se acerca con la puerta cerca.",
+    "other_reversed_meaning": "Llega con la carencia hecha identidad: pide ayuda y no la recibe. El vínculo pide revisar qué rechaza."
   },
   "oros-06": {
     "name": "Seis de Oros",
@@ -815,7 +953,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["deuda", "control", "desequilibrio"],
-    "reversed_meaning": "La generosidad se volvió deuda o control. Dar para deber favores no es dar. Pregúntate qué esperas a cambio."
+    "reversed_meaning": "La generosidad se volvió deuda o control. Dar para deber favores no es dar. Pregúntate qué esperas a cambio.",
+    "other_meaning": "Llega con generosidad: hay un intercambio donde los dos ganan. Su energía es de medida. Se acerca con algo que dar.",
+    "other_reversed_meaning": "Llega con la generosidad hecha deuda o control. Su energía es de desequilibrio. El vínculo pide mirar qué espera."
   },
   "oros-07": {
     "name": "Siete de Oros",
@@ -827,7 +967,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["impaciencia", "inversión errada", "ansia"],
-    "reversed_meaning": "La impaciencia te está haciendo abandonar algo que apenas iba a dar fruto, o estás invirtiendo en lo que no crece. Evalúa con datos, no con ansia. Decide una cosa y sostenla."
+    "reversed_meaning": "La impaciencia te está haciendo abandonar algo que apenas iba a dar fruto, o estás invirtiendo en lo que no crece. Evalúa con datos, no con ansia. Decide una cosa y sostenla.",
+    "other_meaning": "Llega con paciencia: algo crece y todavía no se cosecha. Su energía es de evaluación. Se acerca con calma.",
+    "other_reversed_meaning": "Llega con prisa: abandona lo que iba a dar fruto o invierte donde no crece. El vínculo pide datos."
   },
   "oros-08": {
     "name": "Ocho de Oros",
@@ -839,7 +981,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["rutina", "perfeccionismo", "bloqueo"],
-    "reversed_meaning": "La repetición se volvió rutina vacía o el perfeccionismo no te deja terminar. Hecho vale más que perfecto. Cierra una pieza antes de empezar la siguiente."
+    "reversed_meaning": "La repetición se volvió rutina vacía o el perfeccionismo no te deja terminar. Hecho vale más que perfecto. Cierra una pieza antes de empezar la siguiente.",
+    "other_meaning": "Llega con oficio: repite, pule y termina la pieza. Su energía es de constancia. Se acerca con trabajo.",
+    "other_reversed_meaning": "Llega con la rutina vacía o el perfeccionismo que no deja terminar. El vínculo pide cerrar una pieza."
   },
   "oros-09": {
     "name": "Nueve de Oros",
@@ -851,7 +995,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["dependencia", "inseguridad", "libertad"],
-    "reversed_meaning": "Lo material está, pero la seguridad no, o dependes de alguien o de algo para sostenerlo. Revisa qué estás comprando con tu libertad. Recupera una decisión propia."
+    "reversed_meaning": "Lo material está, pero la seguridad no, o dependes de alguien o de algo para sostenerlo. Revisa qué estás comprando con tu libertad. Recupera una decisión propia.",
+    "other_meaning": "Llega con independencia: el esfuerzo se sostiene solo. Su energía es de disfrute. Se acerca con logro.",
+    "other_reversed_meaning": "Llega con lo material pero sin seguridad: depende de algo o de alguien. Su energía es de dependencia. El vínculo pide una decisión propia."
   },
   "oros-10": {
     "name": "Diez de Oros",
@@ -863,7 +1009,9 @@
     "lean": "si",
     "reversed_lean": "depende",
     "reversed_keywords": ["tensión", "tradición", "pleito"],
-    "reversed_meaning": "La herencia viene con tensión: pleitos, expectativas o una tradición que pesa más de lo que ayuda. Puedes respetar el origen sin repetir el guion. Elige qué parte del legado sí quieres."
+    "reversed_meaning": "La herencia viene con tensión: pleitos, expectativas o una tradición que pesa más de lo que ayuda. Puedes respetar el origen sin repetir el guion. Elige qué parte del legado sí quieres.",
+    "other_meaning": "Llega con un ciclo material completo: lo construido sostiene a otros. Su energía es de legado. Se acerca con abundancia.",
+    "other_reversed_meaning": "Llega con la herencia tensa: pleitos o una tradición que pesa. Su energía es de pleito. El vínculo pide elegir qué parte del legado queda."
   },
   "oros-sota": {
     "name": "Sota de Oros",
@@ -875,7 +1023,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["falta de foco", "pereza", "plan sin acción"],
-    "reversed_meaning": "El plan se queda en intención: falta foco o acción. La idea no paga la renta. Elige una tarea pequeña y termínala antes de abrir la siguiente."
+    "reversed_meaning": "El plan se queda en intención: falta foco o acción. La idea no paga la renta. Elige una tarea pequeña y termínala antes de abrir la siguiente.",
+    "other_meaning": "Llega con un proyecto concreto: un curso, un trabajo, un ahorro. Su energía es de aprendiz. Se acerca con un primer paso.",
+    "other_reversed_meaning": "Llega con el plan en intención: falta foco o acción. El vínculo pide una tarea terminada."
   },
   "oros-caballo": {
     "name": "Caballo de Oros",
@@ -887,7 +1037,9 @@
     "lean": "depende",
     "reversed_lean": "no",
     "reversed_keywords": ["estancamiento", "terquedad", "rutina"],
-    "reversed_meaning": "Estás estancado por terquedad o rutina: sigues haciendo lo mismo aunque ya no funciona. Cambia el método, no el objetivo. Prueba una forma distinta esta semana."
+    "reversed_meaning": "Estás estancado por terquedad o rutina: sigues haciendo lo mismo aunque ya no funciona. Cambia el método, no el objetivo. Prueba una forma distinta esta semana.",
+    "other_meaning": "Llega con constancia: avanza lento pero real. Su energía es de trabajo. Se acerca con ritmo.",
+    "other_reversed_meaning": "Llega estancado por terquedad o rutina. Su energía es de terquedad. El vínculo pide cambiar el método."
   },
   "oros-reina": {
     "name": "Reina de Oros",
@@ -899,7 +1051,9 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["sobrecarga", "control", "vaciarse"],
-    "reversed_meaning": "El cuidado se volvió sobrecarga o control: todo pasa por tus manos y nadie más puede hacerlo. Suelta algo antes de vaciarte. Delega una tarea concreta."
+    "reversed_meaning": "El cuidado se volvió sobrecarga o control: todo pasa por tus manos y nadie más puede hacerlo. Suelta algo antes de vaciarte. Delega una tarea concreta.",
+    "other_meaning": "Llega con cuidado: sabe hacer rendir lo que tiene. Su energía es de abundancia. Se acerca con sostén.",
+    "other_reversed_meaning": "Llega con el cuidado hecho sobrecarga o control. Su energía es de vaciarse. El vínculo pide delegar."
   },
   "oros-rey": {
     "name": "Rey de Oros",
@@ -911,6 +1065,8 @@
     "lean": "si",
     "reversed_lean": "no",
     "reversed_keywords": ["rigidez", "acumulación", "sin sentido"],
-    "reversed_meaning": "La estabilidad se volvió rigidez o acumulación sin sentido. Pregúntate para qué estás construyendo tanto. Suelta lo que ya no sostiene a nadie."
+    "reversed_meaning": "La estabilidad se volvió rigidez o acumulación sin sentido. Pregúntate para qué estás construyendo tanto. Suelta lo que ya no sostiene a nadie.",
+    "other_meaning": "Llega con estabilidad: administra y sostiene. Su energía es de autoridad material. Se acerca con números.",
+    "other_reversed_meaning": "Llega con la estabilidad hecha rigidez o acumulación. Su energía es de sinsentido. El vínculo pide mirar para qué construye."
   }
 }
