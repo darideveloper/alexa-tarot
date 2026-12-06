@@ -9,8 +9,9 @@
 <!-- daridev:end -->
 
 Tarotista por WhatsApp: Django receives GoWA webhooks, sells a consultation, delivers it in
-text and remembers each client. Architecture and phases: `docs/plan-arquitectura.md`. Setup
-guides: `docs/django/` (subset of the reusable template; see its index).
+text and remembers each client. Architecture plan and phases: `docs/plan-arquitectura.md`.
+Current-state map: `docs/arquitectura-actual.md`. Setup guides: `docs/django/` (subset of the
+reusable template; see its index).
 
 Stack decisions already made: Django 5.2 + Postgres, Django Unfold admin (Spanish), plain JSON
 views (no DRF), one Postgres `jobs` table + one `manage.py worker` (no Redis/Celery), GoWA and
@@ -56,6 +57,24 @@ Allowed bases/helpers: `django.test.TestCase`, `django.test.RequestFactory`, `dj
 - **Env contract:** any add/rename/delete of an `os.getenv(...)` key in `project/settings.py` must
   update `.env.dev.example` and `.env.prod.example` in the same change. `manage.py check_env` enforces it.
 - **Migrations:** commit them; `start.sh` runs `makemigrations --check`, so a missing one fails the deploy.
+
+## Architecture map — read it, keep it current
+
+`docs/arquitectura-actual.md` is the current-state map: context, layers, the WhatsApp and reading
+paths, deck, LLM, dashboard, data model, conversation states, deployment and the gap matrix. It is
+not the plan (`docs/plan-arquitectura.md`) nor the work order (`docs/records/spec.md`).
+
+- **Read it before** planning, implementing, reviewing or explaining anything that touches the
+  webhook, the queue/worker, the deck/catalog, the reading engine or LLM, the admin/dashboard, the
+  models, or the deployment. If a task crosses one of those seams, start from the map.
+- **Update it in the same change** whenever the architecture moves: a model, a service, an endpoint,
+  a dashboard action, a job kind, worker behaviour, the deck source, an external integration, or a
+  phase that finally gets wired. A change that makes a diagram false is not finished.
+- **Keep the format**: solid arrow = implemented, dashed = planned or not wired, `❌`/`⚠️` = real
+  gap. The status tables, the connection matrix and the 8-slide script must match the code.
+- **Validate** every new or edited Mermaid block (render it with `npx -y @mermaid-js/mermaid-cli`
+  or the editor preview) before closing the turn. If code and doc disagree, fix the doc or the code
+  in that same turn; never leave the contradiction for later.
 
 ## Workflow
 
