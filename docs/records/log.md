@@ -8,3 +8,6 @@ Follow-up: #16411
 ## reading-core-terminal — 2026-12-05
 Shipped: terminal reading core: OpenRouter client, three-kind reading engine and `manage.py chat`; 81 tests.
 Follow-up: #16484
+
+## reading-service-flows — 2026-12-05
+Shipped: five service flows in `manage.py chat`: code catalog, per-question draw with exclusion, session history, Marseille lean/voice/lengths, reasoning-off transport and tolerant parser; 98 tests.
