@@ -15,3 +15,7 @@ Shipped: five service flows in `manage.py chat`: code catalog, per-question draw
 ## deck-admin — 2026-12-06
 Shipped: deck and five spreads editable in the admin: `DeckCard`/`Spread`/`SpreadPosition` and `Product.spread` from the data migration, `catalog.py`/`SHAPES` retired, `data/deck.json` seed-only; 150 tests green (admin + DB deck).
 Decided: docs/decisions/0004-deck-admin.md
+
+## deck-marseille-2 — 2026-12-06
+Shipped: Marseille deck corrections (`bastos-08`, `espadas-05`, `copas-04`, XIII, 7 of Swords), third-person `other_meaning`/`other_reversed_meaning` in `DeckCard`, the seed, migration 0012 and `reading.py`, and the lean polarity; merged into main (`5ccd969`), 153 tests OK.
+Decided: docs/decisions/0002-marseille-deck.md, docs/decisions/0003-reading-voice-contract.md
