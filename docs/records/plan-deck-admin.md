@@ -94,11 +94,13 @@ Admin-visible labels stay Spanish; identifiers and docstrings stay English.
 | `slug` | `SlugField(unique=True)` | `muestra`, `sino`, `consulta`, `larga`, `amor` |
 | `name` | `CharField(80)` | Spanish |
 | `description` | `TextField(blank=True)` | Optional operator note |
+| `kind` | `CharField(choices)` | `questions` / `binary` / `narrative`; the sample is `questions` |
 | `is_sample` | `BooleanField(default=False)` | Partial unique: at most one |
 | `active` | `BooleanField(default=True)` | Soft delete |
 
-`clean()`: a sample has exactly one position in slot 1; a spread cannot mix slot 0 with slot ≥1;
-question slots are contiguous from 1 (a narrative spread has every position in slot 0).
+`clean()`: a sample has exactly one position in slot 1 and `kind="questions"`; a spread cannot mix
+slot 0 with slot ≥1; question slots are contiguous from 1; a narrative spread has every position in
+slot 0 and `kind="narrative"`. `kind` is what lets `chat` call `reading.read` without a `Product`.
 
 The inline caveat: `Spread.clean()` cannot see positions typed in an unsaved formset, because the
 model form is validated before the inline formset is saved. The sample and contiguity checks that
@@ -120,9 +122,10 @@ one never rewrites history.
 ### Product
 
 - Add `spread = FK(Spread, null=True, blank=True, on_delete=PROTECT)`.
-- `clean()`: every active product needs a spread; for `kind="questions"`/`"binary"`,
-  `questions == max(question_index)`; for `kind="narrative"`, `questions == 0` and every position is
-  slot 0. This is what keeps `Product.questions` and the layout from drifting apart.
+- `clean()`: every active product needs a spread; `Product.kind` must equal `spread.kind`; for
+  `kind="questions"`/`"binary"`, `questions == max(question_index)`; for `kind="narrative"`,
+  `questions == 0` and every position is slot 0. This is what keeps `Product.questions` and the
+  layout from drifting apart.
 - Drop `cards_main` and `cards_other`.
 - `clean()` runs through the admin form, not on a bare `save()`. The existing test
   `core.tests…test_product_add_post_creates_product` posts the two dropped fields and no spread: it
@@ -144,8 +147,9 @@ if they are Unfold-only, to `locale/es/LC_MESSAGES/django.po` + `compilemessages
   `active`; search `name`, `slug`; `slug` readonly on change; delete disabled
   (`has_delete_permission → False`); actions “Desactivar” / “Reactivar”; fieldsets by arcana;
   help text explaining that the slug never changes.
-- `SpreadAdmin`: list `name`, `is_sample`, `active`, position count; inline `SpreadPositionInline`
-  (tabular, `ordering = ("order",)`, `extra = 0`); delete disabled; actions to activate/deactivate.
+- `SpreadAdmin`: list `name`, `kind`, `is_sample`, `active`, position count; inline
+  `SpreadPositionInline` (tabular, `ordering = ("order",)`, `extra = 0`); delete disabled; actions
+  to activate/deactivate.
 - `ProductAdmin`: add `spread` to the form, `list_select_related = ("agent", "spread")`, filter by
   spread.
 - Sidebar: new section “Mazo” with “Cartas” and “Tiradas”. `Producto` stays under “Configuración”.
@@ -168,7 +172,8 @@ if they are Unfold-only, to `locale/es/LC_MESSAGES/django.po` + `compilemessages
 - Add `draw_spread(spread, question_index=None, exclude=(), rng=None)` as the convenience used by
   `chat` and, later, by the delivery job.
 - `core/services/catalog.py` is deleted. Its five `Service` specs move to `Spread` +
-  `SpreadPosition`; `chat` lists active spreads and takes the question count from the maximum slot.
+  `SpreadPosition`; `chat` lists active spreads, reads `Spread.kind` for `reading.read` and takes the
+  question count from the maximum slot.
 - `SHAPES` is removed from `deck.py`; `manage.py draw --shape` resolves an active `Spread` by slug.
   Its `--shape` cannot keep a static `choices=` built from `SHAPES`: query active spreads in
   `add_arguments` or drop the fixed choices, and turn an unknown slug into a `CommandError`.
@@ -185,9 +190,10 @@ decision.
 
 1. Schema migration: `DeckCard`, `Spread`, `SpreadPosition`, `Product.spread`; remove
    `cards_main`/`cards_other`; constraints.
-2. Data migration: read `data/deck.json` and insert the 78 cards; insert the five spreads and their
-   positions from the current `SHAPES` (the migration owns that mapping; `SHAPES` may be removed
-   afterwards).
+2. Data migration: read `data/deck.json` and insert the 78 cards; insert the five spreads with
+   their `kind`, positions and question slots. The mapping is hardcoded inside the migration: do not
+   import `deck.SHAPES` or `catalog.SERVICES`, because p4 removes both and a fresh database would
+   then fail to migrate.
 3. `seed_deck`: creates the cards and spreads that are missing by slug and reports the counts. It
    never overwrites edited content and never changes `active` unless run with `--force`, which is the
    deliberate reset path. Never run on deploy.
@@ -206,7 +212,8 @@ committed.
   helper; `data/deck.json` remains the canonical fixture. The duplicate-key rejection moves to the
   fixture loader used by the seed, so a duplicated slug still fails before touching the DB.
 - Model tests: invalid arcana/suit/rank/lean, major/minor coherence, duplicate order, two samples,
-  mixed slots, narrative with slot 1, question count mismatch on `Product`.
+  mixed slots, narrative with slot 1, spread `kind` against its slots, and `Product.kind` against
+  `Spread.kind`.
 - Service tests: draw by spread/question slot, `exclude`, not enough cards, inactive cards ignored,
   unknown spread.
 - Admin smoke tests: registry, readonly slug, delete disabled, inline saves positions, and the
@@ -222,7 +229,8 @@ committed.
 ## Acceptance criteria
 
 - `migrate` leaves 78 cards, 5 spreads and their positions without manual steps.
-- A `Product` can be created or edited in the admin only when its spread and question count agree.
+- A `Product` can be created or edited in the admin only when its spread and question count agree,
+  and `Product.kind` matches `Spread.kind`.
 - Editing a meaning in the admin changes what `manage.py deck` prints and what a new draw sends to
   the reading engine; an already delivered `Reading` is untouched.
 - Deactivating a card removes it from new draws; a reading that cites it still resolves.
@@ -256,7 +264,8 @@ committed.
 
 ## Implementation order
 
-1. Models, constants move, schema migration; update the product admin test payload.
+1. Models (including `Spread.kind`), constants move, schema migration; update the product admin
+   test payload.
 2. `seed_deck` + data migration for the 78 cards and five spreads.
 3. Admin for cards and spreads; sidebar entries.
 4. Deck service and console commands (deck, draw, chat) on the database.
