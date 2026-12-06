@@ -283,7 +283,7 @@ flowchart TB
     ADM2["🖥️ Mazo > Tiradas<br/>inline de posiciones"] --> SPR
     DRAW --> CARDS["🃏 [{id, name, position, reversed}]"]
     CARDS --> RD["📖 reading.read()"]
-    RD --> PROMPT["📝 prompt con significado,<br/>orientación y lean de cada carta"]
+    RD --> PROMPT["📝 prompt con significado, orientación<br/>y lean; tercera persona en su posición"]
 
     PROD["🗄️ Product<br/>spread · kind · questions"] -->|"clean(): kind y preguntas == huecos"| SPR
     PROD -.->|"❌ el worker aún no vende ni lee Product"| RD
@@ -299,9 +299,13 @@ flowchart TB
 
 - 78 entradas: 22 arcanos mayores y 56 menores (4 palos × 14 rangos), Tarot de Marsella (ADR 0002).
 - Cada carta: `name`, `arcana`, `suit`/`rank` o `number`, `keywords`, `meaning`, `lean`,
-  `reversed_keywords`, `reversed_meaning`, `reversed_lean`.
+  `reversed_keywords`, `reversed_meaning`, `reversed_lean`, `other_meaning`,
+  `other_reversed_meaning`.
 - `lean` / `reversed_lean` solo pueden ser `si`, `no`, `depende`. Son el punto de partida del
-  veredicto binario, nunca la respuesta completa.
+  veredicto binario, nunca la respuesta completa; miden favorabilidad al resultado que el cliente
+  desea, y una pregunta en negativo invierte la redacción, no el lean.
+- `other_meaning` / `other_reversed_meaning` describen en tercera persona cómo llega la otra
+  persona; la posición "La otra persona" lee solo esos campos (ADR 0003).
 - Validación estricta antes de tocar la base (`seed_deck.load_fixture`): 78 claves, 22 mayores, 14
   por palo, sin claves duplicadas, textos no vacíos. La migración 0010 lee el mismo archivo y las
   cinco tiradas están escritas a mano en ella, para que una base nueva migre sin código de servicios.
@@ -310,8 +314,9 @@ flowchart TB
 
 - `DeckCard`: `slug` único e inmutable (las lecturas guardadas lo citan), `name`, `arcana`, `suit` /
   `rank` o `number`, `keywords` / `reversed_keywords` separadas por comas, `meaning`,
-  `reversed_meaning`, `lean` / `reversed_lean`, `active`. `clean()` exige mayor con número 0–21 sin
-  palo/rango, menor con palo y rango sin número, textos no vacíos y leans del conjunto cerrado.
+  `reversed_meaning`, `other_meaning` / `other_reversed_meaning`, `lean` / `reversed_lean`, `active`.
+  `clean()` exige mayor con número 0–21 sin palo/rango, menor con palo y rango sin número, textos no
+  vacíos y leans del conjunto cerrado.
 - `Spread`: `slug`, `name`, `kind` (`questions` / `binary` / `narrative`), `is_sample` (índice único
   parcial `one_sample_spread`: una sola muestra), `description`, `active`.
 - `SpreadPosition`: `order` (1..N, único por tirada), `label` y `question_index` (0 en narrativa, 1..N

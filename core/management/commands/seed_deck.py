@@ -105,6 +105,10 @@ def validate_card(slug, card):
     for field in ("lean", "reversed_lean"):
         if card.get(field) not in LEANS:
             _fail(slug, f"missing or unknown {field}")
+    for field in ("other_meaning", "other_reversed_meaning"):
+        value = card.get(field)
+        if not isinstance(value, str) or not value.strip():
+            _fail(slug, f"missing {field}")
     if card.get("arcana") == "mayor":
         number = card.get("number")
         if not isinstance(number, int) or not 0 <= number <= 21:
@@ -174,6 +178,8 @@ def card_values(slug, card):
         "reversed_keywords": ", ".join(card["reversed_keywords"]),
         "meaning": card["meaning"],
         "reversed_meaning": card["reversed_meaning"],
+        "other_meaning": card["other_meaning"],
+        "other_reversed_meaning": card["other_reversed_meaning"],
         "lean": card["lean"],
         "reversed_lean": card["reversed_lean"],
     }

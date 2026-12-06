@@ -1247,6 +1247,8 @@ class DeckTests(TestCase):
             "reversed_lean": "no",
             "reversed_keywords": ["bloqueo"],
             "reversed_meaning": "algo que no fluye",
+            "other_meaning": "algo que llega",
+            "other_reversed_meaning": "algo que se traba",
         }
         with self.assertRaises(seed_deck.SeedError):
             seed_deck.validate_card("copas-01", card)
@@ -1292,6 +1294,23 @@ class DeckTests(TestCase):
         for card_id, card in data.items():
             self.assertIn(card["lean"], LEANS, card_id)
             self.assertIn(card["reversed_lean"], LEANS, card_id)
+
+    def test_every_card_has_third_person(self):
+        claims = ("siente", "piensa", "quiere", "esconde", "miente", "hará")
+        data = seed_deck.load_fixture()
+        for card_id, card in data.items():
+            for field in ("other_meaning", "other_reversed_meaning"):
+                text = card[field].strip()
+                self.assertTrue(text, f"{card_id} {field}")
+                sentences = [
+                    part for part in re.split(r"(?<=[.!?])\s+", text) if part
+                ]
+                self.assertIn(len(sentences), (2, 3), f"{card_id} {field}")
+                for claim in claims:
+                    self.assertIsNone(
+                        re.search(rf"\b{claim}\b", text.lower()),
+                        f"{card_id} {field}: {claim}",
+                    )
 
     def test_no_text_asserts_third_party_intent(self):
         claims = (
@@ -1595,6 +1614,13 @@ class CommandTests(TestCase):
         self.assertIn("A favor", text)
         self.assertIn("Invertida", text)
 
+    def test_deck_command_prints_the_tendency(self):
+        out = StringIO()
+        call_command("deck", card="mayor-00-loco", stdout=out)
+        text = out.getvalue()
+        self.assertIn("tendencia: depende", text)
+        self.assertIn("La otra persona", text)
+
     def test_draw_command_is_deterministic_with_seed(self):
         first = StringIO()
         call_command("draw", shape="amor", seed=7, stdout=first)
@@ -1603,6 +1629,7 @@ class CommandTests(TestCase):
         self.assertEqual(first.getvalue(), second.getvalue())
         self.assertIn("Tú en la relación", first.getvalue())
         self.assertIn("Hacia dónde va", first.getvalue())
+        self.assertIn("tendencia:", first.getvalue())
 
 
 class DeckCommandsTests(TestCase):
@@ -1844,10 +1871,37 @@ class ReadingCoreTests(TestCase):
             complete=fake,
         )
         text = seen["text"]
-        self.assertIn("Lean: no", text)
-        self.assertIn("parte del lean", text)
+        self.assertIn("Tendencia: no", text)
+        self.assertIn("parte de la tendencia", text)
+        self.assertIn("favorable", text)
         self.assertIn("cuatro partes", text)
         self.assertIn("40-70", text)
+
+    def test_other_person_reads_its_own_text(self):
+        cards = [
+            {
+                "id": "mayor-00-loco",
+                "name": "El Loco",
+                "position": "La otra persona",
+                "reversed": False,
+            }
+        ]
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        reading.read(
+            "¿cómo va?",
+            cards,
+            "narrative",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        self.assertIn("Llega desde un borde", seen["text"])
+        self.assertNotIn("Estás en el borde", seen["text"])
+        self.assertIn("tercera persona", seen["text"])
 
     def test_position_voice_and_lengths(self):
         cards = [

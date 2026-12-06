@@ -142,6 +142,8 @@ class DeckCard(models.Model):
     )
     meaning = models.TextField("significado al derecho", blank=True)
     reversed_meaning = models.TextField("significado invertido", blank=True)
+    other_meaning = models.TextField("la otra persona", blank=True)
+    other_reversed_meaning = models.TextField("la otra persona (invertida)", blank=True)
     lean = models.CharField(
         "inclinación", max_length=10, choices=Lean.choices, default=Lean.DEPENDS
     )

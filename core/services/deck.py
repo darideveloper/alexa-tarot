@@ -9,6 +9,8 @@ import random
 
 from core.models import DeckCard, Spread
 
+LEAN_LABELS = {"si": "sí", "no": "no", "depende": "depende"}
+
 
 class DeckError(Exception):
     """The deck or the spread is empty, missing or inactive."""
@@ -28,6 +30,8 @@ def _catalog():
             "reversed_keywords": card.reversed_keyword_list,
             "meaning": card.meaning,
             "reversed_meaning": card.reversed_meaning,
+            "other_meaning": card.other_meaning,
+            "other_reversed_meaning": card.other_reversed_meaning,
             "lean": card.lean,
             "reversed_lean": card.reversed_lean,
         }

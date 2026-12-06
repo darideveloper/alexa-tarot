@@ -41,8 +41,10 @@ def _instructions(kind):
             'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
             '"burbujas": ["...", "..."]}. Responde en cuatro partes, una por burbuja: '
             "veredicto, carta y porqué, condición y acción. 2-4 burbujas. El veredicto "
-            "parte del lean de la carta (reversed_lean si está invertida). 40-70 "
-            "palabras, sin markdown."
+            "parte de la tendencia de la carta (reversed_lean si está invertida). La "
+            "tendencia es favorable a lo que el cliente desea; si la pregunta está en "
+            "negativo, invierte la redacción, no la tendencia. 40-70 palabras, sin "
+            "markdown."
         )
     if kind == "narrative":
         return (
@@ -70,12 +72,16 @@ def build_messages(question, cards, kind, prompt, history=()):
     for card in cards:
         meaning = deck.card(card["id"])
         orientation = "invertida" if card["reversed"] else "derecha"
-        text = meaning["reversed_meaning"] if card["reversed"] else meaning["meaning"]
+        if card["position"] == "La otra persona":
+            field = "other_reversed_meaning" if card["reversed"] else "other_meaning"
+        else:
+            field = "reversed_meaning" if card["reversed"] else "meaning"
+        text = meaning[field]
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
         lines.append(
             f"- {card['name']} ({card['position']}, {orientation}): {text} "
-            f"Lean: {lean}."
+            f"Tendencia: {lean}."
         )
     voice = [VOICE[position] for position in VOICE if position in positions]
     if voice:

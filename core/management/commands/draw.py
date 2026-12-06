@@ -33,8 +33,11 @@ class Command(BaseCommand):
         if seed is not None:
             header += f" · semilla {seed}"
         self.stdout.write(header)
+        cards = deck.load()
         for index, card in enumerate(drawn, start=1):
             orientation = "invertida" if card["reversed"] else "al derecho"
+            lean = cards[card["id"]]["reversed_lean" if card["reversed"] else "lean"]
             self.stdout.write(
-                f"{index}. {card['position']} — {card['name']} ({orientation})"
+                f"{index}. {card['position']} — {card['name']} "
+                f"({orientation}, tendencia: {deck.LEAN_LABELS[lean]})"
             )
