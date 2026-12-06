@@ -136,15 +136,28 @@ SHAPES = {
 REVERSED_CHANCE = 0.5
 
 
-def draw(shape, rng=None):
-    """Draw one spread: unique cards, the shape's positions, one orientation each."""
-    positions = SHAPES.get(shape)
-    if positions is None:
-        raise DeckError(f"unknown shape: {shape}")
+def draw(positions, rng=None, exclude=()):
+    """Draw one spread for `positions` (a list, or one of SHAPES for inspection).
+
+    Cards are unique inside a draw and never come from `exclude`, so a session
+    can pass the ids it already used.
+    """
+    if isinstance(positions, str):
+        shape = positions
+        positions = SHAPES.get(shape)
+        if positions is None:
+            raise DeckError(f"unknown shape: {shape}")
+    positions = list(positions)
     if rng is None:
         rng = random.SystemRandom()
     data = load()
-    ids = rng.sample(list(data), len(positions))
+    excluded = set(exclude or ())
+    available = [card_id for card_id in data if card_id not in excluded]
+    if len(available) < len(positions):
+        raise DeckError(
+            f"not enough cards left: {len(available)} for {len(positions)} positions"
+        )
+    ids = rng.sample(available, len(positions))
     return [
         {
             "id": card_id,

@@ -20,7 +20,7 @@ class LlmError(Exception):
     """The model call failed after every attempt."""
 
 
-def complete(messages, *, max_tokens=None, model=None):
+def complete(messages, *, reasoning=False, max_tokens=None, model=None):
     """Return the assistant text for `messages`, retrying transient failures."""
     api_key = settings.OPENROUTER_API_KEY
     if not api_key:
@@ -30,6 +30,7 @@ def complete(messages, *, max_tokens=None, model=None):
         "model": model or settings.LLM_MODEL,
         "messages": messages,
         "max_tokens": min(max_tokens or MAX_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS),
+        "reasoning": {"enabled": bool(reasoning)},
     }
     headers = {"Authorization": f"Bearer {api_key}"}
     last = None
@@ -37,8 +38,17 @@ def complete(messages, *, max_tokens=None, model=None):
         try:
             response = requests.post(URL, json=payload, headers=headers, timeout=TIMEOUT)
             response.raise_for_status()
-            return response.json()["choices"][0]["message"]["content"]
-        except (requests.RequestException, KeyError, IndexError, TypeError) as exc:
+            text = response.json()["choices"][0]["message"]["content"]
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("empty completion content")
+            return text
+        except (
+            requests.RequestException,
+            KeyError,
+            IndexError,
+            TypeError,
+            ValueError,
+        ) as exc:
             last = exc
             if attempt < ATTEMPTS:
                 time.sleep(BACKOFF * attempt)

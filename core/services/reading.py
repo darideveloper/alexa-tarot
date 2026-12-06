@@ -6,12 +6,15 @@ docs/plan-arquitectura.md §10.2.
 """
 
 import json
+import re
 from dataclasses import dataclass
 
 from core.services import deck, llm
 
 KINDS = ("questions", "binary", "narrative")
 VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
+ZERO_WIDTH = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060"))
+STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
 @dataclass
@@ -20,23 +23,63 @@ class Reading:
     verdict: str = ""
 
 
+VOICE = {
+    "La otra persona": (
+        "La otra persona se describe en tercera persona: lo que la carta muestra "
+        "de cómo llega, nunca lo que siente, piensa, esconde o hará."
+    ),
+    "Hacia dónde va": (
+        "Hacia dónde va se enuncia en condicional («si nada cambia»), nunca como "
+        "sentencia."
+    ),
+}
+
+
 def _instructions(kind):
     if kind == "binary":
         return (
             'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
-            '"burbujas": ["...", "..."]}. 2-4 burbujas, sin markdown.'
+            '"burbujas": ["...", "..."]}. Responde en cuatro partes, una por burbuja: '
+            "veredicto, carta y porqué, condición y acción. 2-4 burbujas. El veredicto "
+            "parte del lean de la carta (reversed_lean si está invertida). 40-70 "
+            "palabras, sin markdown."
         )
-    return 'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 2-4 burbujas, sin markdown.'
+    if kind == "narrative":
+        return (
+            'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 350-450 palabras, en '
+            "5-6 burbujas, sin markdown."
+        )
+    return (
+        'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 80-120 palabras por '
+        "pregunta, en 2-3 burbujas, sin markdown."
+    )
 
 
-def build_messages(question, cards, kind, prompt):
-    """Return the system prompt plus one user turn carrying every card."""
-    lines = [f"Pregunta: {question}", "", "Cartas:"]
+def build_messages(question, cards, kind, prompt, history=()):
+    """Return the system prompt plus one user turn carrying history and cards."""
+    lines = []
+    if history:
+        lines.append("Historia de esta sesión:")
+        for item in history:
+            lines.append(f"- Pregunta anterior: {item['question']}")
+            for bubble in item["bubbles"]:
+                lines.append(f"  Respuesta anterior: {bubble}")
+        lines.append("")
+    lines += [f"Pregunta: {question}", "", "Cartas:"]
+    positions = set()
     for card in cards:
         meaning = deck.card(card["id"])
         orientation = "invertida" if card["reversed"] else "derecha"
         text = meaning["reversed_meaning"] if card["reversed"] else meaning["meaning"]
-        lines.append(f"- {card['name']} ({card['position']}, {orientation}): {text}")
+        lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
+        positions.add(card["position"])
+        lines.append(
+            f"- {card['name']} ({card['position']}, {orientation}): {text} "
+            f"Lean: {lean}."
+        )
+    voice = [VOICE[position] for position in VOICE if position in positions]
+    if voice:
+        lines += [""] + voice
     lines += ["", _instructions(kind)]
     return [{"role": "system", "content": prompt}, {"role": "user", "content": "\n".join(lines)}]
 
@@ -48,28 +91,73 @@ def _paragraphs(text):
     return [part for part in parts if part]
 
 
-def _parse(text, kind):
-    body = text.strip()
+def _body(text):
+    body = text.translate(ZERO_WIDTH).strip()
     if body.startswith("```"):
-        body = body.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+        body = body[3:].lstrip()
+        if body[:4].lower() == "json":
+            body = body[4:].lstrip()
+    if body.endswith("```"):
+        body = body[:-3].rstrip()
+    return body
+
+
+def _load(body):
     try:
-        data = json.loads(body)
+        return json.loads(body, strict=False)
+    except json.JSONDecodeError:
+        return None
+
+
+def _repair(body):
+    if body.endswith("}") and body.count("[") > body.count("]"):
+        return body[:-1] + "]" + body[-1]
+    if body.endswith("]") and body.count("{") > body.count("}"):
+        return body + "}"
+    return body
+
+
+def _quoted(body):
+    match = re.search(r'"burbujas"\s*:\s*\[(.*?)(?:\]|$)', body, re.S)
+    if match is None:
+        return None
+    bubbles = []
+    for raw in STRING_RE.findall(match.group(1)):
+        try:
+            value = json.loads(f'"{raw}"')
+        except json.JSONDecodeError:
+            value = raw
+        value = str(value).strip()
+        if value:
+            bubbles.append(value)
+    return bubbles
+
+
+def _parse(text, kind):
+    body = _body(text)
+    data = _load(body)
+    if data is None:
+        data = _load(_repair(body))
+    if isinstance(data, dict) and isinstance(data.get("burbujas"), list):
         raw = data["burbujas"]
-        if not isinstance(raw, list):
-            raise TypeError("burbujas is not a list")
         bubbles = [str(bubble).strip() for bubble in raw if str(bubble).strip()]
-    except (json.JSONDecodeError, KeyError, TypeError):
+        verdict = ""
+        if kind == "binary" and data.get("veredicto") in VERDICTS:
+            verdict = data["veredicto"]
+        return Reading(bubbles, verdict)
+    bubbles = _quoted(body)
+    if bubbles is None:
+        if '"burbujas"' in body or body[:1] in ("{", "["):
+            return Reading([])
         return Reading(_paragraphs(text))
-    verdict = ""
-    if kind == "binary" and data.get("veredicto") in VERDICTS:
-        verdict = data["veredicto"]
-    return Reading(bubbles, verdict)
+    return Reading(bubbles)
 
 
-def read(question, cards, kind, *, prompt, complete=None):
+def read(question, cards, kind, *, prompt, history=(), complete=None):
     """Ask the model for a reading; the caller supplies prompt and completion."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind: {kind}")
-    complete = complete or llm.complete
-    text = complete(build_messages(question, cards, kind, prompt))
+    if complete is None:
+        complete = llm.complete
+    text = complete(build_messages(question, cards, kind, prompt, history))
     return _parse(text, kind)

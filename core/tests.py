@@ -16,7 +16,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core.models import Agent, Conversation, Job, Message, Product, Reading
-from core.services import deck, gowa, llm, reading
+from core.services import catalog, deck, gowa, llm, reading
 from core.services.queue import next_run_at
 
 SECRET = "test-secret"
@@ -921,6 +921,41 @@ class DeckTests(TestCase):
                 deck.load()
 
 
+class CatalogTests(TestCase):
+    def test_five_services_match_the_plan(self):
+        specs = {
+            slug: (
+                service.kind,
+                service.questions,
+                sum(len(draw) for draw in service.draws),
+            )
+            for slug, service in catalog.SERVICES.items()
+        }
+        self.assertEqual(
+            specs,
+            {
+                "muestra": ("questions", 1, 1),
+                "sino": ("binary", 3, 3),
+                "consulta": ("questions", 3, 5),
+                "larga": ("questions", 5, 7),
+                "amor": ("narrative", 0, 6),
+            },
+        )
+        self.assertEqual(
+            [len(draw) for draw in catalog.SERVICES["sino"].draws], [1, 1, 1]
+        )
+        self.assertEqual(
+            [len(draw) for draw in catalog.SERVICES["consulta"].draws], [3, 1, 1]
+        )
+        self.assertEqual(
+            [len(draw) for draw in catalog.SERVICES["larga"].draws],
+            [3, 1, 1, 1, 1],
+        )
+        for slug, service in catalog.SERVICES.items():
+            positions = [position for draw in service.draws for position in draw]
+            self.assertEqual(positions, deck.SHAPES[slug])
+
+
 class DrawTests(TestCase):
     def test_each_shape_draws_unique_cards_with_positions_and_orientation(self):
         self.assertEqual(
@@ -940,6 +975,23 @@ class DrawTests(TestCase):
         first = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
         second = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
         self.assertEqual(first, second)
+
+    def test_draw_accepts_positions(self):
+        drawn = deck.draw(["pasado", "presente", "futuro"], random.Random(7))
+        self.assertEqual(
+            [card["position"] for card in drawn], ["pasado", "presente", "futuro"]
+        )
+        self.assertEqual(len({card["id"] for card in drawn}), 3)
+        with self.assertRaises(deck.DeckError):
+            deck.draw(["pasado"] * (deck.TOTAL_CARDS + 1), random.Random(7))
+
+    def test_draw_excludes_used_cards(self):
+        first = deck.draw(["pasado", "presente"], random.Random(7))
+        used = {card["id"] for card in first}
+        second = deck.draw(["pasado", "presente"], random.Random(7), exclude=used)
+        self.assertFalse(used & {card["id"] for card in second})
+        with self.assertRaises(deck.DeckError):
+            deck.draw(["pasado"], random.Random(7), exclude=set(deck.load()))
 
 
 class CommandTests(TestCase):
@@ -969,6 +1021,29 @@ class LlmClientTests(TestCase):
                 "core.services.llm.requests.post",
                 side_effect=requests.RequestException("boom"),
             ) as post,
+            patch("core.services.llm.time.sleep") as sleep,
+        ):
+            with self.assertRaises(llm.LlmError):
+                llm.complete([{"role": "user", "content": "hola"}])
+        self.assertEqual(post.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    @override_settings(OPENROUTER_API_KEY="test-key", LLM_MODEL="test/model")
+    def test_reasoning_flag_is_sent(self):
+        response = Mock()
+        response.json.return_value = {"choices": [{"message": {"content": "ok"}}]}
+        with patch("core.services.llm.requests.post", return_value=response) as post:
+            llm.complete([{"role": "user", "content": "hola"}], reasoning=True)
+            self.assertIs(post.call_args.kwargs["json"]["reasoning"]["enabled"], True)
+            llm.complete([{"role": "user", "content": "hola"}], reasoning=False)
+            self.assertIs(post.call_args.kwargs["json"]["reasoning"]["enabled"], False)
+
+    @override_settings(OPENROUTER_API_KEY="test-key", LLM_MODEL="test/model")
+    def test_empty_content_retries_then_raises(self):
+        response = Mock()
+        response.json.return_value = {"choices": [{"message": {"content": None}}]}
+        with (
+            patch("core.services.llm.requests.post", return_value=response) as post,
             patch("core.services.llm.time.sleep") as sleep,
         ):
             with self.assertRaises(llm.LlmError):
@@ -1014,6 +1089,31 @@ class ReadingCoreTests(TestCase):
             self.assertEqual(got.bubbles, ["una", "dos"])
             self.assertEqual(bool(got.verdict), kind == "binary")
 
+    def test_history_reaches_the_prompt(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        reading.read(
+            "¿y después?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            history=[
+                {
+                    "question": "¿qué hago?",
+                    "bubbles": ["Primera respuesta.", "Segunda respuesta."],
+                }
+            ],
+            complete=fake,
+        )
+        self.assertIn("¿qué hago?", seen["text"])
+        self.assertIn("Primera respuesta.", seen["text"])
+        self.assertIn("Segunda respuesta.", seen["text"])
+        self.assertLess(seen["text"].index("¿qué hago?"), seen["text"].index("¿y después?"))
+
     def test_cards_carry_position_and_orientation(self):
         seen = {}
 
@@ -1031,6 +1131,97 @@ class ReadingCoreTests(TestCase):
         self.assertIn("El Loco", seen["text"])
         self.assertIn("la situación", seen["text"])
         self.assertIn("invertida", seen["text"])
+
+    def test_reasoning_is_off_for_every_kind(self):
+        calls = []
+
+        def fake(messages, **kwargs):
+            calls.append(kwargs.get("reasoning", False))
+            return '{"veredicto": "si", "burbujas": ["ok"]}'
+
+        with patch("core.services.reading.llm.complete", side_effect=fake):
+            for kind in ("questions", "binary", "narrative"):
+                reading.read("¿sí?", self.cards(), kind, prompt=self.PROMPT)
+        self.assertEqual(calls, [False, False, False])
+
+    def test_binary_asks_for_one_part_per_bubble(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"veredicto": "si", "burbujas": ["ok"]}'
+
+        reading.read(
+            "¿sí?",
+            self.cards(),
+            "binary",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        text = seen["text"]
+        self.assertIn("una por burbuja", text)
+        self.assertIn("2-4 burbujas", text)
+        for part in ("veredicto", "carta y porqué", "condición", "acción"):
+            self.assertIn(part, text)
+
+    def test_binary_starts_from_the_lean(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"veredicto": "no", "burbujas": ["ok"]}'
+
+        reading.read(
+            "¿sí?",
+            self.cards(reversed=True),
+            "binary",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        text = seen["text"]
+        self.assertIn("Lean: no", text)
+        self.assertIn("parte del lean", text)
+        self.assertIn("cuatro partes", text)
+        self.assertIn("40-70", text)
+
+    def test_position_voice_and_lengths(self):
+        cards = [
+            {
+                "id": "mayor-00-loco",
+                "name": "El Loco",
+                "position": position,
+                "reversed": False,
+            }
+            for position in ("La otra persona", "Hacia dónde va")
+        ]
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        reading.read(
+            "¿cómo va?",
+            cards,
+            "narrative",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        self.assertIn("tercera persona", seen["text"])
+        self.assertIn("si nada cambia", seen["text"])
+        self.assertIn("350-450", seen["text"])
+        self.assertIn("5-6", seen["text"])
+
+        seen.clear()
+        reading.read(
+            "¿qué hago?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        self.assertIn("80-120", seen["text"])
+        self.assertIn("2-3", seen["text"])
 
     def test_binary_verdict_is_one_of_four(self):
         for verdict in reading.VERDICTS:
@@ -1063,19 +1254,112 @@ class ReadingCoreTests(TestCase):
         )
         self.assertEqual(got.bubbles, ["Primera parte.", "Segunda parte."])
 
+    def test_malformed_json_still_returns_bubbles(self):
+        got = reading.read(
+            "¿qué hago?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            complete=lambda messages: '{"burbujas":["uno","dos"}',
+        )
+        self.assertEqual(got.bubbles, ["uno", "dos"])
+
+    def test_fenced_json_is_stripped(self):
+        for reply in (
+            '```json {"burbujas": ["uno", "dos"]} ```',
+            '```json\n{"burbujas": ["uno", "dos"]}\n```',
+        ):
+            got = reading.read(
+                "¿qué hago?",
+                self.cards(),
+                "questions",
+                prompt=self.PROMPT,
+                complete=lambda messages, reply=reply: reply,
+            )
+            self.assertEqual(got.bubbles, ["uno", "dos"])
+
 
 class ChatCommandTests(TestCase):
-    def test_chat_menu_then_reads_stdin_line_by_line(self):
+    def test_menu_has_five_services(self):
         out = StringIO()
-        with patch("sys.stdin", StringIO("1\n¿qué hago?\n¿y después?\n")):
+        with patch("sys.stdin", StringIO("")):
             call_command("chat", fake=True, stdout=out)
         text = out.getvalue()
-        self.assertIn("1) consulta", text)
-        self.assertEqual(text.count("Una respuesta."), 2)
-        self.assertIn("Otra respuesta.", text)
+        for name in (
+            "Muestra",
+            "Sí o no",
+            "Consulta",
+            "Consulta larga",
+            "Lectura de amor",
+        ):
+            self.assertIn(name, text)
+
+    def test_consulta_asks_three_questions_with_five_cards(self):
+        out = StringIO()
+        with patch("sys.stdin", StringIO("3\nprimera\nsegunda\ntercera\n")):
+            call_command("chat", fake=True, stdout=out)
+        text = out.getvalue()
+        self.assertEqual(text.count("Cartas: 3"), 1)
+        self.assertEqual(text.count("Cartas: 1"), 2)
+        self.assertEqual(len(re.findall(r"Cartas: \d+", text)), 3)
+
+    def test_each_service_runs_its_flow(self):
+        questions = {
+            "1": "¿qué hago?\n",
+            "2": "q1\nq2\nq3\n",
+            "3": "q1\nq2\nq3\n",
+            "4": "q1\nq2\nq3\nq4\nq5\n",
+            "5": "",
+        }
+        expected = {"1": (1, 1), "2": (3, 3), "3": (3, 5), "4": (5, 7), "5": (1, 6)}
+        for choice, (readings, cards) in expected.items():
+            out = StringIO()
+            with patch("sys.stdin", StringIO(choice + "\n" + questions[choice])):
+                call_command("chat", fake=True, stdout=out)
+            text = out.getvalue()
+            self.assertEqual(len(re.findall(r"Cartas: \d+", text)), readings)
+            self.assertEqual(
+                sum(int(n) for n in re.findall(r"Cartas: (\d+)", text)), cards
+            )
+
+    def test_session_never_repeats_a_card(self):
+        out = StringIO()
+        with (
+            patch("core.services.deck.random.SystemRandom", return_value=random.Random(10)),
+            patch("sys.stdin", StringIO("4\nq1\nq2\nq3\nq4\nq5\n")),
+        ):
+            call_command("chat", fake=True, stdout=out)
+        ids = []
+        for line in out.getvalue().splitlines():
+            if "|" in line:
+                ids += line.split("|", 1)[1].split()
+        self.assertEqual(len(ids), 7)
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_llm_error_prints_a_human_line(self):
+        out = StringIO()
+        with (
+            patch("sys.stdin", StringIO("1\n¿qué hago?\n")),
+            patch(
+                "core.management.commands.chat.reading.read",
+                side_effect=llm.LlmError("boom"),
+            ),
+        ):
+            call_command("chat", fake=True, stdout=out)
+        self.assertIn(
+            "El modelo no respondió; intenta de nuevo en un momento.",
+            out.getvalue(),
+        )
+
+    def test_chat_menu_then_reads_stdin_line_by_line(self):
+        out = StringIO()
+        with patch("sys.stdin", StringIO("2\n¿sí?\n¿no?\n")):
+            call_command("chat", fake=True, stdout=out)
+        text = out.getvalue()
+        self.assertEqual(len(re.findall(r"Cartas: 1", text)), 2)
 
     def test_eof_exits(self):
         out = StringIO()
         with patch("sys.stdin", StringIO("")):
             call_command("chat", fake=True, stdout=out)
-        self.assertIn("narrativa", out.getvalue())
+        self.assertIn("Lectura de amor", out.getvalue())
