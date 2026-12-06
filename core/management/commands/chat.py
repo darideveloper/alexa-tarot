@@ -9,13 +9,8 @@ import sys
 
 from django.core.management.base import BaseCommand
 
-from core.models import Spread
+from core.models import Agent, Spread
 from core.services import deck, llm, reading
-
-PROMPT = (
-    "Eres una tarotista mexicana. Lees las cartas y respondes en español, "
-    "sin markdown, sin mencionar que eres una IA."
-)
 
 
 def _fake(cards):
@@ -47,6 +42,8 @@ class Command(BaseCommand):
         if not choice.isdigit() or not 1 <= int(choice) <= len(spreads):
             return
         spread = spreads[int(choice) - 1]
+        agent = Agent.objects.filter(active=True).order_by("id").first()
+        prompt = reading.system_prompt(agent)
 
         history = []
         used = set()
@@ -66,9 +63,10 @@ class Command(BaseCommand):
                     question,
                     cards,
                     spread.kind,
-                    prompt=PROMPT,
+                    prompt=prompt,
                     history=history,
                     complete=complete,
+                    model=agent.model if agent else None,
                 )
             except llm.LlmError:
                 self.stdout.write(

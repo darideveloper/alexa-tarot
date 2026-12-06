@@ -15,6 +15,10 @@ KINDS = ("questions", "binary", "narrative")
 VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
 ZERO_WIDTH = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060"))
 STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
+DEFAULT_PROMPT = (
+    "Eres una tarotista mexicana. Lees las cartas y respondes en español, "
+    "sin markdown, sin mencionar que eres una IA."
+)
 
 
 @dataclass
@@ -55,6 +59,21 @@ def _instructions(kind):
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 80-120 palabras por '
         "pregunta, en 2-3 burbujas, sin markdown."
     )
+
+
+def _usable_prompt(text):
+    text = (text or "").strip()
+    if not text or text.upper().startswith("PLACEHOLDER"):
+        return ""
+    return text
+
+
+def system_prompt(agent):
+    """The active agent's persona and reading rules, or the terminal fallback."""
+    if agent is None:
+        return DEFAULT_PROMPT
+    parts = [_usable_prompt(agent.persona_prompt), _usable_prompt(agent.reading_prompt)]
+    return "\n\n".join(part for part in parts if part) or DEFAULT_PROMPT
 
 
 def build_messages(question, cards, kind, prompt, history=()):
@@ -159,11 +178,15 @@ def _parse(text, kind):
     return Reading(bubbles)
 
 
-def read(question, cards, kind, *, prompt, history=(), complete=None):
+def read(question, cards, kind, *, prompt, history=(), complete=None, model=None, trace=None):
     """Ask the model for a reading; the caller supplies prompt and completion."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind: {kind}")
-    if complete is None:
-        complete = llm.complete
-    text = complete(build_messages(question, cards, kind, prompt, history))
+    messages = build_messages(question, cards, kind, prompt, history)
+    if complete is not None:
+        text = complete(messages)
+    else:
+        text = llm.complete(messages, model=model)
+    if trace is not None:
+        trace.update({"messages": messages, "raw": text, "model": model})
     return _parse(text, kind)

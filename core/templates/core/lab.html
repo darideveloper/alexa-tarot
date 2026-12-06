@@ -1,0 +1,146 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Laboratorio{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <h1>Laboratorio de lectura</h1>
+  <p>Elige un servicio, escribe sus preguntas y tira las cartas.</p>
+
+  {% if error %}<p class="errornote">{{ error }}</p>{% endif %}
+
+  {% if spread %}
+    <form method="get" class="lab-service">
+      <label for="id_spread">Servicio</label>
+      <select id="id_spread" name="spread" onchange="this.form.submit()">
+        {% for item in spreads %}
+          <option value="{{ item.slug }}"{% if item.slug == spread.slug %} selected{% endif %}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit">Elegir</button></noscript>
+    </form>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="spread" value="{{ spread.slug }}">
+      <input type="hidden" name="action" value="draw">
+
+      {% if spread.kind == "narrative" %}
+        <p>
+          <label for="id_situation">Situación</label><br>
+          <textarea id="id_situation" name="situation" rows="3" cols="60">{{ situation }}</textarea>
+        </p>
+      {% else %}
+        {% for field, value in question_rows %}
+          <p>
+            <label for="id_{{ field }}">Pregunta {{ forloop.counter }}</label><br>
+            <input id="id_{{ field }}" name="{{ field }}" value="{{ value }}" size="70" required>
+          </p>
+        {% endfor %}
+      {% endif %}
+
+      <button type="submit" class="button">Tirar</button>
+      {% if groups %}
+        <button type="submit" name="action" value="clear" formnovalidate class="button secondary">Limpiar</button>
+      {% endif %}
+    </form>
+
+    {% for group in groups %}
+      <h2>{{ group.title }}</h2>
+      <div class="lab-cards">
+        {% for card in group.cards %}
+          <figure>
+            <img src="{{ card.image }}" alt="{{ card.name }}{% if card.reversed %} (invertida){% endif %}"{% if card.reversed %} class="reversed"{% endif %}>
+            <figcaption>{{ card.name }}<br>{{ card.position }}{% if card.reversed %} · invertida{% endif %}</figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    {% if groups %}
+      <form method="post" class="lab-read">
+        {% csrf_token %}
+        <input type="hidden" name="spread" value="{{ spread.slug }}">
+        <label class="lab-fake"><input type="checkbox" name="fake"{% if fake %} checked{% endif %}> Sin coste</label>
+        <button type="submit" name="action" value="read" class="button">Interpretar</button>
+      </form>
+    {% endif %}
+
+    {% if chat %}
+      <h2>Conversación</h2>
+      <div class="lab-chat">
+        {% for turn in chat %}
+          <p class="lab-user">{{ turn.question }}</p>
+          {% for bubble in turn.bubbles %}<p class="lab-bot">{{ bubble }}</p>{% endfor %}
+          {% if turn.verdict %}<p class="lab-verdict">Veredicto: {{ turn.verdict }}</p>{% endif %}
+          {% if turn.trace %}
+            <details class="lab-trace">
+              <summary>Detalles de la lectura</summary>
+              <p>Modelo: {{ turn.trace.model }}{% if turn.trace.fake %} · sin coste{% endif %}{% if turn.trace.seconds %} · {{ turn.trace.seconds }} s{% endif %}</p>
+              <p><b>Prompt exacto</b></p>
+              <pre>{% for message in turn.trace.messages %}[{{ message.role }}]
+{{ message.content }}
+
+{% endfor %}</pre>
+              <p><b>Respuesta cruda</b></p>
+              <pre>{{ turn.trace.raw }}</pre>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+<style>
+  .lab-service { margin: 1rem 0; }
+  #content-main form p { margin: .7rem 0; }
+  #content-main h2 { margin: 1.4rem 0 .6rem; font-size: 1.05rem; font-weight: 600; }
+  #content-main input[name^="question_"], #content-main textarea {
+    width: min(100%, 42rem);
+    padding: .45rem .55rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .35rem;
+  }
+  #content-main .button {
+    background: #2563eb;
+    color: #fff;
+    padding: .45rem .9rem;
+    border: 0;
+    border-radius: .35rem;
+    cursor: pointer;
+    margin-right: .5rem;
+  }
+  #content-main .button.secondary { background: #e2e8f0; color: #0f172a; }
+  .lab-read { margin: 1rem 0; }
+  .lab-chat { max-width: 46rem; }
+  .lab-chat p {
+    margin: .45rem 0;
+    padding: .55rem .75rem;
+    border-radius: .8rem;
+    max-width: 85%;
+    white-space: pre-wrap;
+  }
+  .lab-chat .lab-user { background: #d9fdd3; margin-left: auto; }
+  .lab-chat .lab-bot { background: #f1f5f9; }
+  .lab-chat .lab-verdict { background: transparent; padding: 0; font-weight: 600; }
+  .lab-fake { display: inline-flex; align-items: center; gap: .4rem; margin-right: .8rem; }
+  .lab-trace { margin: .4rem 0 1rem; }
+  .lab-trace summary { cursor: pointer; font-weight: 600; }
+  .lab-chat .lab-trace p { background: transparent; padding: 0; max-width: 100%; }
+  .lab-trace pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: .35rem;
+    padding: .6rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    font-size: .75rem;
+  }
+  .lab-cards { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0 1.5rem; }
+  .lab-cards figure { margin: 0; width: 140px; text-align: center; }
+  .lab-cards img { width: 140px; border-radius: .4rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+  .lab-cards img.reversed { transform: rotate(180deg); }
+  .lab-cards figcaption { font-size: .8rem; margin-top: .3rem; }
+</style>
+{% endblock %}

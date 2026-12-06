@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.db.models import Count
+from django.urls import path
 
 from core.models import (
     Agent,
@@ -128,6 +129,14 @@ class SpreadAdmin(ModelAdminUnfoldBase):
     def position_count(self, obj):
         return obj.positions_total
 
+    def get_urls(self):
+        from core.lab import lab_view
+
+        custom = [
+            path("lab/", self.admin_site.admin_view(lab_view), name="core_lab"),
+        ]
+        return custom + super().get_urls()
+
     def has_delete_permission(self, request, obj=None):
         return False
 
@@ -160,6 +169,7 @@ class ReadingInline(admin.TabularInline):
     can_delete = False
     readonly_fields = (
         "product",
+        "spread",
         "question_index",
         "question",
         "verdict",
@@ -173,7 +183,7 @@ class ReadingInline(admin.TabularInline):
         return False
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("product")
+        return super().get_queryset(request).select_related("product", "spread")
 
 
 @admin.register(Conversation)
@@ -222,11 +232,33 @@ class MessageAdmin(ModelAdminUnfoldBase):
 @admin.register(Reading)
 class ReadingAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "auto_awesome"
-    list_display = ("conversation", "product", "question_index", "verdict", "delivered_at")
-    list_filter = ("verdict", ("product", RelatedOnlyFieldListFilter), "created_at")
-    list_select_related = ("conversation", "product")
-    search_fields = ("conversation__phone", "conversation__name", "question")
-    readonly_fields = ("cards", "bubbles", "delivered_at", "created_at")
+    list_display = (
+        "origin",
+        "conversation",
+        "spread",
+        "product",
+        "question_index",
+        "verdict",
+        "delivered_at",
+    )
+    list_filter = (
+        "verdict",
+        ("product", RelatedOnlyFieldListFilter),
+        ("spread", RelatedOnlyFieldListFilter),
+        "created_at",
+    )
+    list_select_related = ("conversation", "product", "spread")
+    search_fields = (
+        "conversation__phone",
+        "conversation__name",
+        "spread__name",
+        "question",
+    )
+    readonly_fields = ("spread", "cards", "bubbles", "delivered_at", "created_at")
+
+    @admin.display(description="Origen")
+    def origin(self, obj):
+        return "Laboratorio" if obj.conversation_id is None else "WhatsApp"
 
 
 @admin.register(Job)

@@ -527,7 +527,12 @@ class Reading(models.Model):
         UP_TO_YOU = "depende_de_ti", "Depende de ti"
 
     conversation = models.ForeignKey(
-        Conversation, on_delete=models.CASCADE, related_name="readings", verbose_name="conversación"
+        Conversation,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="readings",
+        verbose_name="conversación",
     )
     product = models.ForeignKey(
         Product,
@@ -537,6 +542,15 @@ class Reading(models.Model):
         related_name="readings",
         verbose_name="producto",
         help_text="Vacío en la muestra gratis.",
+    )
+    spread = models.ForeignKey(
+        Spread,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="readings",
+        verbose_name="tirada",
+        help_text="La tirada usada; vacía en lecturas anteriores.",
     )
     question_index = models.PositiveSmallIntegerField(
         "número de pregunta",
@@ -566,9 +580,17 @@ class Reading(models.Model):
         indexes = [models.Index(fields=["conversation", "-created_at"])]
 
     def __str__(self):
-        who = self.conversation.name or self.conversation.phone
+        who = (
+            "Laboratorio"
+            if self.conversation_id is None
+            else (self.conversation.name or self.conversation.phone)
+        )
         if self.question_index == 0:
-            kind = "muestra" if self.product_id is None else "lectura narrativa"
+            narrative = self.product_id is not None or (
+                self.spread_id is not None
+                and self.spread.kind == Spread.Kind.NARRATIVE
+            )
+            kind = "lectura narrativa" if narrative else "muestra"
             return f"{who} · {kind}"
         return f"{who} · pregunta {self.question_index}"
 
