@@ -1,8 +1,8 @@
 # Plan — deck and spreads configurable in the admin
 
-Status: draft for review · 2026-12-05
-Card: `deck-admin`
-Depends on: `tarot-deck` (done) and `reading-service-flows` (in flight, uncommitted in the sibling
+Status: planned · 2026-12-05
+Card: #16493 `deck-admin`
+Depends on: `tarot-deck` (done) and `reading-service-flows` (#16484, in progress in the sibling
 worktree `../alexa-tarot-reading-service-flows`).
 
 This plan moves the deck and the spread layout out of code and JSON into the database, so the
@@ -31,6 +31,8 @@ After this card:
 - The five spreads live in `Spread` + `SpreadPosition`; positions, labels, order and question slot
   are editable.
 - Each `Product` points at its `Spread`; the free sample is a `Spread` flagged `is_sample`.
+- The five services are `Product` rows created and edited in the admin; this card seeds the layouts,
+  not the catalog.
 - `deck.draw` reads the database and can draw one question's positions or the whole spread.
 - `manage.py deck`, `manage.py draw` and `manage.py chat` work against the database.
 - `data/deck.json` is only a fixture/seed source; it is no longer read at runtime.
@@ -43,8 +45,9 @@ After this card:
 - `Product.cards_main` and `Product.cards_other` are dropped; `SpreadPosition` is the only source
   of truth for card counts.
 - Cards and spreads are deactivated (`active=False`), never deleted from the admin.
-- Initial content arrives through a data migration; `seed_deck` exists for manual reimport/reset
-  and is never run on every deploy.
+- Initial content arrives through a data migration; `seed_deck` creates missing rows by default and
+  only overwrites with `--force`; it is never run on every deploy.
+- Products are not seeded by this card: the operator creates them in the admin and assigns a spread.
 - No draw simulator in the admin.
 - Written plan first; implementation after approval.
 
@@ -52,6 +55,7 @@ After this card:
 
 - Reading delivery (`Job.DELIVER`), prompts, Lectora, OpenRouter and the worker.
 - Several decks, card images, rich text, version rollback, bulk multi-field editing.
+- A readable rendering of `Reading.cards` in the admin; the JSON stays as it is.
 - Behavioural policy (24 h window, sample once, debounce, business hours) stays in code.
 - `Reading` schema and the shape of `Reading.cards` (`{id, name, position, reversed}`).
 
@@ -98,6 +102,11 @@ Admin-visible labels stay Spanish; identifiers and docstrings stay English.
 `clean()`: a sample has exactly one position in slot 1; a spread cannot mix slot 0 with slot ≥1;
 question slots are contiguous from 1 (a narrative spread has every position in slot 0).
 
+The inline caveat: `Spread.clean()` cannot see positions typed in an unsaved formset, because the
+model form is validated before the inline formset is saved. The sample and contiguity checks that
+need the positions therefore live in `SpreadPositionInline`'s formset `clean` (or in
+`SpreadAdmin.save_related`), and `Spread.clean()` validates only persisted rows.
+
 ### SpreadPosition
 
 | Field | Type | Notes |
@@ -117,11 +126,16 @@ one never rewrites history.
   `questions == max(question_index)`; for `kind="narrative"`, `questions == 0` and every position is
   slot 0. This is what keeps `Product.questions` and the layout from drifting apart.
 - Drop `cards_main` and `cards_other`.
+- `clean()` runs through the admin form, not on a bare `save()`. The existing test
+  `core.tests…test_product_add_post_creates_product` posts the two dropped fields and no spread: it
+  must create a `Spread` and post its id in the same step that drops the fields, or the admin add
+  path goes red.
 
 ### Reading
 
-No change. `cards` already stores `{id, name, position, reversed}`; the position label is the
-snapshot. No FK to `Spread` in v1.
+The schema does not change. `cards` already stores `{id, name, position, reversed}`; the position
+label is the snapshot. The stale `help_text` (it still says `{id, name, position}`) is corrected to
+name `reversed`. No FK to `Spread` in v1.
 
 ## Admin
 
@@ -156,6 +170,8 @@ if they are Unfold-only, to `locale/es/LC_MESSAGES/django.po` + `compilemessages
 - Add `draw_spread(spread, question_index=None, exclude=(), rng=None)` as the convenience used by
   `chat` and, later, by the delivery job.
 - `SHAPES` is removed from `deck.py`; `manage.py draw --shape` resolves an active `Spread` by slug.
+  Its `--shape` cannot keep a static `choices=` built from `SHAPES`: query active spreads in
+  `add_arguments` or drop the fixed choices, and turn an unknown slug into a `CommandError`.
 - `DeckError` remains the only config/data error. An empty deck raises a clear message pointing to
   the data migration.
 
@@ -172,28 +188,35 @@ slot, not from a constant.
 2. Data migration: read `data/deck.json` and insert the 78 cards; insert the five spreads and their
    positions from the current `SHAPES` (the migration owns that mapping; `SHAPES` may be removed
    afterwards).
-3. `seed_deck`: idempotent upsert by slug, rebuilds positions per spread, never deletes cards,
-   reports created/updated counts. For manual reimport after content edits outside the admin.
-4. `check_deck`: validates the database (counts, coherence, spreads without positions, sample
-   uniqueness, orphan products). Usable in CI and from `start.sh` if desired, without writing.
+3. `seed_deck`: creates the cards and spreads that are missing by slug and reports the counts. It
+   never overwrites edited content and never changes `active` unless run with `--force`, which is the
+   deliberate reset path. Never run on deploy.
+4. `check_deck`: validates the database (coherence, spreads without positions, sample uniqueness,
+   orphan products). Counts are over **all rows**, active plus inactive: deactivating a card is a
+   supported operation, so 78 total is the invariant, not 78 active; fewer than 78 active is a
+   warning because draws can run out of cards. Usable in CI and from `start.sh` if desired, without
+   writing.
 
 `start.sh` keeps running `makemigrations --check`; the two migrations are committed.
 
 ## Tests
 
 - `DeckTests` / `DrawTests` move to `TestCase` with a `setUpTestData` that seeds the JSON through a
-  helper; `data/deck.json` remains the canonical fixture.
+  helper; `data/deck.json` remains the canonical fixture. The duplicate-key rejection moves to the
+  fixture loader used by the seed, so a duplicated slug still fails before touching the DB.
 - Model tests: invalid arcana/suit/rank/lean, major/minor coherence, duplicate order, two samples,
   mixed slots, narrative with slot 1, question count mismatch on `Product`.
 - Service tests: draw by spread/question slot, `exclude`, not enough cards, inactive cards ignored,
   unknown spread.
-- Admin smoke tests: registry, readonly slug, delete disabled, inline saves positions.
+- Admin smoke tests: registry, readonly slug, delete disabled, inline saves positions, and the
+  product add form creates a product only when a spread is assigned.
 - Command tests: `deck`, `draw --shape`, `chat --fake` against the database.
 - Django runner only; no pytest and no network.
 
 ## Acceptance criteria
 
 - `migrate` leaves 78 cards, 5 spreads and their positions without manual steps.
+- A `Product` can be created or edited in the admin only when its spread and question count agree.
 - Editing a meaning in the admin changes what `manage.py deck` prints and what a new draw sends to
   the reading engine; an already delivered `Reading` is untouched.
 - Deactivating a card removes it from new draws; a reading that cites it still resolves.
@@ -227,9 +250,11 @@ slot, not from a constant.
 
 ## Implementation order
 
-1. Models + schema migration + admin (demoable with an empty deck).
-2. Data migration and seed commands; verify counts.
-3. Service refactor and console commands.
-4. Test migration, `check_deck`, docs.
+1. Models, constants move, schema migration; update the product admin test payload.
+2. `seed_deck` + data migration for the 78 cards and five spreads.
+3. Admin for cards and spreads; sidebar entries.
+4. Deck service and console commands (deck, draw, chat) on the database.
+5. `Product.spread` validation in the admin.
+6. `check_deck`, `Reading.cards` help text and the test migration.
 
 Each step leaves the suite green; steps 1 and 2 do not need the reading engine.
