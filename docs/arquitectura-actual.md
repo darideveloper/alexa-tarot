@@ -1,7 +1,6 @@
 # Arquitectura actual de alexa-tarot
 
-Estado: código de `main` (`58fde8a`) más la tarjeta #16493 `deck-admin` (rama
-`feat/deck-admin`), 2026-12-06.
+Estado: código de `main` con la tarjeta #16493 `deck-admin`, 2026-12-06.
 Fuente: el código de `core/` y `project/`, más `docs/plan-arquitectura.md` y
 `docs/records/spec.md` como intención de diseño.
 
@@ -318,12 +317,13 @@ flowchart TB
 - `SpreadPosition`: `order` (1..N, único por tirada), `label` y `question_index` (0 en narrativa, 1..N
   en preguntas). Las preguntas van de 1 a N sin huecos y no se mezclan con el 0; la muestra tiene
   exactamente una posición en el hueco 1. `Spread.clean()` valida lo persistido y el formset del
-  inline valida lo que se está escribiendo.
+  inline valida lo que se está escribiendo; una tirada activa sin posiciones se rechaza (solo se
+  puede dejar vacía desactivándola).
 - `Product.spread` (FK `PROTECT`): `Product.clean()` exige tirada en productos activos,
   `Product.kind == Spread.kind` y `questions == max(question_index)`. `cards_main` y `cards_other` ya
   no existen.
-- Admin: **Mazo > Cartas / Tiradas**. Slug readonly al cambiar, borrado deshabilitado (se desactiva),
-  acciones Desactivar/Reactivar, inline de posiciones y sin simulador de tiradas.
+- Admin: **Mazo > Cartas / Tiradas**. Slug readonly al cambiar en ambas, borrado deshabilitado (se
+  desactiva), acciones Desactivar/Reactivar, inline de posiciones y sin simulador de tiradas.
 
 **Qué es una tirada hoy** (filas de `Spread`, no código)
 
@@ -443,7 +443,7 @@ flowchart LR
     subgraph MAZO["Mazo"]
         direction TB
         DC["Cartas ✅<br/>78 · slug readonly · sin borrar"]
-        SP["Tiradas ✅<br/>kind + posiciones inline"]
+        SP["Tiradas ✅<br/>kind + posiciones · slug fijo"]
     end
 
     subgraph CFG["Configuración"]

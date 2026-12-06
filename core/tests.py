@@ -491,6 +491,17 @@ class DeckModelTests(TestCase):
         self.assertNotIn("cards_other", fields)
         self.assertIn("spread", fields)
 
+    def test_a_spread_without_positions(self):
+        from django.core.exceptions import ValidationError
+
+        spread = self.spread(slug="qa-vacia")
+        with self.assertRaises(ValidationError):
+            spread.full_clean()
+
+        Spread.objects.filter(pk=spread.pk).update(active=False)
+        spread.refresh_from_db()
+        spread.full_clean()
+
     def test_spread_rejects_mixed_slots(self):
         from django.core.exceptions import ValidationError
 
@@ -623,6 +634,26 @@ class DeckAdminTests(TestCase):
         self.assertEqual(model_admin.get_readonly_fields(request), ())
         self.assertEqual(model_admin.get_readonly_fields(request, card), ("slug",))
 
+        html = self.client.get(
+            reverse("admin:core_deckcard_change", args=[card.pk])
+        ).content.decode()
+        self.assertNotIn('name="slug"', html)
+
+    def test_spread_slug_is_readonly_only_on_change(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/admin/")
+        model_admin = admin.site._registry[Spread]
+        spread = Spread.objects.get(slug="sino")
+        self.assertEqual(model_admin.get_readonly_fields(request), ())
+        self.assertEqual(model_admin.get_readonly_fields(request, spread), ("slug",))
+
+        html = self.client.get(
+            reverse("admin:core_spread_change", args=[spread.pk])
+        ).content.decode()
+        self.assertNotIn('name="slug"', html)
+
     def test_card_actions_toggle_active(self):
         from django.contrib import admin
         from django.test import RequestFactory
@@ -690,6 +721,13 @@ class DeckAdminTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Spread.objects.filter(slug="qa-tirada").exists())
         self.assertContains(response, "Una tirada narrativa no tiene preguntas")
+
+    def test_inline_refuses_an_empty_active_spread(self):
+        response = self.post_spread([])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Spread.objects.filter(slug="qa-tirada").exists())
+        self.assertContains(response, "al menos una posición")
 
 
 class AdminTests(TestCase):

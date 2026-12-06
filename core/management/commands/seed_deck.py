@@ -235,7 +235,6 @@ class Command(BaseCommand):
             }
             if spread is None:
                 spread = Spread(slug=spec["slug"], **values)
-                spread.full_clean()
                 spread.save()
                 created += 1
             elif force:

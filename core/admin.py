@@ -85,6 +85,10 @@ class SpreadPositionFormSet(forms.BaseInlineFormSet):
                 continue
             slots.append(cleaned["question_index"])
         if not slots:
+            if self.instance.active:
+                raise forms.ValidationError(
+                    "Una tirada activa necesita al menos una posición."
+                )
             return
         errors = Spread.layout_errors(self.instance.kind, slots)
         if self.instance.is_sample and (len(slots) != 1 or slots[0] != 1):
@@ -109,6 +113,10 @@ class SpreadAdmin(ModelAdminUnfoldBase):
     search_fields = ("name", "slug")
     inlines = [SpreadPositionInline]
     actions = ("deactivate", "reactivate")
+
+    def get_readonly_fields(self, request, obj=None):
+        # The slug names the spread in `chat` and in the data migration.
+        return ("slug",) if obj else ()
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(positions_total=Count("positions"))

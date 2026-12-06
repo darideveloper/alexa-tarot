@@ -282,6 +282,10 @@ class Spread(models.Model):
         errors = {}
         positions = list(self.positions.all()) if self.pk else []
         slots = [position.question_index for position in positions]
+        if self.pk and self.active and not positions:
+            errors.setdefault("active", []).append(
+                "Una tirada activa necesita al menos una posición."
+            )
         if self.is_sample:
             if self.kind != self.Kind.QUESTIONS:
                 errors.setdefault("is_sample", []).append(
