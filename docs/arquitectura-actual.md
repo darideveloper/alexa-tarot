@@ -1,0 +1,797 @@
+# Arquitectura actual de alexa-tarot
+
+Estado: código de `main` (`58fde8a`) más la tarjeta #16493 `deck-admin` (rama
+`feat/deck-admin`), 2026-12-06.
+Fuente: el código de `core/` y `project/`, más `docs/plan-arquitectura.md` y
+`docs/records/spec.md` como intención de diseño.
+
+**Leyenda de todos los diagramas**
+
+- Línea sólida = implementado y en uso hoy.
+- Línea punteada = previsto, no conectado, o cableado a medias.
+- `❌` / `⚠️` = hueco real, no aspiracional.
+
+---
+
+## 0. Resumen en tres frases
+
+1. **El camino de WhatsApp funciona, pero sin IA**: GoWA entra por `/gowa/`, el webhook guarda el
+   mensaje y encola un `Job`; el worker lo reclama y contesta siempre `"recibido"`.
+2. **El motor de lectura funciona, pero solo en la terminal**: `manage.py chat` combina el mazo
+   (`DeckCard`), las tiradas (`Spread` + `SpreadPosition`) y OpenRouter, imprime burbujas y no
+   guarda nada en la base de datos.
+3. **El dashboard funciona, pero como isla de configuración y observación**: administra agentes,
+   productos, conversaciones, mensajes, lecturas, trabajos y ahora el mazo y las tiradas, pero no
+   marca pagos, no dispara la entrega y no tiene métricas.
+
+Eso explica la sensación de "no está 100 % conectado": no falta una pieza, faltan **las costuras**
+entre tres piezas que ya existen por separado.
+
+---
+
+## 1. Vista de contexto (quién habla con quién)
+
+```mermaid
+flowchart LR
+    Clienta["👤 Clienta<br/>WhatsApp"]
+    GoWA["📡 GoWA<br/>WhatsApp no oficial"]
+    Web["⚙️ Django web<br/>gunicorn · /gowa/ · /admin/"]
+    Worker["⚙️ Django worker<br/>manage.py worker"]
+    DB[("💾 Postgres<br/>estado + cola jobs")]
+    LLM["🧠 OpenRouter<br/>DeepSeek V4.1 Flash"]
+    Term["⌨️ Terminal local<br/>manage.py chat"]
+    Operadora["🧑‍💼 Operadora<br/>navegador"]
+    N8N["🔔 n8n<br/>avisos"]
+
+    Clienta -->|"mensaje"| GoWA
+    GoWA -->|"POST /gowa/ + secreto"| Web
+    Web -->|"conversación, mensaje, job"| DB
+    Worker -->|"reclama jobs"| DB
+    Worker -->|"POST /send/message"| GoWA
+    GoWA -->|"respuesta"| Clienta
+    Operadora -->|"admin"| Web
+    Term -->|"mazo y tiradas"| DB
+    Term -->|"lecturas con IA (hoy solo aquí)"| LLM
+
+    Web -.->|"❌ sin endpoints /api/pendientes y /api/fallos"| N8N
+    N8N -.->|"futuro aviso"| Operadora
+
+    classDef client fill:#FFE4B5,stroke:#333,stroke-width:2px,color:black
+    classDef app fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
+    classDef data fill:#E6E6FA,stroke:#333,stroke-width:2px,color:darkblue
+    classDef external fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    classDef gap fill:#FFB6C1,stroke:#DC143C,stroke-width:2px,color:black
+    class Clienta,Operadora client
+    class Web,Worker app
+    class DB data
+    class GoWA,LLM external
+    class N8N gap
+```
+
+**Cómo leerlo.** Todo lo que ocurre en producción pasa por `web`, `worker` y Postgres. GoWA solo
+llama hacia dentro (es cliente, no servidor) y el webhook entra por la red interna de Docker. La
+operadora únicamente toca el admin. La terminal lee el mazo de Postgres y es el único sitio que llama
+a OpenRouter; n8n está punteado porque hoy no tiene endpoints que consultar.
+
+---
+
+## 2. Las capas del proyecto
+
+```mermaid
+flowchart TB
+    subgraph L1["1 · Entrada / drivers"]
+        direction LR
+        WH["🌐 core/views.py<br/>gowa_webhook"]
+        AD["🖥️ core/admin.py<br/>Django Unfold"]
+        CM["⌨️ manage.py<br/>chat · draw · deck · worker"]
+    end
+
+    subgraph L2["2 · Dominio / servicios"]
+        direction LR
+        Q["🧾 queue.py<br/>debounce + horario"]
+        DK["🃏 deck.py<br/>sorteo + tiradas"]
+        RD["📖 reading.py<br/>prompt + parseo"]
+    end
+
+    subgraph L3["3 · Integración"]
+        direction LR
+        GW["📡 gowa.py<br/>parsear · enviar"]
+        LM["🧠 llm.py<br/>cliente OpenRouter"]
+    end
+
+    subgraph L4["4 · Datos"]
+        direction LR
+        MD["🗃️ models.py<br/>10 modelos"]
+        MG["🔁 migrations<br/>0009 · 0010 · 0011"]
+        JS["📄 data/deck.json<br/>solo seed"]
+    end
+
+    subgraph L5["5 · Externos"]
+        direction LR
+        PG[("💾 Postgres")]
+        WA["📱 GoWA / WhatsApp"]
+        ORA["☁️ OpenRouter"]
+    end
+
+    WH --> Q
+    WH --> GW
+    WH --> MD
+    AD --> MD
+    CM --> Q
+    CM --> DK
+    CM --> RD
+    Q --> MD
+    RD --> DK
+    RD --> LM
+    DK --> MD
+    JS --> MG
+    GW --> WA
+    LM --> ORA
+    MD --> PG
+
+    classDef entry fill:#FFD700,stroke:#333,stroke-width:2px,color:black
+    classDef domain fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    classDef integration fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
+    classDef data fill:#E6E6FA,stroke:#333,stroke-width:2px,color:darkblue
+    classDef external fill:#DDA0DD,stroke:#333,stroke-width:2px,color:darkmagenta
+    class WH,AD,CM entry
+    class Q,DK,RD domain
+    class GW,LM integration
+    class MD,MG,JS data
+    class PG,WA,ORA external
+```
+
+| Capa | Responsabilidad | Archivos | Qué no hace |
+|---|---|---|---|
+| **Entrada** | Traducir HTTP, admin o teclado a llamadas de servicio | `core/views.py`, `core/admin.py`, `core/management/commands/*` | No decide reglas de negocio |
+| **Dominio** | Debounce, horario, sorteo, tiradas, prompt y parseo | `core/services/queue.py`, `deck.py`, `reading.py` | La lectura no toca DB; `deck` lee cartas y tiradas, no conoce productos |
+| **Integración** | Aislar el formato de GoWA y de OpenRouter | `core/services/gowa.py`, `llm.py` | No conoce conversaciones ni estados |
+| **Datos** | Estado transaccional, cola, mazo, tiradas y su fixture | `core/models.py`, `core/migrations/`, `data/deck.json` | El mazo es tabla; el JSON solo alimenta el seed y la migración de datos |
+| **Externos** | WhatsApp y modelos | GoWA, Postgres, OpenRouter | n8n todavía no está conectado |
+
+La regla de diseño del plan —"webhook, worker y terminal son drivers, nunca lógica"— se cumple
+parcialmente: `queue`, `reading` y `llm` son módulos puros; `deck` se volvió la puerta a la base de
+datos (cartas y tiradas) sin conocer productos. El worker todavía contiene la decisión de respuesta
+fija y el webhook contiene el rate limit y el `get_or_create`.
+
+---
+
+## 3. Los dos caminos que hoy coexisten
+
+Esta es la imagen que responde "cómo se relacionan las partes hoy".
+
+```mermaid
+flowchart LR
+    subgraph RUNTIME["✅ Camino WhatsApp · implementado, sin IA"]
+        direction LR
+        A1["📥 Webhook<br/>/gowa/"] --> A2["🧾 Job<br/>respond"] --> A3["⚙️ Worker"] --> A4["📡 gowa.enviar"] --> A5["💬 'recibido'"]
+    end
+
+    subgraph READING["🧪 Camino lectura · implementado, solo terminal"]
+        direction LR
+        B1["⌨️ manage.py chat"] --> B2["🃏 deck.draw"] --> B3["📖 reading.read"] --> B4["🧠 llm.complete"] --> B5["☁️ OpenRouter"] --> B6["🫧 burbujas en pantalla"]
+    end
+
+    subgraph DASH["🖥️ Dashboard · configuración y lectura"]
+        direction LR
+        C1["🧑‍💼 Operadora"] --> C2["Admin Unfold<br/>incluye el mazo"] --> C3[("💾 Postgres")]
+    end
+
+    A2 --> C3
+    A3 --> C3
+    B2 --> C3
+
+    A3 -.->|"❌ falta: llamar al motor en vez del texto fijo"| B3
+    B3 -.->|"❌ no persiste Reading"| C3
+    C2 -.->|"❌ no marca pagado ni dispara entrega"| A3
+
+    classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    classDef term fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
+    classDef dash fill:#FFE4B5,stroke:#333,stroke-width:2px,color:black
+    class A1,A2,A3,A4,A5 ok
+    class B1,B2,B3,B4,B5,B6 term
+    class C1,C2,C3 dash
+```
+
+**Consecuencia práctica**
+
+- Un cliente real recibe `"recibido"` y nada más. El motor de lectura no se entera.
+- La mejor lectura que produce el sistema solo existe en la pantalla de la terminal: no queda
+  `Reading`, no queda `Message` saliente, no queda nada para el dashboard.
+- El admin edita el precio de un producto y su tirada, pero ningún proceso lee el precio para vender
+  ni el worker usa la tirada para entregar.
+- El admin muestra "Lecturas", pero en producción esa lista estará vacía porque ningún proceso crea
+  filas.
+
+---
+
+## 4. Camino WhatsApp en detalle
+
+### 4.1 Secuencia actual (respuesta fija)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as 👤 Clienta
+    participant G as 📡 GoWA
+    participant V as ⚙️ Vista /gowa/
+    participant Q as 🧾 Tabla jobs
+    participant W as ⚙️ Worker
+    participant D as 💾 Postgres
+
+    C->>G: mensaje
+    G->>V: POST /gowa/ (X-Webhook-Secret)
+    V->>V: valida secreto, parsea, descarta fromMe/grupos/canales
+    V->>D: get_or_create Conversation (agent activo)
+    V->>D: cuenta mensajes entrantes de la última hora
+    alt 30 o más
+        V->>D: needs_review = true
+        V-->>G: 200 sin encolar
+    else normal
+        V->>D: INSERT Message (wa_id único)
+        V->>Q: upsert job respond (run_at)
+        V-->>G: 200 accepted
+    end
+    Note over Q: one_pending_per_kind<br/>una ráfaga = un solo job
+    W->>Q: claim FOR UPDATE SKIP LOCKED
+    W->>W: human_mode? → job done sin enviar
+    W->>G: POST /send/message "recibido"
+    G-->>C: mensaje
+    W->>D: INSERT Message (out)
+    W->>Q: status = done
+```
+
+### 4.2 Reglas que ya están implementadas
+
+| Regla | Dónde | Comportamiento |
+|---|---|---|
+| Idempotencia del webhook | `Message.wa_id` único + `IntegrityError` | Un reintento de GoWA no duplica ni mueve timestamps |
+| Rate limit | `views.py`, 30/h por conversación | Ignora el mensaje y marca `needs_review` |
+| Debounce | `Job` + índice parcial `one_pending_per_kind` | Varios mensajes seguidos actualizan `run_at`; se ejecuta uno |
+| Horario | `queue.next_run_at` | Dentro de 08–22 responde en 10–18 s; fuera, hasta la mañana |
+| Modo humano | `Conversation.human_mode` | El worker descarta el job sin enviar |
+| Reintentos | `worker._run` | 5 intentos con backoff 30·2^n; luego `failed` |
+| Recuperación | `worker._claim` | Jobs `running` con más de 10 min vuelven a `pending` |
+| Dry run | `gowa.enviar` | `GOWA_BASE_URL` vacío = solo log, no envía |
+
+### 4.3 Lo que el worker todavía no hace
+
+`worker._respond` es literalmente:
+
+- si no hay conversación o `human_mode` → `done`;
+- si hay: `text = "recibido"`, `gowa.enviar`, guarda `Message` saliente, `done`.
+
+No construye contexto, no llama a `reading`, no usa `Agent.persona_prompt`, no usa
+`Agent.reading_prompt`, no usa `Product`, no crea `Reading` y no mueve `Conversation.state`.
+Los `Job.Kind.DELIVER` y `SUMMARIZE` existen en el modelo, pero `_dispatch` los marca `done` sin
+hacer nada.
+
+---
+
+## 5. Pieza 1 — El mazo y las tiradas
+
+El mazo **es una tabla** desde #16493: `DeckCard` guarda las 78 cartas, `Spread` + `SpreadPosition`
+guardan las tiradas. `data/deck.json` queda como fixture del seed y de la migración de datos; el
+runtime nunca lo lee.
+
+```mermaid
+flowchart TB
+    JSON["📄 data/deck.json<br/>fixture · 78 cartas"] -->|"0010 + seed_deck"| CARD[("🗄️ DeckCard<br/>78 filas · slug estable")]
+    ADM1["🖥️ Mazo > Cartas<br/>slug readonly · sin borrar"] --> CARD
+    CARD -->|"solo activas"| LOAD["🔍 deck.load()"]
+    LOAD --> DRAW["🎲 deck.draw / deck.draw_spread<br/>SystemRandom · sin repetir · 50% invertida"]
+    SPR[("🗄️ Spread + SpreadPosition<br/>kind · posiciones · hueco de pregunta")] -->|"deck.positions()"| DRAW
+    ADM2["🖥️ Mazo > Tiradas<br/>inline de posiciones"] --> SPR
+    DRAW --> CARDS["🃏 [{id, name, position, reversed}]"]
+    CARDS --> RD["📖 reading.read()"]
+    RD --> PROMPT["📝 prompt con significado,<br/>orientación y lean de cada carta"]
+
+    PROD["🗄️ Product<br/>spread · kind · questions"] -->|"clean(): kind y preguntas == huecos"| SPR
+    PROD -.->|"❌ el worker aún no vende ni lee Product"| RD
+    CHECK["✅ check_deck<br/>coherencia · 78 totales"] --> CARD
+
+    classDef data fill:#E6E6FA,stroke:#333,stroke-width:2px,color:darkblue
+    classDef logic fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    class JSON,CARD,SPR,CARDS,PROD data
+    class ADM1,ADM2,LOAD,DRAW,RD,PROMPT,CHECK logic
+```
+
+**Qué hay dentro de `data/deck.json`** (fixture, no runtime)
+
+- 78 entradas: 22 arcanos mayores y 56 menores (4 palos × 14 rangos), Tarot de Marsella (ADR 0002).
+- Cada carta: `name`, `arcana`, `suit`/`rank` o `number`, `keywords`, `meaning`, `lean`,
+  `reversed_keywords`, `reversed_meaning`, `reversed_lean`.
+- `lean` / `reversed_lean` solo pueden ser `si`, `no`, `depende`. Son el punto de partida del
+  veredicto binario, nunca la respuesta completa.
+- Validación estricta antes de tocar la base (`seed_deck.load_fixture`): 78 claves, 22 mayores, 14
+  por palo, sin claves duplicadas, textos no vacíos. La migración 0010 lee el mismo archivo y las
+  cinco tiradas están escritas a mano en ella, para que una base nueva migre sin código de servicios.
+
+**Mazo y tiradas en la base**
+
+- `DeckCard`: `slug` único e inmutable (las lecturas guardadas lo citan), `name`, `arcana`, `suit` /
+  `rank` o `number`, `keywords` / `reversed_keywords` separadas por comas, `meaning`,
+  `reversed_meaning`, `lean` / `reversed_lean`, `active`. `clean()` exige mayor con número 0–21 sin
+  palo/rango, menor con palo y rango sin número, textos no vacíos y leans del conjunto cerrado.
+- `Spread`: `slug`, `name`, `kind` (`questions` / `binary` / `narrative`), `is_sample` (índice único
+  parcial `one_sample_spread`: una sola muestra), `description`, `active`.
+- `SpreadPosition`: `order` (1..N, único por tirada), `label` y `question_index` (0 en narrativa, 1..N
+  en preguntas). Las preguntas van de 1 a N sin huecos y no se mezclan con el 0; la muestra tiene
+  exactamente una posición en el hueco 1. `Spread.clean()` valida lo persistido y el formset del
+  inline valida lo que se está escribiendo.
+- `Product.spread` (FK `PROTECT`): `Product.clean()` exige tirada en productos activos,
+  `Product.kind == Spread.kind` y `questions == max(question_index)`. `cards_main` y `cards_other` ya
+  no existen.
+- Admin: **Mazo > Cartas / Tiradas**. Slug readonly al cambiar, borrado deshabilitado (se desactiva),
+  acciones Desactivar/Reactivar, inline de posiciones y sin simulador de tiradas.
+
+**Qué es una tirada hoy** (filas de `Spread`, no código)
+
+| Tirada | `kind` | Preguntas | Cartas | Reparto |
+|---|---|---|---|---|
+| `muestra` | `questions` | 1 | 1 | 1 posición en el hueco 1 (es la muestra) |
+| `sino` | `binary` | 3 | 3 | 1 carta por pregunta |
+| `consulta` | `questions` | 3 | 5 | 3 (pasado/presente/futuro) + 1 + 1 |
+| `larga` | `questions` | 5 | 7 | 3 + 1 + 1 + 1 + 1 |
+| `amor` | `narrative` | 0 | 6 | 6 posiciones narrativas en el hueco 0 |
+
+**Comandos**
+
+- `manage.py seed_deck` crea por slug lo que falte y reporta cuántas filas creó; `--force` es el
+  reseteo deliberado (reescribe contenido, reactiva y reconstruye posiciones). Nunca se corre en
+  deploy: la migración 0010 siembra una base nueva.
+- `manage.py check_deck` valida coherencia de cartas, tiradas sin posiciones, muestra única y
+  productos activos sin tirada. Cuenta filas totales (78 es el invariante) y avisa, sin fallar, si
+  hay menos de 78 activas.
+- `manage.py deck`, `manage.py draw --shape <slug>` y `manage.py chat` leen la base.
+
+**La costura que queda**: `Product` ya apunta a su `Spread` y la validación impide que el `kind` o las
+preguntas divergan, pero el worker no lee `Product`: la venta todavía no elige tirada ni congela la
+compra.
+
+---
+
+## 6. Pieza 2 — El motor de lectura y el LLM
+
+### 6.1 Secuencia actual (terminal)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as 🧑‍💻 Operadora
+    participant CLI as 🖥️ manage.py chat
+    participant SPR as 🗄️ Spread + SpreadPosition
+    participant DK as 🃏 deck
+    participant DB as 💾 Postgres
+    participant R as 📖 reading
+    participant L as 🧠 llm
+    participant OR as ☁️ OpenRouter
+
+    O->>CLI: elige tirada y escribe preguntas
+    CLI->>SPR: tiradas activas, kind y huecos
+    loop una vez por pregunta (una sola si es narrativa)
+        CLI->>DK: draw_spread(tirada, hueco, exclude=cartas usadas)
+        DK->>DB: DeckCard activas + posiciones de la tirada
+        DK-->>CLI: cartas con posición y orientación
+        CLI->>R: read(pregunta, cartas, kind, prompt, history)
+        R->>DK: card(id) por carta → significado y lean
+        R->>R: construye system + user con historia, cartas y reglas
+        R->>L: complete(messages)
+        L->>OR: POST /chat/completions (3 intentos)
+        OR-->>L: texto
+        L-->>R: texto
+        R->>R: limpia fences, parsea JSON, repara o degrada
+        R-->>CLI: burbujas + veredicto
+        CLI-->>O: imprime burbujas
+    end
+    Note over CLI,R: nada de esto escribe en Postgres
+```
+
+### 6.2 Qué hace bien el motor
+
+| Pieza | Detalle |
+|---|---|
+| Contexto | Prompt de sistema + un turno de usuario con historia de la sesión, pregunta, cartas y significados |
+| Voz | Reglas especiales para "La otra persona" (tercera persona) y "Hacia dónde va" (condicional) |
+| Formato | Tres contratos: `questions` (80–120 palabras, 2–3 burbujas), `binary` (40–70 palabras + veredicto), `narrative` (350–450 palabras, 5–6 burbujas) |
+| Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
+| Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
+| Testabilidad | `reading.read` recibe `complete` inyectado; la suite usa `--fake` y nunca toca la red |
+
+La tarjeta #16493 no tocó `reading.py` ni `llm.py`: el motor sigue recibiendo las cartas y devolviendo
+burbujas igual, y `reasoning` sigue apagado para `questions`, `binary` y `narrative`.
+`LlmClientTests` y `ReadingCoreTests` prueban ese contrato sin cambios.
+
+### 6.3 Lo que queda desconectado
+
+- **No hay persistencia**: `manage.py chat` construye y descarta. `Reading` existe en el modelo, pero
+  solo los tests la crean.
+- **El prompt del agente no se usa**: `chat.py` tiene un `PROMPT` fijo; `Agent.reading_prompt` y
+  `Agent.persona_prompt` solo se editan y versionan en el admin.
+- **El modelo del agente no se usa**: `llm.complete` toma `settings.LLM_MODEL`; `Agent.model` es
+  decorativo hasta que alguien lo pase.
+- **`Product` no entra en la lectura**: el `kind` sale de `Spread.kind`; el producto vendido, su
+  precio y su `intake` siguen fuera del sorteo y del prompt.
+- **No hay entrega**: el worker no llama a `reading.read`, no parte la respuesta en mensajes
+  espaciados y no escribe `Reading.delivered_at`.
+
+---
+
+## 7. Pieza 3 — El dashboard
+
+El dashboard es **Django admin con Unfold**, en `/admin/`. No es una SPA ni una app aparte.
+Su navegación es explícita en `UNFOLD["SIDEBAR"]` y cada modelo registrado hereda
+`project.admin_base.ModelAdminUnfoldBase`.
+
+```mermaid
+flowchart LR
+    OP["🧑‍💼 Operadora"] --> ADM["🖥️ /admin/<br/>Unfold"]
+
+    ADM --> OPS
+    ADM --> MAZO
+    ADM --> CFG
+    ADM --> ACC
+
+    subgraph OPS["Operación"]
+        direction TB
+        CV["Conversaciones ✅<br/>estado, producto, preguntas, human_mode"]
+        MS["Mensajes ✅<br/>entrantes y salientes"]
+        RC["Lecturas ⚠️<br/>sin escritor automático"]
+        JB["Trabajos ✅<br/>estado, run_at, intentos, error"]
+    end
+
+    subgraph MAZO["Mazo"]
+        direction TB
+        DC["Cartas ✅<br/>78 · slug readonly · sin borrar"]
+        SP["Tiradas ✅<br/>kind + posiciones inline"]
+    end
+
+    subgraph CFG["Configuración"]
+        direction TB
+        AG["Agentes ✅<br/>prompt versionado, horario, disclosure"]
+        PR["Productos ✅<br/>precio, link, intake, tirada, kind"]
+    end
+
+    subgraph ACC["Acceso"]
+        direction TB
+        US["Usuarios ✅"]
+        GR["Grupos ✅"]
+    end
+
+    ADM -.->|"❌ acciones que faltan"| ACT["Marcar pagado<br/>Enviar como tú<br/>Métricas del día<br/>Avisos de sesión"]
+
+    classDef admin fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
+    classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    classDef gap fill:#FFB6C1,stroke:#DC143C,stroke-width:2px,color:black
+    class OP,ADM admin
+    class CV,MS,JB,DC,SP,AG,PR,US,GR ok
+    class RC,ACT gap
+```
+
+| Necesidad del plan (§15) | Estado |
+|---|---|
+| Ver conversaciones y mensajes | ✅ |
+| Editar personalidad con historial | ✅ (`AgentVersion`) |
+| Catálogo editable | ⚠️ `Product` se edita y valida contra su tirada, pero el runtime no lo lee |
+| Historial de lecturas | ⚠️ modelo y admin listos, sin escritor |
+| Ver la cola | ✅ |
+| Marcar pagado | ❌ no existe la acción |
+| Tomar control y "enviar como tú" | ⚠️ `human_mode` pausa al worker; no hay caja de envío |
+| Métricas del día | ❌ |
+| Administrar mazo y tiradas | ✅ #16493 (`DeckCard`, `Spread`, `SpreadPosition`) |
+| Asignar tirada y validar preguntas | ✅ `Product.spread` + `Product.clean()` |
+
+Además, el admin es la única puerta de la operadora: no hay endpoints para que n8n consulte
+pendientes o fallos, y no hay acción que mueva una conversación a `en_lectura`.
+
+---
+
+## 8. Matriz de conexiones (la respuesta corta)
+
+| Desde → Hacia | Mecanismo | Estado |
+|---|---|---|
+| Clienta → GoWA | WhatsApp | ✅ (externo) |
+| GoWA → web | `POST /gowa/` + `X-Webhook-Secret` | ✅ |
+| web → Postgres | ORM: conversación, mensaje, job | ✅ |
+| web → cola | upsert de `Job` pendiente | ✅ |
+| worker → cola | claim con `FOR UPDATE SKIP LOCKED` | ✅ |
+| worker → GoWA | `POST /send/message` | ✅ |
+| worker → motor de lectura | llamada directa a `reading.read` | ❌ no existe |
+| motor de lectura → OpenRouter | HTTP con reintentos | ✅ solo terminal |
+| motor de lectura → Postgres | guardar `Reading` / `Message` | ❌ no existe |
+| motor de lectura → mazo y tiradas | `deck.py` lee `DeckCard` / `Spread` de Postgres | ✅ solo terminal |
+| admin → Postgres | ORM | ✅ |
+| admin → mazo y tiradas | `DeckCard`, `Spread` + inline de `SpreadPosition`; se desactiva, no se borra | ✅ #16493 |
+| admin → producto | `Product.spread` + `clean()` (kind y preguntas == huecos) | ✅ validación; el runtime aún no lo lee |
+| admin → worker | marcar pagado, forzar entrega | ❌ no existe |
+| n8n → web | `/api/pendientes/`, `/api/fallos/` | ❌ no existe |
+| worker → n8n | aviso de fallo | ❌ no existe |
+
+---
+
+## 9. Modelo de datos actual
+
+Diez modelos. `DeckCard`, `Spread` y `SpreadPosition` llegan con #16493 (migración 0009) y
+`Product.spread` sustituye a `cards_main` / `cards_other`.
+
+```mermaid
+erDiagram
+    Agent ||--o{ AgentVersion : versiona
+    Agent ||--o{ Product : ofrece
+    Agent ||--o{ Conversation : atiende
+    Conversation ||--o{ Message : contiene
+    Conversation ||--o{ Reading : registra
+    Conversation ||--o{ Job : encola
+    Product ||--o{ Reading : origina
+    Product ||--o{ Conversation : compra
+    Spread ||--o{ Product : tipifica
+    Spread ||--o{ SpreadPosition : compone
+
+    Agent {
+        bigint id PK
+        string slug UK
+        string name
+        text persona_prompt
+        text reading_prompt
+        string model
+        string disclosure
+        int hours_start
+        int hours_end
+        bool active
+    }
+
+    AgentVersion {
+        bigint id PK
+        bigint agent_id FK
+        text prompt
+        datetime created_at
+    }
+
+    DeckCard {
+        bigint id PK
+        string slug UK
+        string name
+        string arcana
+        string suit
+        string rank
+        int number
+        text keywords
+        text reversed_keywords
+        text meaning
+        text reversed_meaning
+        string lean
+        string reversed_lean
+        bool active
+    }
+
+    Spread {
+        bigint id PK
+        string slug UK
+        string name
+        text description
+        string kind
+        bool is_sample
+        bool active
+    }
+
+    SpreadPosition {
+        bigint id PK
+        bigint spread_id FK
+        int order
+        string label
+        int question_index
+    }
+
+    Product {
+        bigint id PK
+        bigint agent_id FK
+        bigint spread_id FK
+        string slug
+        string name
+        string kind
+        int questions
+        decimal price
+        string pay_link
+        json intake
+        bool active
+    }
+
+    Conversation {
+        bigint id PK
+        bigint agent_id FK
+        bigint product_id FK
+        string phone
+        string name
+        date birthdate
+        text situation
+        string state
+        text summary
+        datetime last_inbound_at
+        bool human_mode
+        bool needs_review
+        datetime sample_used_at
+        int questions_total
+        int questions_used
+        datetime session_expires_at
+        datetime paid_at
+        datetime last_session_at
+    }
+
+    Message {
+        bigint id PK
+        bigint conversation_id FK
+        string wa_id UK
+        string direction
+        text body
+        json raw
+        datetime created_at
+    }
+
+    Reading {
+        bigint id PK
+        bigint conversation_id FK
+        bigint product_id FK
+        int question_index
+        text question
+        json cards
+        string verdict
+        json bubbles
+        datetime delivered_at
+        datetime created_at
+    }
+
+    Job {
+        bigint id PK
+        bigint conversation_id FK
+        string kind
+        json payload
+        datetime run_at
+        string status
+        datetime started_at
+        int attempts
+        text last_error
+        datetime created_at
+    }
+```
+
+**Quién escribe qué (hoy)**
+
+| Tabla | webhook | worker | admin | comandos |
+|---|---|---|---|---|
+| `Agent` | — | — | crear/editar | — |
+| `AgentVersion` | — | — | al guardar `persona_prompt` | — |
+| `DeckCard` | — | — | crear/editar/desactivar (sin borrar) | `seed_deck` y la migración 0010 crean |
+| `Spread` | — | — | crear/editar/desactivar (sin borrar) | `seed_deck` y la migración 0010 crean |
+| `SpreadPosition` | — | — | inline de la tirada | `seed_deck` y la migración 0010 crean |
+| `Product` | — | — | crear/editar (con tirada) | — |
+| `Conversation` | crear + `last_inbound_at` + `needs_review` | — | editar | — |
+| `Message` | entrante | saliente | solo lectura | — |
+| `Reading` | — | — | solo lectura | — |
+| `Job` | crear/actualizar `run_at` | estado, intentos, error | solo lectura | worker crea en tests |
+
+Las restricciones que sostienen el diseño: `Message.wa_id` único, `Conversation` único por
+`(agent, phone)`, `Product` único por `(agent, slug)`, `DeckCard.slug` y `Spread.slug` únicos,
+`(spread, order)` único, el índice parcial `one_sample_spread` (una sola muestra) y el índice parcial
+`one_pending_per_kind` sobre `Job`. `Product.spread` es `PROTECT`: borrar una tirada usada exige
+desasignarla primero (en la práctica, se desactiva).
+
+---
+
+## 10. Estados de la conversación: declarados vs. usados
+
+```mermaid
+stateDiagram-v2
+    [*] --> nuevo
+    nuevo --> vendiendo : venta activa (previsto)
+    vendiendo --> esperando_pago : link enviado (previsto)
+    esperando_pago --> en_lectura : operadora marca pagado (previsto)
+    en_lectura --> entregada : 0 preguntas o 24 h (previsto)
+    vendiendo --> humano : human_mode (previsto)
+    esperando_pago --> humano : human_mode (previsto)
+    en_lectura --> humano : human_mode (previsto)
+    humano --> vendiendo : se libera (previsto)
+    entregada --> [*]
+
+    note right of nuevo
+        Hoy el código solo escribe "nuevo".
+        Ninguna transición está implementada.
+    end note
+```
+
+| Campo | Escrito hoy | Efecto hoy |
+|---|---|---|
+| `state` | solo `nuevo` al crear | Ninguno; es una máquina de estados declarada |
+| `human_mode` | admin | El worker descarta el job |
+| `needs_review` | webhook al pasar 30/h | Ninguno automático; se ve en el admin |
+| `sample_used_at` | nunca | La regla "muestra una vez" no se aplica |
+| `paid_at` | nunca | No hay flujo de pago |
+| `questions_total` / `questions_used` | nunca | No hay bucle de preguntas |
+| `session_expires_at` | nunca | No hay cierre a 24 h |
+| `summary` | nunca | No hay resumen rodante |
+
+---
+
+## 11. Despliegue previsto y real
+
+```mermaid
+flowchart LR
+    GOWA["📡 GoWA<br/>contenedor existente · solo tailnet"]
+
+    subgraph COOLIFY["☁️ VPS Hetzner · Coolify"]
+        direction TB
+        WEB["⚙️ web<br/>gunicorn project.wsgi"]
+        WK["⚙️ worker<br/>manage.py worker"]
+        DB[("💾 Postgres 16")]
+        WEB --> DB
+        WK --> DB
+    end
+
+    N8N["🔔 n8n"]
+    OPS["📱 WhatsApp operadora"]
+
+    GOWA -->|"webhook por red interna"| WEB
+    WK -->|"POST /send/message"| GOWA
+    WEB -.->|"❌ endpoints sin construir"| N8N
+    N8N -.->|"futuro aviso"| OPS
+
+    classDef app fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
+    classDef data fill:#E6E6FA,stroke:#333,stroke-width:2px,color:darkblue
+    classDef external fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    classDef gap fill:#FFB6C1,stroke:#DC143C,stroke-width:2px,color:black
+    class WEB,WK app
+    class DB data
+    class GOWA external
+    class N8N,OPS gap
+```
+
+La operadora entra por HTTPS al admin de `web`; no se dibuja para no cruzar la red interna con el
+tráfico de navegador. OpenRouter tampoco se dibuja: hoy solo lo llama `manage.py chat` desde una
+terminal local, no un proceso desplegado. `start.sh` valida el contrato de entorno (`check_env`),
+comprueba que no falten migraciones (`makemigrations --check`) y migra antes de arrancar Gunicorn. La
+migración 0010 siembra las 78 cartas y las cinco tiradas en una base nueva, así que `data/deck.json`
+viaja en la imagen; `seed_deck` nunca corre en deploy y `check_deck` se puede llamar a mano o desde CI
+(todavía no está en `start.sh`). El worker es un proceso aparte con el mismo código y la misma base de
+datos. El desarrollo local levanta ambos en tmux con `./dev.sh` y `portless`.
+
+---
+
+## 12. Las deudas de conexión, con su tarjeta
+
+| Hueco | Qué falta exactamente | Tarjeta del spec |
+|---|---|---|
+| Worker responde fijo | Llamar al motor, construir contexto, partir en burbujas, espaciar envíos | `sample-whatsapp` (#4) y `paid-consulta` (#5) |
+| Motor no persiste | Crear `Reading`, guardar `cards`/`bubbles`/`verdict`, marcar `delivered_at` | `paid-consulta` (#5) |
+| Prompts del agente sin uso | Pasar `persona_prompt`/`reading_prompt` y `Agent.model` a `chat` y al worker | `agent-persona-crisis` (#3) |
+| Producto sin uso en runtime | Vender, congelar `Conversation.product`, preguntas y vencimiento | `paid-consulta` (#5) y `other-products` (#6) |
+| Dashboard sin acciones | Marcar pagado, enviar como tú, métricas, operar un día sin terminal | `dashboard-operation` (#7) |
+| n8n desconectado | `/api/pendientes/`, `/api/fallos/`, avisos | `ops-alerts` (#8) |
+| Estados sin transiciones | `handle_inbound` como única puerta de cambio de estado | `sample-whatsapp` (#4) |
+
+#16493 ya cerró dos deudas: el mazo vive en la base (`DeckCard`, `Spread`, `SpreadPosition`, seed,
+admin y `check_deck`) y `catalog.py` / `SHAPES` desaparecieron; `Product` apunta a su `Spread` y la
+validación impide que el `kind` o las preguntas divergan. La deuda que queda de ese lado es de
+runtime: el worker todavía no lee ni la tirada ni el producto.
+
+La secuencia del spec es deliberada: primero el valor (mazo → lectura terminal), luego el canal
+(muestra), luego el dinero (consulta pagada), luego la operación (dashboard). El dashboard se
+ignoró a propósito hasta su tarjeta, **no por olvido**: por eso hoy se siente isla.
+
+---
+
+## 13. Guion de 8 slides (si esto se presenta)
+
+| # | Slide | Diagrama |
+|---|---|---|
+| 1 | Qué es el sistema y quién habla con quién | Contexto (C4-1) |
+| 2 | Las cinco capas y los archivos que las sostienen | Capas |
+| 3 | El estado real: dos caminos que aún no se tocan | Dos caminos |
+| 4 | Cómo entra y sale un mensaje de WhatsApp | Secuencia webhook |
+| 5 | El mazo, las tiradas y los cinco servicios (ya en la base) | Decks |
+| 6 | Cómo se convierte una tirada en texto con IA | Secuencia lectura |
+| 7 | Qué ve la operadora y qué no puede hacer | Dashboard + ER |
+| 8 | Los huecos y la siguiente tarjeta | Matriz + deudas |
+
+**Idea fuerza para cerrar**: la arquitectura no está mal, está **a medio cablear**. Las tres piezas
+existen y tienen buenos límites; el mazo y su catálogo ya viven en la base y se administran, así que
+lo que falta es la costura `worker → reading → Reading` y la costura `admin → Producto → worker`. Eso
+son las tarjetas #4 y #5, no un rediseño.

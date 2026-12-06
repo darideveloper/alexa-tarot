@@ -1,4 +1,4 @@
-"""Terminal driver for the five services: menu, then one question per line.
+"""Terminal driver for the active spreads: menu, then one question per line.
 
 Real by default; `--fake` swaps the model call so tests never touch the
 network. Each flow runs in memory and nothing is stored (docs/records/spec.md).
@@ -9,7 +9,8 @@ import sys
 
 from django.core.management.base import BaseCommand
 
-from core.services import catalog, deck, llm, reading
+from core.models import Spread
+from core.services import deck, llm, reading
 
 PROMPT = (
     "Eres una tarotista mexicana. Lees las cartas y respondes en español, "
@@ -35,35 +36,36 @@ class Command(BaseCommand):
         parser.add_argument("--fake", action="store_true", help="Use a fake model reply.")
 
     def handle(self, *args, **options):
-        services = list(catalog.SERVICES.values())
+        spreads = list(Spread.objects.filter(active=True))
         self.stdout.write(
             "  ".join(
-                f"{index}) {service.name}"
-                for index, service in enumerate(services, start=1)
+                f"{index}) {spread.name}"
+                for index, spread in enumerate(spreads, start=1)
             )
         )
         choice = sys.stdin.readline().strip()
-        if not choice.isdigit() or not 1 <= int(choice) <= len(services):
+        if not choice.isdigit() or not 1 <= int(choice) <= len(spreads):
             return
-        service = services[int(choice) - 1]
+        spread = spreads[int(choice) - 1]
 
         history = []
         used = set()
-        for positions in service.draws:
-            if service.questions:
+        questions = spread.question_count()
+        for question_index in range(1, questions + 1) if questions else (None,):
+            if question_index is None:
+                question = spread.name
+            else:
                 question = sys.stdin.readline().strip()
                 if not question:
                     return
-            else:
-                question = service.name
-            cards = deck.draw(positions, exclude=used)
+            cards = deck.draw_spread(spread, question_index, exclude=used)
             used.update(card["id"] for card in cards)
             complete = _fake(cards) if options["fake"] else None
             try:
                 result = reading.read(
                     question,
                     cards,
-                    service.kind,
+                    spread.kind,
                     prompt=PROMPT,
                     history=history,
                     complete=complete,
