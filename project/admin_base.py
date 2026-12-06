@@ -5,7 +5,7 @@ from unfold.decorators import action
 
 
 class ModelAdminUnfoldBase(ModelAdmin):
-    """Plain-flavor admin base (docs/django/django-unfold-admin.md §7.2)."""
+    """Plain-flavor admin base (docs/django-unfold-admin.md §7.2)."""
 
     sidebar_icon = "database"
     compressed_fields = True

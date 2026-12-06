@@ -13,7 +13,7 @@ version: 2026-10-28+28a9c8d
 
 # Django Testing Contract — Django-only Runner
 
-> Drop-in guide to lock **any** Django project to `python manage.py test` and prevent `pytest`/`pytest-django` (or any alternative runner) from creeping back — via docs, settings, gitignore, and a mechanical CI guard. Copy-paste ready. `STORAGES` canonical lives in Media Storage — the snippet below (§2.2) is the test-only fallback shape, do not treat as canonical.
+> Drop-in guide to lock **any** Django project to `python manage.py test` and prevent `pytest`/`pytest-django` (or any alternative runner) from creeping back — via docs, settings, gitignore, and a mechanical CI guard. Copy-paste ready. `STORAGES` canonical lives in [Media Storage](./django-media-storage.md) — the snippet below (§2.2) is the test-only fallback shape, do not treat as canonical.
 
 This is the generalized, vault-portable version of a real project pattern. It fixes the 3 root causes that invited pytest drift: **(1)** system `pytest` outside `venv`, **(2)** stale `conftest.py` reference, **(3)** LLMs defaulting to `pytest`.
 
@@ -136,7 +136,7 @@ else:
     }
 ```
 
-> No `conftest.py` fixture needed. Admin changelist/change/add views render 200 during `manage.py test` because `StaticFilesStorage` doesn't need `staticfiles.json`. Production stays on `CompressedManifestStaticFilesStorage`. No runtime change to existing `TestCase`/`APITestCase` suites. See also django-media-storage for S3 details.
+> No `conftest.py` fixture needed. Admin changelist/change/add views render 200 during `manage.py test` because `StaticFilesStorage` doesn't need `staticfiles.json`. Production stays on `CompressedManifestStaticFilesStorage`. No runtime change to existing `TestCase`/`APITestCase` suites. See also [django-media-storage](./django-media-storage.md) for S3 details.
 
 **Both variants — security flags (append at the very END of `settings.py`):**
 
@@ -368,9 +368,9 @@ False positives avoided: import check is anchored `^\s*(import pytest|from pytes
 ## 8. See Also
 
 - [Project Setup Guide](./django-project-setup.md) §7 Database & Storage + §9 Validation — scaffolding + `IS_TESTING` canonical; this contract extends it
-- DRF Implementation Guide §13 Testing — `APITestCase` base that runs under this contract
-- Media Storage Configuration — S3 storage backends referenced in `STORAGES`
-- Testing Stripe Subscriptions — end-to-end lifecycle tests that run via `manage.py test` under this contract
+- [DRF Implementation Guide](./django-drf.md) §13 Testing — `APITestCase` base that runs under this contract
+- [Media Storage Configuration](./django-media-storage.md) — S3 storage backends referenced in `STORAGES`
+- [Testing Stripe Subscriptions](./testing-stripe.md) — end-to-end lifecycle tests that run via `manage.py test` under this contract
 - [Unfold Admin Theme](./django-unfold-admin.md) — admin where `StaticFilesStorage` fallback prevents manifest failures
 
 ---

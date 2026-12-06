@@ -18,7 +18,7 @@ version: 2026-10-15+5e5a02d
 > placeholder script `static/js/range_date_filter_es.js` — an English-default project omits it (see §10).
 > The canonical admin base `project/admin_base.py::ModelAdminUnfoldBase` is defined in
 > [Unfold Admin Theme](./django-unfold-admin.md) §7.2 and is **not** redefined here; neither is the Excel
-> export flavor (Excel Export §5). Filters work identically on both flavors,
+> export flavor ([Excel Export](./django-excel-export.md) §5). Filters work identically on both flavors,
 > because `list_filter` is inherited from `unfold.admin.ModelAdmin` either way.
 
 **Stack:** Django 5.2.x, `django-unfold==0.77.1` (pinned). The Unfold filter classes listed in §4 and §9
@@ -40,7 +40,7 @@ class can only run inside an Unfold-styled admin.
   so the filter panel renders as a permanent sidebar column instead of Unfold's slide-over sheet.
   Unfold's own default is `True`; a raw `unfold.admin.ModelAdmin` keeps the sheet.
 - **Scope:** changelist filtering — `list_filter` entries, custom filter classes, and the wiring around
-  them. Out of scope: DRF query-parameter filtering (see DRF §12), the internals of
+  them. Out of scope: DRF query-parameter filtering (see [DRF](./django-drf.md) §12), the internals of
   `search_fields`, and the permission model.
 - **Placeholders:** `project` (project package), `<APP_LABEL>` (domain app), `<MODEL>` (model class).
 - **Adopting this layer:** `./pull.sh --stack django --layers admin-filters` — the base stack alone does
@@ -937,7 +937,7 @@ The `key()` helper must handle both shapes because `list_filter` mixes them (§1
 
 ### 7.7 The Excel export flavor
 
-`ModelAdminUnfoldExportBase` (Excel Export §5) inherits from the same
+`ModelAdminUnfoldExportBase` ([Excel Export](./django-excel-export.md) §5) inherits from the same
 Unfold `ModelAdmin`, so everything in this doc applies unchanged. Bulk exports respect the active
 filters because they receive the filtered `queryset` from the changelist action.
 

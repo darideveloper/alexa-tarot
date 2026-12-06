@@ -13,7 +13,7 @@ version: 2026-10-28+28a9c8d
 
 # Project Setup Guide (Reusable Template, English Default)
 
-> Reusable template for any Django project. Placeholders: `project` = project package, `{app_name}` = domain app. English by default (`LANGUAGE_CODE='en-us'`, `TIME_ZONE="America/Mexico_City"`). For Spanish admin, see [Spanish Django Admin](./django-i18n-es-admin.md) opt-in. Conventions: `project/admin_base.py` holds admin bases (plain flavor in [Unfold Admin Theme](./django-unfold-admin.md) §7.2; separate export flavor in excel guide §5), changelist filtering in [Admin Filters](./django-admin-filters.md), storage options in Media Storage, tests canonical in [Testing Contract](./django-testing-contract.md), fixtures in Fixtures, CVE/patch baseline in [Security Baseline](./django-security-baseline.md).
+> Reusable template for any Django project. Placeholders: `project` = project package, `{app_name}` = domain app. English by default (`LANGUAGE_CODE='en-us'`, `TIME_ZONE="America/Mexico_City"`). For Spanish admin, see [Spanish Django Admin](./django-i18n-es-admin.md) opt-in. Conventions: `project/admin_base.py` holds admin bases (plain flavor in [Unfold Admin Theme](./django-unfold-admin.md) §7.2; separate export flavor in excel guide §5), changelist filtering in [Admin Filters](./django-admin-filters.md), storage options in [Media Storage](./django-media-storage.md), tests canonical in [Testing Contract](./django-testing-contract.md), fixtures in [Fixtures](./django-fixtures.md), CVE/patch baseline in [Security Baseline](./django-security-baseline.md).
 
 Follow these steps to set up a new Django project from scratch.
 
@@ -37,13 +37,13 @@ psycopg==3.3.6             # PostgreSQL database adapter
 pillow==13.0.0             # Image processing library
 
 # --- optional extras (install only if the corresponding guide is adopted) ---
-# drf & jwt (see django-drf):
+# drf & jwt (see [django-drf](./django-drf.md)):
 # djangorestframework==3.18.3 # REST API toolkit
 # django-filter==26.2        # Dynamic API filtering
 # admin (see [django-unfold-admin](./django-unfold-admin.md)):
 # django-unfold==0.77.1      # Modern Django admin theme (pinned — CSS selectors depend on it)
 # django-solo==2.5.1         # Singleton models for configuration (only if singletons)
-# storage (see django-media-storage):
+# storage (see [django-media-storage](./django-media-storage.md)):
 # django-storages==1.14.6    # Custom storage backends (S3, etc.)
 # boto3==1.35.36             # AWS SDK for Python
 # testing (see [django-testing-contract](./django-testing-contract.md)):
@@ -456,10 +456,10 @@ INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
     "corsheaders",  # core
-    # "rest_framework",  # DRF-only (see django-drf)
+    # "rest_framework",  # DRF-only (see [django-drf](./django-drf.md))
     # "rest_framework.authtoken",  # DRF Token auth only
     # "solo",  # only if singletons
-    # "storages",  # only if django-media-storage adopted
+    # "storages",  # only if [django-media-storage](./django-media-storage.md) adopted
     # "{app_name}",  # your domain app from Step 3
 ]
 
@@ -473,7 +473,7 @@ MIDDLEWARE = [
 - **Admin Theme:** The project uses [Django Unfold](./django-unfold-admin.md) for a modern admin interface (optional but recommended).
 
 ### 7. Database & Storage Strategy
-Implement dynamic logic in `settings.py` to switch backends based on the environment. Canonical storage block lives in Media Storage Configuration — do not duplicate it here; the snippet below is the minimal core shape (local + IS_TESTING fallback, see [django-testing-contract](./django-testing-contract.md) §2.2).
+Implement dynamic logic in `settings.py` to switch backends based on the environment. Canonical storage block lives in [Media Storage Configuration](./django-media-storage.md) — do not duplicate it here; the snippet below is the minimal core shape (local + IS_TESTING fallback, see [django-testing-contract](./django-testing-contract.md) §2.2).
 
 **Dynamic Database Selection:**
 ```python
@@ -532,7 +532,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 **Conditional Storage (AWS S3 vs Local):**
 > Full storage configuration details are available in the
-> Media Storage Configuration guide.
+> [Media Storage Configuration](./django-media-storage.md) guide.
 ```python
 STORAGE_AWS = os.getenv("STORAGE_AWS", "").strip().lower() == "true"
 
@@ -916,9 +916,9 @@ def get_test_image(image_name: str = "test.webp") -> SimpleUploadedFile:
 The project includes several dynamic scripts in `static/js/`.
 
 **static/js/copy_clipboard.js**
-Utility for click-to-copy on elements carrying a `data-copy-url` attribute (e.g. the admin copy-link buttons). Full implementation in Image Copy Link — per-model JS is loaded via `Admin.Media`, not globally in `base_site.html`.
+Utility for click-to-copy on elements carrying a `data-copy-url` attribute (e.g. the admin copy-link buttons). Full implementation in [Image Copy Link](./django-image-copy-link.md) — per-model JS is loaded via `Admin.Media`, not globally in `base_site.html`.
 ```javascript
-// See django-image-copy-link for the full file.
+// See [django-image-copy-link](./django-image-copy-link.md) for the full file.
 ```
 
 **static/js/script.js**
@@ -1084,7 +1084,7 @@ python manage.py makemigrations --check --noinput
 python manage.py migrate --noinput
 
 # Base data (reference/lookup rows) is required for the system to work.
-# NOTE: base_loaddata exists only if Fixtures is adopted
+# NOTE: base_loaddata exists only if [Fixtures](./django-fixtures.md) is adopted
 # (loader lives in <MAIN_APP>/management/commands/). Do NOT run seed_loaddata
 # here — it is environment-specific and should be loaded once manually.
 # python manage.py base_loaddata

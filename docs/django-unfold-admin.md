@@ -470,7 +470,7 @@ class TokenAdmin(BaseTokenAdmin):
     # for third-party admins needing base behavior use `class X(ModelAdminUnfoldBase, BaseX)`.
     sidebar_icon = "key"
 ```
-### 7.2 Plain flavor (ModelAdminUnfoldBase) — export flavor ModelAdminUnfoldExportBase lives separately in Excel Export §5. To combine: class ModelAdminCombined(ModelAdminUnfoldExportBase): actions_row = ["edit"] (export base already includes edit row + bulk exports).
+### 7.2 Plain flavor (ModelAdminUnfoldBase) — export flavor ModelAdminUnfoldExportBase lives separately in [Excel Export](./django-excel-export.md) §5. To combine: class ModelAdminCombined(ModelAdminUnfoldExportBase): actions_row = ["edit"] (export base already includes edit row + bulk exports).
 
 ## 7.2 Base Admin Class (`project/admin_base.py::ModelAdminUnfoldBase`)
 
@@ -516,7 +516,7 @@ Use Unfold-native button patterns everywhere; **custom-inject a button only for 
 - **Server actions** → declare them in `actions_detail` (change-form header) or `actions_row` (changelist rows) with `@action(description=..., url_path=..., permissions=[...])`. Conditional visibility is enforced only when `permissions=[...]` is passed, which wires the `has_<action>_permission` method.
 - **Copy-link buttons** → the only exception. Inject `copy_button_extra_attrs` (a `mark_safe` attribute string: `type="button" data-copy-url="<url>"`) from a `change_view` override, then render the button in an `object-tools-items` override through `{% component "unfold/components/button.html" %}` with `extra_attrs=copy_button_extra_attrs`. `static/js/copy_clipboard.js` (loaded via the admin's `Media`) wires the click-to-copy.
 
-Any model admin with header buttons (`<app>/admin.py` + `admin/<app>/<model>/change_form.html`) and a change-form copy button (`<app>/admin.py` + `admin/<app>/<model>/change_form.html`) follows this pattern. See Image Copy Link.
+Any model admin with header buttons (`<app>/admin.py` + `admin/<app>/<model>/change_form.html`) and a change-form copy button (`<app>/admin.py` + `admin/<app>/<model>/change_form.html`) follows this pattern. See [Image Copy Link](./django-image-copy-link.md).
 
 ## 8. Layout Constraints
 

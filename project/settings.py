@@ -1,6 +1,6 @@
 """Django settings for alexa-tarot.
 
-Template: docs/django/django-project-setup.md (Spanish admin variant).
+Template: docs/django-project-setup.md (Spanish admin variant).
 """
 
 import os

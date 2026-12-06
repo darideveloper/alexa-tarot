@@ -164,5 +164,5 @@ security review. A new project still starts without:
 
 - [Project Setup Guide](./django-project-setup.md) — creates the project at this baseline
 - [Testing Contract](./django-testing-contract.md) — `IS_TESTING` override + dependency audit job
-- Media Storage — S3, build args and the `STORAGE_AWS` trap
-- Cloudflare Tunnel — dev exposure, proxy header already trusted
+- [Media Storage](./django-media-storage.md) — S3, build args and the `STORAGE_AWS` trap
+- [Cloudflare Tunnel](./django-cloudflare-tunnel.md) — dev exposure, proxy header already trusted

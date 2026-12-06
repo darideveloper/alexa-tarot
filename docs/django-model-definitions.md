@@ -202,7 +202,7 @@ class BookTranslation(models.Model):
 
 - [Spanish Django Admin](./django-i18n-es-admin.md) — the Spanish-literal variant of
   this rule (`LANGUAGE_CODE = "es"` + Spanish `verbose_name`/`help_text`/`__str__`).
-- Fixed Data Loading with Django Fixtures — reference data
+- [Fixed Data Loading with Django Fixtures](./django-fixtures.md) — reference data
   for models defined under these rules.
 - [Unfold Admin Theme](./django-unfold-admin.md) — admin-layer strings that build on
   the model texts.

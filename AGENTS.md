@@ -10,8 +10,8 @@
 
 Tarotista por WhatsApp: Django receives GoWA webhooks, sells a consultation, delivers it in
 text and remembers each client. Architecture plan and phases: `docs/plan-arquitectura.md`.
-Current-state map: `docs/arquitectura-actual.md`. Setup guides: `docs/django/` (subset of the
-reusable template; see its index).
+Current-state map: `docs/arquitectura-actual.md`. Setup guides: `docs/django.md` indexes the vendored
+reusable template; project decisions for it live in `docs/django.local.md`.
 
 Stack decisions already made: Django 5.2 + Postgres, Django Unfold admin (Spanish), plain JSON
 views (no DRF), one Postgres `jobs` table + one `manage.py worker` (no Redis/Celery), GoWA and
@@ -88,15 +88,16 @@ invoked as `/daridev-*`; this file only carries the config they read.
 
 ## Docs
 
-`docs/django/django.md` is the index of the copied Django guides (project-setup, security baseline,
-Unfold, testing contract, Spanish admin, admin filters, portless dev loop, worktrees). Links to
-guides we did not adopt were converted to plain text; if one is adopted later, copy it back in.
+`docs/django.md` is the hub for the vendored Django guides (project-setup, security baseline,
+Unfold, testing contract, Spanish admin, admin filters, portless dev loop, worktrees; every other
+layer is vendored too so cross-links resolve). Vendored `docs/django-*.md` are read-only and
+overwritten by `docs/pull`; project decisions belong in `docs/django.local.md`.
 
 ## Git Worktrees
 
 One checkout per branch, all runnable at once (`main` → `https://alexa-tarot.localhost`,
 sibling `../alexa-tarot-<branch>` → `https://alexa-tarot-<branch>.localhost`). Runbook:
-`docs/django/django-worktrees.md`.
+`docs/django-worktrees.md`.
 
 - Siblings only, in the same session; never nest a worktree inside the main checkout.
 - Create: `git status` clean first, then `./worktree-new.sh ../alexa-tarot-<slug> <branch> [base]`,
