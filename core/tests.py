@@ -1,5 +1,6 @@
 import json
 import random
+import re
 import tempfile
 from datetime import datetime, timedelta
 from io import StringIO
@@ -816,6 +817,8 @@ class DeckTests(TestCase):
             "rank": "01",
             "keywords": ["amor"],
             "meaning": "",
+            "lean": "si",
+            "reversed_lean": "no",
             "reversed_keywords": ["bloqueo"],
             "reversed_meaning": "algo que no fluye",
         }
@@ -857,6 +860,48 @@ class DeckTests(TestCase):
             )
         for card_id, card in minors.items():
             deck._validate_card(card_id, card)
+
+    def test_lean_is_in_the_closed_set(self):
+        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        for card_id, card in data.items():
+            self.assertIn(card["lean"], deck.LEANS, card_id)
+            self.assertIn(card["reversed_lean"], deck.LEANS, card_id)
+
+    def test_no_text_asserts_third_party_intent(self):
+        claims = (
+            "te está ocultando",
+            "no te están diciendo",
+            "quién gana si",
+            "no está diciendo toda la verdad",
+            "usa la culpa para",
+            "no está poniendo lo suyo",
+            "cuidando de más",
+            "usa para controlar",
+            "mueve los hilos",
+        )
+        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        for card_id, card in data.items():
+            for field in ("meaning", "reversed_meaning"):
+                text = card[field].lower()
+                for claim in claims:
+                    self.assertNotIn(claim, text, f"{card_id} {field}: {claim}")
+
+    def test_keywords_are_three(self):
+        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        for card_id, card in data.items():
+            for field in ("keywords", "reversed_keywords"):
+                self.assertEqual(len(card[field]), 3, f"{card_id} {field}")
+
+    def test_sentence_count(self):
+        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        for card_id, card in data.items():
+            for field in ("meaning", "reversed_meaning"):
+                sentences = [
+                    part
+                    for part in re.split(r"(?<=[.!?])\s+", card[field].strip())
+                    if part
+                ]
+                self.assertIn(len(sentences), (2, 3), f"{card_id} {field}")
 
     def test_rejects_a_duplicated_card_id(self):
         text = deck.DECK_PATH.read_text(encoding="utf-8")
