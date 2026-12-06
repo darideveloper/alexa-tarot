@@ -11,3 +11,7 @@ Follow-up: #16484
 
 ## reading-service-flows — 2026-12-05
 Shipped: five service flows in `manage.py chat`: code catalog, per-question draw with exclusion, session history, Marseille lean/voice/lengths, reasoning-off transport and tolerant parser; 98 tests.
+
+## deck-admin — 2026-12-06
+Shipped: deck and five spreads editable in the admin: `DeckCard`/`Spread`/`SpreadPosition` and `Product.spread` from the data migration, `catalog.py`/`SHAPES` retired, `data/deck.json` seed-only; 150 tests green (admin + DB deck).
+Decided: docs/decisions/0004-deck-admin.md
