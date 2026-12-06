@@ -252,22 +252,6 @@ UNFOLD = {
                 ],
             },
             {
-                "title": _("Mazo"),
-                "separator": True,
-                "items": [
-                    {
-                        "title": _("Cartas"),
-                        "icon": "style",
-                        "link": reverse_lazy("admin:core_deckcard_changelist"),
-                    },
-                    {
-                        "title": _("Tiradas"),
-                        "icon": "view_quilt",
-                        "link": reverse_lazy("admin:core_spread_changelist"),
-                    },
-                ],
-            },
-            {
                 "title": _("Cola"),
                 "separator": True,
                 "items": [

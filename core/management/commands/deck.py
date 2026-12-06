@@ -23,10 +23,7 @@ class Command(BaseCommand):
                 raise CommandError(str(exc))
             self._print_card(options["card"], card)
             return
-        try:
-            data = deck.load()
-        except deck.DeckError as exc:
-            raise CommandError(str(exc))
+        data = deck.load()
         for card_id, card in data.items():
             self.stdout.write(f"{card_id}  {card['name']}")
         self.stdout.write(f"{len(data)} cartas")

@@ -1,102 +1,158 @@
-"""Tarot deck: the 78 cards and the spreads, read from the database.
+"""Tarot deck: the 78 card definitions and their validation.
 
-The data migration and `manage.py seed_deck` fill the rows; the admin edits
-them. Card slugs never change between releases because stored readings cite
-them (docs/plan-arquitectura.md §11).
+The cards are data (`data/deck.json`); this module validates and reads them.
+Card ids are the JSON keys and never change between releases
+(docs/plan-arquitectura.md §11).
 """
 
+import json
 import random
+from pathlib import Path
 
-from core.models import DeckCard, Spread
+DECK_PATH = Path(__file__).resolve().parents[2] / "data" / "deck.json"
+
+SUITS = ("bastos", "copas", "espadas", "oros")
+RANKS = (
+    "01", "02", "03", "04", "05", "06", "07", "08", "09", "10",
+    "sota", "caballo", "reina", "rey",
+)
+LEANS = ("si", "no", "depende")
+TOTAL_CARDS = 78
+MAJOR_CARDS = 22
+SUIT_CARDS = 14
 
 
 class DeckError(Exception):
-    """The deck or the spread is empty, missing or inactive."""
+    """The deck data is missing, malformed or inconsistent."""
 
 
-def _catalog():
-    """Every active card keyed by slug, in the shape the reading engine uses."""
-    return {
-        card.slug: {
-            "id": card.slug,
-            "name": card.name,
-            "arcana": card.arcana,
-            "suit": card.suit,
-            "rank": card.rank,
-            "number": card.number,
-            "keywords": card.keyword_list,
-            "reversed_keywords": card.reversed_keyword_list,
-            "meaning": card.meaning,
-            "reversed_meaning": card.reversed_meaning,
-            "lean": card.lean,
-            "reversed_lean": card.reversed_lean,
-        }
-        for card in DeckCard.objects.filter(active=True)
-    }
+def _fail(card_id, reason):
+    raise DeckError(f"{card_id}: {reason}")
 
 
-def load():
-    """Read every active card from the database; no cache."""
-    data = _catalog()
-    if not data:
-        raise DeckError(
-            "the deck is empty: run `manage.py migrate` or `manage.py seed_deck`"
+def _validate_card(card_id, card):
+    if not isinstance(card, dict):
+        _fail(card_id, "not an object")
+    for field in ("name", "meaning", "reversed_meaning"):
+        value = card.get(field)
+        if not isinstance(value, str) or not value.strip():
+            _fail(card_id, f"missing {field}")
+    for field in ("keywords", "reversed_keywords"):
+        value = card.get(field)
+        if not isinstance(value, list) or not value:
+            _fail(card_id, f"missing {field}")
+        if not all(isinstance(word, str) and word.strip() for word in value):
+            _fail(card_id, f"empty word in {field}")
+    for field in ("lean", "reversed_lean"):
+        if card.get(field) not in LEANS:
+            _fail(card_id, f"missing or unknown {field}")
+    arcana = card.get("arcana")
+    if arcana == "mayor":
+        number = card.get("number")
+        if not isinstance(number, int) or not 0 <= number <= 21:
+            _fail(card_id, "major without a number 0-21")
+    elif arcana == "menor":
+        if card.get("suit") not in SUITS:
+            _fail(card_id, "minor without a known suit")
+        if card.get("rank") not in RANKS:
+            _fail(card_id, "minor without a known rank")
+    else:
+        _fail(card_id, "arcana must be mayor or menor")
+
+
+def _validate(data):
+    if not isinstance(data, dict):
+        raise DeckError("deck: not an object")
+    if len(data) != TOTAL_CARDS:
+        raise DeckError(f"deck: {len(data)} cards, expected {TOTAL_CARDS}")
+    for card_id, card in data.items():
+        _validate_card(card_id, card)
+    majors = sum(1 for card in data.values() if card["arcana"] == "mayor")
+    if majors != MAJOR_CARDS:
+        raise DeckError(f"deck: {majors} majors, expected {MAJOR_CARDS}")
+    for suit in SUITS:
+        count = sum(
+            1
+            for card in data.values()
+            if card["arcana"] == "menor" and card["suit"] == suit
         )
+        if count != SUIT_CARDS:
+            raise DeckError(f"deck: {count} {suit}, expected {SUIT_CARDS}")
     return data
 
 
-def card(slug):
-    data = load()
+def _reject_duplicates(pairs):
+    data = {}
+    for key, value in pairs:
+        if key in data:
+            raise DeckError(f"duplicate key in the deck: {key}")
+        data[key] = value
+    return data
+
+
+def load():
+    """Read and validate the whole deck; every call reads the file."""
     try:
-        return data[slug]
+        text = DECK_PATH.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise DeckError(f"deck file not found: {DECK_PATH}")
+    try:
+        data = json.loads(text, object_pairs_hook=_reject_duplicates)
+    except json.JSONDecodeError as exc:
+        raise DeckError(f"deck is not valid JSON: {exc}")
+    return _validate(data)
+
+
+def card(card_id):
+    try:
+        return load()[card_id]
     except KeyError:
-        raise DeckError(f"unknown or inactive card: {slug}")
+        raise DeckError(f"unknown card: {card_id}")
 
 
-def _resolve_spread(spread):
-    if isinstance(spread, Spread):
-        return spread
-    found = Spread.objects.filter(slug=spread, active=True).first()
-    if found is None:
-        raise DeckError(f"unknown or inactive spread: {spread}")
-    return found
-
-
-def positions(spread, question_index=None):
-    """The labels of a spread, or only those of one question slot."""
-    spread = _resolve_spread(spread)
-    slots = spread.positions.all()
-    if question_index is not None:
-        slots = slots.filter(question_index=question_index)
-    labels = list(slots.values_list("label", flat=True))
-    if not labels:
-        raise DeckError(
-            f"spread {spread.slug} has no positions for question {question_index}"
-        )
-    return labels
-
+SHAPES = {
+    "muestra": ["la situación"],
+    "sino": ["respuesta", "respuesta", "respuesta"],
+    "consulta": ["pasado", "presente", "futuro", "respuesta", "respuesta"],
+    "larga": [
+        "pasado",
+        "presente",
+        "futuro",
+        "respuesta",
+        "respuesta",
+        "respuesta",
+        "respuesta",
+    ],
+    "amor": [
+        "Tú en la relación",
+        "La otra persona",
+        "El vínculo",
+        "Lo que no estás viendo",
+        "El consejo",
+        "Hacia dónde va",
+    ],
+}
 
 REVERSED_CHANCE = 0.5
 
 
 def draw(positions, rng=None, exclude=()):
-    """Draw one spread (a slug) or an explicit list of positions.
+    """Draw one spread for `positions` (a list, or one of SHAPES for inspection).
 
     Cards are unique inside a draw and never come from `exclude`, so a session
     can pass the ids it already used.
     """
     if isinstance(positions, str):
-        positions = list(
-            _resolve_spread(positions).positions.values_list("label", flat=True)
-        )
+        shape = positions
+        positions = SHAPES.get(shape)
+        if positions is None:
+            raise DeckError(f"unknown shape: {shape}")
     positions = list(positions)
-    if not positions:
-        raise DeckError("a draw needs at least one position")
     if rng is None:
         rng = random.SystemRandom()
     data = load()
     excluded = set(exclude or ())
-    available = [slug for slug in data if slug not in excluded]
+    available = [card_id for card_id in data if card_id not in excluded]
     if len(available) < len(positions):
         raise DeckError(
             f"not enough cards left: {len(available)} for {len(positions)} positions"
@@ -104,19 +160,10 @@ def draw(positions, rng=None, exclude=()):
     ids = rng.sample(available, len(positions))
     return [
         {
-            "id": slug,
-            "name": data[slug]["name"],
+            "id": card_id,
+            "name": data[card_id]["name"],
             "position": position,
             "reversed": rng.random() < REVERSED_CHANCE,
         }
-        for slug, position in zip(ids, positions)
+        for card_id, position in zip(ids, positions)
     ]
-
-
-def draw_spread(spread, question_index=None, exclude=(), rng=None):
-    """Draw the whole spread, or only the positions of one question slot."""
-    return draw(
-        positions(spread, question_index),
-        rng=rng,
-        exclude=exclude,
-    )
