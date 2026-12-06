@@ -13,6 +13,7 @@ this file wins.
 |---|---|---|---|
 | 1 | `tarot-deck` | — | 78 Marseille cards in `data/deck.json`, the five draw shapes and the inspection commands |
 | 2 | `core-reading-terminal` | 1 | A question returns a real reading in the terminal, fake or real model |
+| 2b | `deck-admin` | 1, 2 | 78 cards and 5 spreads editable in the admin; each Product points at its spread; draw by question |
 | 3 | `agent-persona-crisis` | — | The tarotista has a name, a voice and a crisis protocol |
 | 4 | `sample-whatsapp` | 2, 3 | A stranger gets the free sample once, on a real number |
 | 5 | `paid-consulta` | 4 | Mark paid from the terminal and deliver three coherent questions in 24 h |
@@ -20,7 +21,9 @@ this file wins.
 | 7 | `dashboard-operation` | 5 | A day runs with no terminal |
 | 8 | `ops-alerts` | 5 | Unstarted sessions and failed sends reach your phone |
 
-Cards 6, 7 and 8 are peers; 1 → 2 → 4 → 5 is a hard chain, with persona (3) in parallel.
+Cards 6, 7 and 8 are peers; 1 → 2 → 2b → 4 → 5 is a hard chain, with persona (3) in parallel.
+Card 2b (`deck-admin`) is proposed in `docs/records/plan-deck-admin.md`; it waits for the in-flight
+`reading-service-flows` slice to merge, because it replaces its code-level service catalog.
 
 ## Decisions taken on 2026-12-05
 
@@ -38,6 +41,19 @@ Cards 6, 7 and 8 are peers; 1 → 2 → 4 → 5 is a hard chain, with persona (3
 - Persona: three drafted candidates in Spanish, the owner picks one, and the owner
   picks the disclosure policy. No default guess.
 
+### Decisions taken on 2026-12-05 for `deck-admin`
+
+- One deck for the whole system; cards and spreads move from `data/deck.json` and `SHAPES`
+  into the database and are managed from the admin.
+- Keywords are comma-separated text fields, not raw JSON.
+- The free sample is a `Spread` flagged `is_sample` (partial unique), not a special product.
+- `Product.cards_main` / `cards_other` are dropped; `SpreadPosition` is the only source of
+  card counts and positions.
+- Cards and spreads are deactivated, never deleted; `slug` is immutable.
+- Initial content comes from a data migration; `seed_deck` is manual and never runs on deploy.
+- No draw simulator in the admin; `manage.py draw` stays the inspection tool.
+- Plan first: `docs/records/plan-deck-admin.md`.
+
 ## Rules every card inherits
 
 - One door: `handle_inbound(conversation, text, now, llm)` owns state transitions.
@@ -52,6 +68,7 @@ Cards 6, 7 and 8 are peers; 1 → 2 → 4 → 5 is a hard chain, with persona (3
 
 ## Still open
 
+- Approve `deck-admin` as card 2b in the delivery order, after `reading-service-flows` merges.
 - Disclosure policy (plan §22.1) — decided at `agent-persona-crisis` p5.
 - Tarotista name and biography — `agent-persona-crisis` p3.
 - Crisis protocol text and resources — `agent-persona-crisis` p4.

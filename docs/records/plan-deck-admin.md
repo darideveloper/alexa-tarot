@@ -1,0 +1,235 @@
+# Plan — deck and spreads configurable in the admin
+
+Status: draft for review · 2026-12-05
+Card: `deck-admin`
+Depends on: `tarot-deck` (done) and `reading-service-flows` (in flight, uncommitted in the sibling
+worktree `../alexa-tarot-reading-service-flows`).
+
+This plan moves the deck and the spread layout out of code and JSON into the database, so the
+operator can manage both from Django admin. It does **not** touch the AI integration: the reading
+engine keeps receiving cards and returning bubbles exactly as it does today.
+
+## Conflict to resolve first
+
+The sibling worktree `feat/reading-service-flows` adds `core/services/catalog.py`, an immutable
+`SERVICES` dict with the five services, their question count and their draws, and rewrites `chat`
+and `draw(positions, exclude=...)` on top of it. That work is not committed.
+
+This card **replaces `catalog.py` with database rows**. Sequence:
+
+1. Merge `reading-service-flows` first (it is the current head of the reading core).
+2. Then this card removes `catalog.py`, keeps `draw(positions, rng, exclude)` untouched in
+   behaviour, and resolves positions from `Spread`/`SpreadPosition`.
+
+Do not implement both at once: the tests of the in-flight slice would be rewritten twice.
+
+## Goal
+
+After this card:
+
+- The 78 cards live in `DeckCard`, seeded from `data/deck.json`, and are editable in the admin.
+- The five spreads live in `Spread` + `SpreadPosition`; positions, labels, order and question slot
+  are editable.
+- Each `Product` points at its `Spread`; the free sample is a `Spread` flagged `is_sample`.
+- `deck.draw` reads the database and can draw one question's positions or the whole spread.
+- `manage.py deck`, `manage.py draw` and `manage.py chat` work against the database.
+- `data/deck.json` is only a fixture/seed source; it is no longer read at runtime.
+
+## Approved decisions
+
+- One deck only; no `Deck` model.
+- Keywords are two text fields separated by commas, not raw JSON.
+- The sample is a `Spread` with `is_sample=True` (partial unique constraint).
+- `Product.cards_main` and `Product.cards_other` are dropped; `SpreadPosition` is the only source
+  of truth for card counts.
+- Cards and spreads are deactivated (`active=False`), never deleted from the admin.
+- Initial content arrives through a data migration; `seed_deck` exists for manual reimport/reset
+  and is never run on every deploy.
+- No draw simulator in the admin.
+- Written plan first; implementation after approval.
+
+## Out of scope
+
+- Reading delivery (`Job.DELIVER`), prompts, Lectora, OpenRouter and the worker.
+- Several decks, card images, rich text, version rollback, bulk multi-field editing.
+- Behavioural policy (24 h window, sample once, debounce, business hours) stays in code.
+- `Reading` schema and the shape of `Reading.cards` (`{id, name, position, reversed}`).
+
+## Data model
+
+Constants `SUITS`, `RANKS` and `LEANS` move to `core/constants.py` (or to the model module) because
+`core/services/deck.py` will import `core.models`; keeping them in `deck.py` would create a cycle.
+Admin-visible labels stay Spanish; identifiers and docstrings stay English.
+
+### DeckCard
+
+| Field | Type | Notes |
+|---|---|---|
+| `slug` | `SlugField(unique=True)` | Immutable after create; `Reading.cards` stores it |
+| `name` | `CharField(80)` | Spanish public name |
+| `arcana` | `CharField(choices)` | `mayor` / `menor` |
+| `suit` | `CharField(choices, blank=True)` | Only minors |
+| `rank` | `CharField(choices, blank=True)` | Only minors |
+| `number` | `PositiveSmallIntegerField(null=True)` | Only majors, 0–21 |
+| `keywords` | `TextField(blank=True)` | Comma-separated |
+| `reversed_keywords` | `TextField(blank=True)` | Comma-separated |
+| `meaning` | `TextField()` | Upright text |
+| `reversed_meaning` | `TextField()` | Reversed text |
+| `lean` | `CharField(choices)` | `si` / `no` / `depende` |
+| `reversed_lean` | `CharField(choices)` | `si` / `no` / `depende` |
+| `active` | `BooleanField(default=True)` | Soft delete |
+
+- `clean()` enforces the coherence the JSON validator enforces today: major with number 0–21 and no
+  suit/rank; minor with suit and rank and no number; non-empty text fields; leans in `LEANS`.
+- `CheckConstraint` for `arcana` and for both leans; cross-field coherence stays in `clean()`.
+- Helper `keyword_list` / `reversed_keyword_list` split on commas, trim and drop empties.
+- No `ArrayField`: the suite runs on SQLite.
+
+### Spread
+
+| Field | Type | Notes |
+|---|---|---|
+| `slug` | `SlugField(unique=True)` | `muestra`, `sino`, `consulta`, `larga`, `amor` |
+| `name` | `CharField(80)` | Spanish |
+| `description` | `TextField(blank=True)` | Optional operator note |
+| `is_sample` | `BooleanField(default=False)` | Partial unique: at most one |
+| `active` | `BooleanField(default=True)` | Soft delete |
+
+`clean()`: a sample has exactly one position in slot 1; a spread cannot mix slot 0 with slot ≥1;
+question slots are contiguous from 1 (a narrative spread has every position in slot 0).
+
+### SpreadPosition
+
+| Field | Type | Notes |
+|---|---|---|
+| `spread` | `FK(Spread, related_name="positions", on_delete=CASCADE)` | |
+| `order` | `PositiveSmallIntegerField()` | 1..N |
+| `label` | `CharField(80)` | `pasado`, `La otra persona`, … |
+| `question_index` | `PositiveSmallIntegerField()` | `0` narrative; `1..N` questions |
+
+`unique_together = [("spread", "order")]`. Labels are snapshotted into `Reading.cards`, so renaming
+one never rewrites history.
+
+### Product
+
+- Add `spread = FK(Spread, null=True, blank=True, on_delete=PROTECT)`.
+- `clean()`: every active product needs a spread; for `kind="questions"`/`"binary"`,
+  `questions == max(question_index)`; for `kind="narrative"`, `questions == 0` and every position is
+  slot 0. This is what keeps `Product.questions` and the layout from drifting apart.
+- Drop `cards_main` and `cards_other`.
+
+### Reading
+
+No change. `cards` already stores `{id, name, position, reversed}`; the position label is the
+snapshot. No FK to `Spread` in v1.
+
+## Admin
+
+All admins inherit `project.admin_base.ModelAdminUnfoldBase`; new strings go to Spanish labels and,
+if they are Unfold-only, to `locale/es/LC_MESSAGES/django.po` + `compilemessages`.
+
+- `DeckCardAdmin`: list `name`, `arcana`, `suit`, `rank`, `active`; filters `arcana`, `suit`,
+  `active`; search `name`, `slug`; `slug` readonly on change; delete disabled
+  (`has_delete_permission → False`); actions “Desactivar” / “Reactivar”; fieldsets by arcana;
+  help text explaining that the slug never changes.
+- `SpreadAdmin`: list `name`, `is_sample`, `active`, position count; inline `SpreadPositionInline`
+  (tabular, `ordering = ("order",)`, `extra = 0`); delete disabled; actions to activate/deactivate.
+- `ProductAdmin`: add `spread` to the form, `list_select_related = ("agent", "spread")`, filter by
+  spread.
+- Sidebar: new section “Mazo” with “Cartas” and “Tiradas”. `Producto` stays under “Configuración”.
+- No simulator, no drag-and-drop; order is an integer.
+
+## Service refactor
+
+`core/services/deck.py` keeps its public surface where possible:
+
+- `_catalog()` queries `DeckCard.objects.filter(active=True)` and returns the same dict shape as
+  today (`name`, `keywords` as a list, `meaning`, `reversed_meaning`, `lean`, `reversed_lean`, …).
+  No cache: web and worker are separate processes, and 78 rows per draw is irrelevant at this
+  volume.
+- `load()` returns `_catalog()`; `card(slug)` looks up the catalog and raises `DeckError` if the
+  slug is missing or inactive.
+- `positions(spread, question_index=None)` returns the labels for a `Spread` or spread slug,
+  filtered by slot when `question_index` is given.
+- `draw(positions, rng=None, exclude=())` keeps the in-flight signature and behaviour: unique cards,
+  never from `exclude`, `DeckError` if there are not enough cards left.
+- Add `draw_spread(spread, question_index=None, exclude=(), rng=None)` as the convenience used by
+  `chat` and, later, by the delivery job.
+- `SHAPES` is removed from `deck.py`; `manage.py draw --shape` resolves an active `Spread` by slug.
+- `DeckError` remains the only config/data error. An empty deck raises a clear message pointing to
+  the data migration.
+
+`core/services/reading.py` does not change: it still calls `deck.card(id)` per drawn card, now
+backed by the database. No AI-facing behaviour changes.
+
+`chat` lists active spreads instead of `catalog.SERVICES`; question count comes from the maximum
+slot, not from a constant.
+
+## Migrations and commands
+
+1. Schema migration: `DeckCard`, `Spread`, `SpreadPosition`, `Product.spread`; remove
+   `cards_main`/`cards_other`; constraints.
+2. Data migration: read `data/deck.json` and insert the 78 cards; insert the five spreads and their
+   positions from the current `SHAPES` (the migration owns that mapping; `SHAPES` may be removed
+   afterwards).
+3. `seed_deck`: idempotent upsert by slug, rebuilds positions per spread, never deletes cards,
+   reports created/updated counts. For manual reimport after content edits outside the admin.
+4. `check_deck`: validates the database (counts, coherence, spreads without positions, sample
+   uniqueness, orphan products). Usable in CI and from `start.sh` if desired, without writing.
+
+`start.sh` keeps running `makemigrations --check`; the two migrations are committed.
+
+## Tests
+
+- `DeckTests` / `DrawTests` move to `TestCase` with a `setUpTestData` that seeds the JSON through a
+  helper; `data/deck.json` remains the canonical fixture.
+- Model tests: invalid arcana/suit/rank/lean, major/minor coherence, duplicate order, two samples,
+  mixed slots, narrative with slot 1, question count mismatch on `Product`.
+- Service tests: draw by spread/question slot, `exclude`, not enough cards, inactive cards ignored,
+  unknown spread.
+- Admin smoke tests: registry, readonly slug, delete disabled, inline saves positions.
+- Command tests: `deck`, `draw --shape`, `chat --fake` against the database.
+- Django runner only; no pytest and no network.
+
+## Acceptance criteria
+
+- `migrate` leaves 78 cards, 5 spreads and their positions without manual steps.
+- Editing a meaning in the admin changes what `manage.py deck` prints and what a new draw sends to
+  the reading engine; an already delivered `Reading` is untouched.
+- Deactivating a card removes it from new draws; a reading that cites it still resolves.
+- `Product.questions` cannot disagree with its spread slots.
+- `chat --fake` runs the five services from the database.
+- The full suite passes with `venv/bin/python manage.py test`.
+
+## Risks
+
+- **In-flight branch**: `catalog.py` and the new `draw` signature are uncommitted. This plan depends
+  on that merge; implementing before it duplicates work.
+- **Immutable ids**: renaming a slug after readings exist breaks history. The admin makes it
+  readonly; the seed upserts by slug.
+- **Validation bypass**: `save()` does not call `full_clean()`. The admin does; the seed and any
+  script must call it explicitly, and DB constraints cover what can be expressed in SQL.
+- **Migrations in production**: the data migration reads `data/deck.json`, which the Dockerfile
+  copies; if the file is removed later, the migration stops working on a fresh database.
+- **N+1**: `reading.build_messages` calls `deck.card` once per card; acceptable (≤ 7 queries), but
+  load the catalog once if it ever shows up in a profile.
+
+## Estimate
+
+| Task | Time |
+|---|---|
+| Models, constants move, constraints, schema migration | 3 h |
+| Admin (3 registrations, inline, sidebar, Spanish) | 4 h |
+| Service refactor (`load`, `card`, `positions`, `draw_spread`) | 3 h |
+| Data migration + `seed_deck` + `check_deck` | 3 h |
+| Tests new and migrated | 4 h |
+| **Total** | **~1,5–2 days** |
+
+## Implementation order
+
+1. Models + schema migration + admin (demoable with an empty deck).
+2. Data migration and seed commands; verify counts.
+3. Service refactor and console commands.
+4. Test migration, `check_deck`, docs.
+
+Each step leaves the suite green; steps 1 and 2 do not need the reading engine.
