@@ -15,8 +15,20 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Agent, Conversation, Job, Message, Product, Reading
-from core.services import catalog, deck, gowa, llm, reading
+from core.constants import LEANS, RANKS, SUITS, TOTAL_CARDS
+from core.management.commands import seed_deck
+from core.models import (
+    Agent,
+    Conversation,
+    DeckCard,
+    Job,
+    Message,
+    Product,
+    Reading,
+    Spread,
+    SpreadPosition,
+)
+from core.services import deck, gowa, llm, reading
 from core.services.queue import next_run_at
 
 SECRET = "test-secret"
@@ -393,6 +405,331 @@ class AgentVersionTests(TestCase):
         self.assertEqual(list(agent.versions.values_list("prompt", flat=True)), ["v2", "v1"])
 
 
+class DeckModelTests(TestCase):
+    def card(self, **overrides):
+        data = {
+            "slug": "qa-mayor-00",
+            "name": "El Loco",
+            "arcana": "mayor",
+            "number": 0,
+            "keywords": "comienzo, libertad",
+            "reversed_keywords": "miedo",
+            "meaning": "Un comienzo.",
+            "reversed_meaning": "Un aviso.",
+            "lean": "depende",
+            "reversed_lean": "no",
+        }
+        data.update(overrides)
+        return DeckCard(**data)
+
+    def spread(self, slug="qa-consulta", kind="questions", **overrides):
+        return Spread.objects.create(slug=slug, name=slug.title(), kind=kind, **overrides)
+
+    def test_major_and_minor_are_coherent(self):
+        self.card().full_clean()
+        minor = self.card(
+            slug="qa-copas-01", name="As de Copas", arcana="menor", number=None,
+            suit="copas", rank="01",
+        )
+        minor.full_clean()
+
+    def test_major_needs_a_number_and_no_suit_or_rank(self):
+        from django.core.exceptions import ValidationError
+
+        for overrides in (
+            {"number": None},
+            {"number": 22},
+            {"suit": "copas"},
+            {"rank": "01"},
+            {"arcana": "otro"},
+        ):
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(ValidationError):
+                    self.card(**overrides).full_clean()
+
+    def test_minor_needs_suit_and_rank_and_no_number(self):
+        from django.core.exceptions import ValidationError
+
+        minor = {
+            "slug": "qa-copas-01", "name": "As de Copas", "arcana": "menor",
+            "suit": "copas", "rank": "01", "number": None,
+        }
+        self.card(**minor).full_clean()
+        for overrides in (
+            {"number": 1},
+            {"suit": ""},
+            {"rank": "as"},
+        ):
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(ValidationError):
+                    self.card(**{**minor, **overrides}).full_clean()
+
+    def test_lean_must_be_in_the_closed_set(self):
+        from django.core.exceptions import ValidationError
+
+        for overrides in ({"lean": "quizá"}, {"reversed_lean": ""}):
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(ValidationError):
+                    self.card(**overrides).full_clean()
+
+    def test_empty_text_is_rejected(self):
+        from django.core.exceptions import ValidationError
+
+        for field in ("name", "meaning", "reversed_meaning"):
+            with self.subTest(field=field):
+                with self.assertRaises(ValidationError):
+                    self.card(**{field: "  "}).full_clean()
+
+    def test_keywords_split_on_commas(self):
+        card = self.card(keywords=" comienzo , libertad,, fe ", reversed_keywords="")
+        self.assertEqual(card.keyword_list, ["comienzo", "libertad", "fe"])
+        self.assertEqual(card.reversed_keyword_list, [])
+
+    def test_dead_card_counts_are_gone(self):
+        fields = {field.name for field in Product._meta.get_fields()}
+        self.assertNotIn("cards_main", fields)
+        self.assertNotIn("cards_other", fields)
+        self.assertIn("spread", fields)
+
+    def test_a_spread_without_positions(self):
+        from django.core.exceptions import ValidationError
+
+        spread = self.spread(slug="qa-vacia")
+        with self.assertRaises(ValidationError):
+            spread.full_clean()
+
+        Spread.objects.filter(pk=spread.pk).update(active=False)
+        spread.refresh_from_db()
+        spread.full_clean()
+
+    def test_spread_rejects_mixed_slots(self):
+        from django.core.exceptions import ValidationError
+
+        spread = self.spread()
+        SpreadPosition.objects.create(spread=spread, order=1, label="pasado", question_index=0)
+        SpreadPosition.objects.create(spread=spread, order=2, label="respuesta", question_index=1)
+        with self.assertRaises(ValidationError):
+            spread.full_clean()
+
+    def test_spread_question_slots_are_contiguous(self):
+        from django.core.exceptions import ValidationError
+
+        spread = self.spread()
+        SpreadPosition.objects.create(spread=spread, order=1, label="pasado", question_index=1)
+        SpreadPosition.objects.create(spread=spread, order=2, label="respuesta", question_index=3)
+        with self.assertRaises(ValidationError):
+            spread.full_clean()
+
+        SpreadPosition.objects.filter(spread=spread, order=2).update(question_index=2)
+        spread.full_clean()
+
+    def test_narrative_has_no_questions(self):
+        from django.core.exceptions import ValidationError
+
+        spread = self.spread(slug="qa-amor", kind="narrative")
+        SpreadPosition.objects.create(spread=spread, order=1, label="El vínculo", question_index=1)
+        with self.assertRaises(ValidationError):
+            spread.full_clean()
+
+        SpreadPosition.objects.filter(spread=spread).update(question_index=0)
+        spread.full_clean()
+
+    def test_questions_spread_needs_slots(self):
+        from django.core.exceptions import ValidationError
+
+        spread = self.spread()
+        SpreadPosition.objects.create(spread=spread, order=1, label="El vínculo", question_index=0)
+        with self.assertRaises(ValidationError):
+            spread.full_clean()
+
+    def test_sample_is_one_position_in_slot_one(self):
+        from django.core.exceptions import ValidationError
+
+        Spread.objects.filter(is_sample=True).update(is_sample=False)
+        sample = self.spread(slug="qa-muestra", is_sample=True)
+        SpreadPosition.objects.create(spread=sample, order=1, label="la situación", question_index=1)
+        sample.full_clean()
+
+        SpreadPosition.objects.create(spread=sample, order=2, label="respuesta", question_index=1)
+        with self.assertRaises(ValidationError):
+            sample.full_clean()
+
+    def test_sample_must_ask_questions(self):
+        from django.core.exceptions import ValidationError
+
+        sample = Spread(
+            slug="qa-muestra", name="Muestra", kind="binary", is_sample=True
+        )
+        with self.assertRaises(ValidationError):
+            sample.full_clean()
+
+    def test_only_one_sample_spread(self):
+        from django.db import IntegrityError, transaction
+
+        self.assertEqual(Spread.objects.filter(is_sample=True).count(), 1)
+        with transaction.atomic():
+            with self.assertRaises(IntegrityError):
+                Spread.objects.create(
+                    slug="qa-otra", name="Otra", kind="questions", is_sample=True
+                )
+
+    def test_position_order_is_unique_per_spread(self):
+        from django.db import IntegrityError, transaction
+
+        spread = self.spread()
+        SpreadPosition.objects.create(spread=spread, order=1, label="pasado", question_index=1)
+        with transaction.atomic():
+            with self.assertRaises(IntegrityError):
+                SpreadPosition.objects.create(
+                    spread=spread, order=1, label="futuro", question_index=2
+                )
+
+
+class DeckAdminTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        get_user_model().objects.create_superuser(
+            "admin", "admin@example.com", "test-pass-123"
+        )
+        self.client.force_login(get_user_model().objects.get(username="admin"))
+
+    def test_cards_and_spreads_are_in_the_sidebar(self):
+        from django.contrib import admin
+
+        html = self.client.get("/admin/").content.decode()
+        for text in ("Mazo", "Cartas", "Tiradas"):
+            self.assertIn(text, html)
+        for model in (DeckCard, Spread):
+            self.assertIn(model, admin.site._registry)
+            label = f"{model._meta.app_label}_{model._meta.model_name}"
+            self.assertEqual(
+                self.client.get(reverse(f"admin:{label}_changelist")).status_code, 200
+            )
+            self.assertEqual(
+                self.client.get(reverse(f"admin:{label}_add")).status_code, 200
+            )
+
+    def test_card_changelist_lists_the_seeded_deck(self):
+        response = self.client.get(reverse("admin:core_deckcard_changelist"))
+
+        self.assertContains(response, "El Loco")
+        self.assertContains(response, "Arcano mayor")
+
+    def test_delete_is_disabled(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/admin/")
+        self.assertFalse(admin.site._registry[DeckCard].has_delete_permission(request))
+        self.assertFalse(admin.site._registry[Spread].has_delete_permission(request))
+
+    def test_slug_is_readonly_only_on_change(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/admin/")
+        model_admin = admin.site._registry[DeckCard]
+        card = DeckCard.objects.get(slug="mayor-00-loco")
+        self.assertEqual(model_admin.get_readonly_fields(request), ())
+        self.assertEqual(model_admin.get_readonly_fields(request, card), ("slug",))
+
+        html = self.client.get(
+            reverse("admin:core_deckcard_change", args=[card.pk])
+        ).content.decode()
+        self.assertNotIn('name="slug"', html)
+
+    def test_spread_slug_is_readonly_only_on_change(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/admin/")
+        model_admin = admin.site._registry[Spread]
+        spread = Spread.objects.get(slug="sino")
+        self.assertEqual(model_admin.get_readonly_fields(request), ())
+        self.assertEqual(model_admin.get_readonly_fields(request, spread), ("slug",))
+
+        html = self.client.get(
+            reverse("admin:core_spread_change", args=[spread.pk])
+        ).content.decode()
+        self.assertNotIn('name="slug"', html)
+
+    def test_card_actions_toggle_active(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/admin/")
+        model_admin = admin.site._registry[DeckCard]
+        cards = DeckCard.objects.filter(slug="mayor-00-loco")
+
+        model_admin.deactivate(request, cards)
+        self.assertFalse(DeckCard.objects.get(slug="mayor-00-loco").active)
+        model_admin.reactivate(request, cards)
+        self.assertTrue(DeckCard.objects.get(slug="mayor-00-loco").active)
+
+    def test_spread_list_shows_the_position_count(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/admin/")
+        model_admin = admin.site._registry[Spread]
+        queryset = model_admin.get_queryset(request)
+        spread = queryset.get(slug="consulta")
+
+        self.assertEqual(model_admin.position_count(spread), 5)
+
+    def post_spread(self, positions, **overrides):
+        data = {
+            "slug": "qa-tirada",
+            "name": "QA",
+            "kind": "questions",
+            "description": "",
+            "active": "on",
+            "positions-TOTAL_FORMS": str(len(positions)),
+            "positions-INITIAL_FORMS": "0",
+            "positions-MIN_NUM_FORMS": "0",
+            "positions-MAX_NUM_FORMS": "1000",
+            "_save": "",
+        }
+        for index, (label, question_index) in enumerate(positions):
+            data[f"positions-{index}-order"] = str(index + 1)
+            data[f"positions-{index}-label"] = label
+            data[f"positions-{index}-question_index"] = str(question_index)
+        data.update(overrides)
+        return self.client.post(reverse("admin:core_spread_add"), data)
+
+    def test_inline_saves_the_positions(self):
+        response = self.post_spread([("pasado", 1), ("respuesta", 2)])
+
+        self.assertEqual(response.status_code, 302)
+        spread = Spread.objects.get(slug="qa-tirada")
+        self.assertEqual(
+            list(spread.positions.values_list("order", "label", "question_index")),
+            [(1, "pasado", 1), (2, "respuesta", 2)],
+        )
+
+    def test_inline_refuses_a_mixed_layout(self):
+        response = self.post_spread([("pasado", 0), ("respuesta", 1)])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Spread.objects.filter(slug="qa-tirada").exists())
+        self.assertContains(response, "no mezcla la narrativa con las preguntas")
+
+    def test_inline_refuses_a_narrative_with_a_question_slot(self):
+        response = self.post_spread([("El vínculo", 1)], kind="narrative")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Spread.objects.filter(slug="qa-tirada").exists())
+        self.assertContains(response, "Una tirada narrativa no tiene preguntas")
+
+    def test_inline_refuses_an_empty_active_spread(self):
+        response = self.post_spread([])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Spread.objects.filter(slug="qa-tirada").exists())
+        self.assertContains(response, "al menos una posición")
+
+
 class AdminTests(TestCase):
     def setUp(self):
         from django.contrib.auth import get_user_model
@@ -506,6 +843,7 @@ class AdminTests(TestCase):
         agent = Agent.objects.create(
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
+        spread = Spread.objects.get(slug="consulta")
 
         response = self.client.post(
             reverse("admin:core_product_add"),
@@ -514,9 +852,8 @@ class AdminTests(TestCase):
                 "slug": "qa",
                 "name": "QA",
                 "kind": "questions",
-                "questions": 1,
-                "cards_main": 1,
-                "cards_other": 1,
+                "spread": spread.pk,
+                "questions": 3,
                 "price": "99.00",
                 "pay_link": "",
                 "intake": "[]",
@@ -596,6 +933,93 @@ class AdminFilterTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
+
+class ProductSpreadTests(TestCase):
+    def setUp(self):
+        self.agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+        self.consulta = Spread.objects.get(slug="consulta")
+
+    def product(self, **overrides):
+        data = {
+            "agent": self.agent,
+            "slug": "consulta",
+            "name": "Consulta",
+            "kind": "questions",
+            "questions": 3,
+            "spread": self.consulta,
+            "price": "199",
+        }
+        data.update(overrides)
+        return Product(**data)
+
+    def test_a_matching_spread_passes(self):
+        self.product().full_clean()
+
+    def test_an_active_product_needs_a_spread(self):
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            self.product(spread=None).full_clean()
+        self.product(spread=None, active=False).full_clean()
+
+    def test_kind_must_match_the_spread(self):
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            self.product(kind="binary").full_clean()
+        with self.assertRaises(ValidationError):
+            self.product(kind="narrative", questions=0).full_clean()
+
+    def test_questions_must_match_the_slots(self):
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            self.product(questions=2).full_clean()
+        self.product(questions=3).full_clean()
+
+        sino = Spread.objects.get(slug="sino")
+        self.product(spread=sino, kind="binary", questions=3).full_clean()
+        with self.assertRaises(ValidationError):
+            self.product(spread=sino, kind="binary", questions=2).full_clean()
+
+    def test_a_narrative_product_has_no_questions(self):
+        from django.core.exceptions import ValidationError
+
+        amor = Spread.objects.get(slug="amor")
+        self.product(spread=amor, kind="narrative", questions=0).full_clean()
+        with self.assertRaises(ValidationError):
+            self.product(spread=amor, kind="narrative", questions=1).full_clean()
+
+    def test_admin_refuses_a_product_without_a_spread(self):
+        from django.contrib.auth import get_user_model
+
+        get_user_model().objects.create_superuser(
+            "admin", "admin@example.com", "test-pass-123"
+        )
+        self.client.force_login(get_user_model().objects.get(username="admin"))
+
+        response = self.client.post(
+            reverse("admin:core_product_add"),
+            {
+                "agent": self.agent.pk,
+                "slug": "qa",
+                "name": "QA",
+                "kind": "questions",
+                "questions": 1,
+                "price": "99.00",
+                "pay_link": "",
+                "intake": "[]",
+                "active": "on",
+                "_save": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Product.objects.filter(slug="qa").exists())
+        self.assertContains(response, "necesita una tirada")
 
 
 class ModelInvariantTests(TestCase):
@@ -809,6 +1233,8 @@ class ScheduleTests(TestCase):
 
 
 class DeckTests(TestCase):
+    """The fixture stays the canonical deck even after the DB takes over."""
+
     def test_rejects_a_malformed_card(self):
         card = {
             "name": "As de Copas",
@@ -824,11 +1250,11 @@ class DeckTests(TestCase):
             "other_meaning": "algo que llega",
             "other_reversed_meaning": "algo que se traba",
         }
-        with self.assertRaises(deck.DeckError):
-            deck._validate_card("copas-01", card)
+        with self.assertRaises(seed_deck.SeedError):
+            seed_deck.validate_card("copas-01", card)
 
     def test_majors_are_complete(self):
-        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        data = seed_deck.load_fixture()
         majors = {
             card_id: card
             for card_id, card in data.items()
@@ -839,17 +1265,17 @@ class DeckTests(TestCase):
             sorted(card["number"] for card in majors.values()), list(range(22))
         )
         for card_id, card in majors.items():
-            deck._validate_card(card_id, card)
+            seed_deck.validate_card(card_id, card)
 
     def test_minors_are_14_per_suit(self):
-        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        data = seed_deck.load_fixture()
         minors = {
             card_id: card
             for card_id, card in data.items()
             if card.get("arcana") == "menor"
         }
         self.assertEqual(len(minors), 56)
-        for suit in deck.SUITS:
+        for suit in SUITS:
             cards = {
                 card_id: card
                 for card_id, card in minors.items()
@@ -858,20 +1284,20 @@ class DeckTests(TestCase):
             self.assertEqual(len(cards), 14, suit)
             self.assertEqual(
                 sorted(card["rank"] for card in cards.values()),
-                sorted(deck.RANKS),
+                sorted(RANKS),
             )
         for card_id, card in minors.items():
-            deck._validate_card(card_id, card)
+            seed_deck.validate_card(card_id, card)
 
     def test_lean_is_in_the_closed_set(self):
-        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        data = seed_deck.load_fixture()
         for card_id, card in data.items():
-            self.assertIn(card["lean"], deck.LEANS, card_id)
-            self.assertIn(card["reversed_lean"], deck.LEANS, card_id)
+            self.assertIn(card["lean"], LEANS, card_id)
+            self.assertIn(card["reversed_lean"], LEANS, card_id)
 
     def test_every_card_has_third_person(self):
         claims = ("siente", "piensa", "quiere", "esconde", "miente", "hará")
-        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        data = seed_deck.load_fixture()
         for card_id, card in data.items():
             for field in ("other_meaning", "other_reversed_meaning"):
                 text = card[field].strip()
@@ -898,7 +1324,7 @@ class DeckTests(TestCase):
             "usa para controlar",
             "mueve los hilos",
         )
-        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        data = seed_deck.load_fixture()
         for card_id, card in data.items():
             for field in ("meaning", "reversed_meaning"):
                 text = card[field].lower()
@@ -906,13 +1332,13 @@ class DeckTests(TestCase):
                     self.assertNotIn(claim, text, f"{card_id} {field}: {claim}")
 
     def test_keywords_are_three(self):
-        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        data = seed_deck.load_fixture()
         for card_id, card in data.items():
             for field in ("keywords", "reversed_keywords"):
                 self.assertEqual(len(card[field]), 3, f"{card_id} {field}")
 
     def test_sentence_count(self):
-        data = json.loads(deck.DECK_PATH.read_text(encoding="utf-8"))
+        data = seed_deck.load_fixture()
         for card_id, card in data.items():
             for field in ("meaning", "reversed_meaning"):
                 sentences = [
@@ -923,7 +1349,7 @@ class DeckTests(TestCase):
                 self.assertIn(len(sentences), (2, 3), f"{card_id} {field}")
 
     def test_rejects_a_duplicated_card_id(self):
-        text = deck.DECK_PATH.read_text(encoding="utf-8")
+        text = seed_deck.FIXTURE_PATH.read_text(encoding="utf-8")
         duplicate = (
             ',\n  "mayor-00-loco": {"name": "Duplicado", "arcana": "mayor", '
             '"number": 0, "keywords": ["x"], "meaning": "x", '
@@ -935,23 +1361,125 @@ class DeckTests(TestCase):
             handle.write(text[:-2] + duplicate)
             name = handle.name
         self.addCleanup(Path(name).unlink)
-        with patch.object(deck, "DECK_PATH", Path(name)):
-            with self.assertRaises(deck.DeckError):
-                deck.load()
+        with self.assertRaises(seed_deck.SeedError):
+            seed_deck.load_fixture(Path(name))
 
 
-class CatalogTests(TestCase):
-    def test_five_services_match_the_plan(self):
-        specs = {
-            slug: (
-                service.kind,
-                service.questions,
-                sum(len(draw) for draw in service.draws),
+class DeckSeedTests(TestCase):
+    def seed(self, force=False):
+        out = StringIO()
+        call_command("seed_deck", force=force, stdout=out)
+        return out.getvalue()
+
+    def wipe(self):
+        Spread.objects.all().delete()
+        DeckCard.objects.all().delete()
+
+    def test_seed_creates_the_deck_and_the_spreads(self):
+        self.wipe()
+        output = self.seed()
+
+        self.assertIn("78", output)
+        self.assertEqual(DeckCard.objects.count(), 78)
+        self.assertEqual(DeckCard.objects.filter(arcana="mayor").count(), 22)
+        self.assertEqual(Spread.objects.count(), 5)
+        self.assertEqual(Spread.objects.get(is_sample=True).slug, "muestra")
+
+        layouts = {
+            spread.slug: (
+                spread.kind,
+                [
+                    (position.order, position.label, position.question_index)
+                    for position in spread.positions.all()
+                ],
             )
-            for slug, service in catalog.SERVICES.items()
+            for spread in Spread.objects.all()
         }
         self.assertEqual(
-            specs,
+            {slug: (kind, len(positions)) for slug, (kind, positions) in layouts.items()},
+            {
+                "muestra": ("questions", 1),
+                "sino": ("binary", 3),
+                "consulta": ("questions", 5),
+                "larga": ("questions", 7),
+                "amor": ("narrative", 6),
+            },
+        )
+        self.assertEqual(
+            layouts["consulta"][1],
+            [
+                (1, "pasado", 1),
+                (2, "presente", 1),
+                (3, "futuro", 1),
+                (4, "respuesta", 2),
+                (5, "respuesta", 3),
+            ],
+        )
+        self.assertEqual(
+            layouts["muestra"][1], [(1, "la situación", 1)]
+        )
+        self.assertEqual(
+            [slot for _, _, slot in layouts["amor"][1]], [0] * 6
+        )
+        for spread in Spread.objects.all():
+            spread.full_clean()
+
+    def test_seed_is_idempotent(self):
+        output = self.seed()
+
+        self.assertIn("cartas: 0 nuevas, 0 actualizadas", output)
+        self.assertIn("tiradas: 0 nuevas, 0 actualizadas", output)
+        self.assertEqual(DeckCard.objects.count(), 78)
+        self.assertEqual(Spread.objects.count(), 5)
+        self.assertEqual(SpreadPosition.objects.count(), 22)
+
+    def test_seed_keeps_edited_content(self):
+        DeckCard.objects.filter(slug="mayor-00-loco").update(name="El Loco editado")
+
+        output = self.seed()
+
+        self.assertIn("cartas: 0 nuevas, 0 actualizadas", output)
+        self.assertEqual(
+            DeckCard.objects.get(slug="mayor-00-loco").name, "El Loco editado"
+        )
+
+    def test_force_overwrites_the_rows_and_the_layout(self):
+        DeckCard.objects.filter(slug="mayor-00-loco").update(
+            name="Editado", active=False
+        )
+        spread = Spread.objects.get(slug="consulta")
+        spread.positions.filter(order=1).update(label="ayer")
+
+        output = self.seed(force=True)
+
+        self.assertIn("cartas: 0 nuevas, 78 actualizadas", output)
+        card = DeckCard.objects.get(slug="mayor-00-loco")
+        self.assertEqual(card.name, "El Loco")
+        self.assertTrue(card.active)
+        spread.refresh_from_db()
+        self.assertEqual(spread.positions.count(), 5)
+        self.assertEqual(spread.positions.get(order=1).label, "pasado")
+
+    def test_seed_counts_match_the_fixture(self):
+        fixture = seed_deck.load_fixture()
+
+        self.assertEqual(len(fixture), 78)
+        self.assertEqual(
+            DeckCard.objects.filter(slug__in=fixture).count(), 78
+        )
+
+    def test_seeded_spreads_match_the_plan(self):
+        specs = {
+            spread.slug: (
+                spread.kind,
+                spread.question_count(),
+                [(position.label, position.question_index) for position in spread.positions.all()],
+            )
+            for spread in Spread.objects.all()
+        }
+
+        self.assertEqual(
+            {slug: (kind, questions, len(positions)) for slug, (kind, questions, positions) in specs.items()},
             {
                 "muestra": ("questions", 1, 1),
                 "sino": ("binary", 3, 3),
@@ -961,48 +1489,65 @@ class CatalogTests(TestCase):
             },
         )
         self.assertEqual(
-            [len(draw) for draw in catalog.SERVICES["sino"].draws], [1, 1, 1]
+            [label for label, _ in specs["consulta"][2]],
+            ["pasado", "presente", "futuro", "respuesta", "respuesta"],
         )
         self.assertEqual(
-            [len(draw) for draw in catalog.SERVICES["consulta"].draws], [3, 1, 1]
+            [slot for _, slot in specs["sino"][2]], [1, 2, 3]
         )
         self.assertEqual(
-            [len(draw) for draw in catalog.SERVICES["larga"].draws],
-            [3, 1, 1, 1, 1],
+            [slot for _, slot in specs["amor"][2]], [0, 0, 0, 0, 0, 0]
         )
-        for slug, service in catalog.SERVICES.items():
-            positions = [position for draw in service.draws for position in draw]
-            self.assertEqual(positions, deck.SHAPES[slug])
 
 
 class DrawTests(TestCase):
-    def test_each_shape_draws_unique_cards_with_positions_and_orientation(self):
-        self.assertEqual(
-            {shape: len(positions) for shape, positions in deck.SHAPES.items()},
-            {"muestra": 1, "sino": 3, "consulta": 5, "larga": 7, "amor": 6},
-        )
+    def test_each_spread_draws_unique_cards_with_positions_and_orientation(self):
+        expected = {"muestra": 1, "sino": 3, "consulta": 5, "larga": 7, "amor": 6}
         catalog = deck.load()
         rng = random.Random(7)
-        for shape, positions in deck.SHAPES.items():
-            drawn = deck.draw(shape, rng)
-            self.assertEqual([card["position"] for card in drawn], positions)
-            ids = [card["id"] for card in drawn]
-            self.assertEqual(len(ids), len(set(ids)))
-            for card in drawn:
-                self.assertIn(card["id"], catalog)
-                self.assertIsInstance(card["reversed"], bool)
+        for slug, size in expected.items():
+            with self.subTest(spread=slug):
+                drawn = deck.draw(slug, rng)
+                self.assertEqual(len(drawn), size)
+                self.assertEqual(
+                    [card["position"] for card in drawn], deck.positions(slug)
+                )
+                ids = [card["id"] for card in drawn]
+                self.assertEqual(len(ids), len(set(ids)))
+                for card in drawn:
+                    self.assertIn(card["id"], catalog)
+                    self.assertIsInstance(card["reversed"], bool)
         first = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
         second = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
         self.assertEqual(first, second)
 
-    def test_draw_accepts_positions(self):
+    def test_draw_fills_one_question_slot(self):
+        drawn = deck.draw_spread("consulta", 1, rng=random.Random(7))
+        self.assertEqual(
+            [card["position"] for card in drawn], ["pasado", "presente", "futuro"]
+        )
+
+        spread = Spread.objects.get(slug="consulta")
+        drawn = deck.draw_spread(spread, 2, rng=random.Random(7))
+        self.assertEqual([card["position"] for card in drawn], ["respuesta"])
+        with self.assertRaises(deck.DeckError):
+            deck.draw_spread(spread, 4, rng=random.Random(7))
+
+    def test_narrative_spread_is_one_slot_with_six_positions(self):
+        drawn = deck.draw_spread("amor", rng=random.Random(7))
+
+        self.assertEqual(len(drawn), 6)
+        self.assertEqual([card["position"] for card in drawn], deck.positions("amor"))
+        self.assertEqual(deck.positions("amor", 0), deck.positions("amor"))
+
+    def test_draw_accepts_a_position_list(self):
         drawn = deck.draw(["pasado", "presente", "futuro"], random.Random(7))
         self.assertEqual(
             [card["position"] for card in drawn], ["pasado", "presente", "futuro"]
         )
         self.assertEqual(len({card["id"] for card in drawn}), 3)
         with self.assertRaises(deck.DeckError):
-            deck.draw(["pasado"] * (deck.TOTAL_CARDS + 1), random.Random(7))
+            deck.draw(["pasado"] * (TOTAL_CARDS + 1), random.Random(7))
 
     def test_draw_excludes_used_cards(self):
         first = deck.draw(["pasado", "presente"], random.Random(7))
@@ -1011,6 +1556,53 @@ class DrawTests(TestCase):
         self.assertFalse(used & {card["id"] for card in second})
         with self.assertRaises(deck.DeckError):
             deck.draw(["pasado"], random.Random(7), exclude=set(deck.load()))
+
+    def test_inactive_cards_never_draw(self):
+        DeckCard.objects.filter(slug="mayor-00-loco").update(active=False)
+
+        self.assertNotIn("mayor-00-loco", deck.load())
+        with self.assertRaises(deck.DeckError):
+            deck.card("mayor-00-loco")
+        drawn = deck.draw_spread("larga", rng=random.Random(7))
+        self.assertNotIn("mayor-00-loco", {card["id"] for card in drawn})
+
+    def test_a_stored_reading_citing_an_inactive_card_still_resolves(self):
+        agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+        conversation = Conversation.objects.create(
+            agent=agent, phone="5215512345678"
+        )
+        cards = [
+            {
+                "id": "mayor-00-loco",
+                "name": "El Loco",
+                "position": "la situación",
+                "reversed": False,
+            }
+        ]
+        stored = Reading.objects.create(conversation=conversation, cards=cards)
+
+        DeckCard.objects.filter(slug="mayor-00-loco").update(active=False)
+
+        stored.refresh_from_db()
+        self.assertEqual(stored.cards, cards)
+
+    def test_unknown_or_inactive_spread_is_a_deck_error(self):
+        with self.assertRaises(deck.DeckError):
+            deck.positions("no-existe")
+        with self.assertRaises(deck.DeckError):
+            deck.draw("no-existe", random.Random(7))
+
+        Spread.objects.filter(slug="sino").update(active=False)
+        with self.assertRaises(deck.DeckError):
+            deck.draw("sino", random.Random(7))
+
+    def test_empty_deck_says_how_to_fix_it(self):
+        DeckCard.objects.all().delete()
+
+        with self.assertRaisesMessage(deck.DeckError, "seed_deck"):
+            deck.load()
 
 
 class CommandTests(TestCase):
@@ -1038,6 +1630,79 @@ class CommandTests(TestCase):
         self.assertIn("Tú en la relación", first.getvalue())
         self.assertIn("Hacia dónde va", first.getvalue())
         self.assertIn("tendencia:", first.getvalue())
+
+
+class DeckCommandsTests(TestCase):
+    def test_check_deck_passes_on_the_seeded_database(self):
+        out = StringIO()
+
+        call_command("check_deck", stdout=out)
+
+        text = out.getvalue()
+        self.assertIn("78 cartas", text)
+        self.assertIn("5 tiradas", text)
+
+    def test_an_inactive_card_is_only_a_warning(self):
+        DeckCard.objects.filter(slug="mayor-00-loco").update(active=False)
+        out = StringIO()
+
+        call_command("check_deck", stdout=out)
+
+        self.assertIn("77 cartas activas", out.getvalue())
+
+    def test_a_missing_card_is_an_error(self):
+        from django.core.management.base import CommandError
+
+        DeckCard.objects.filter(slug="mayor-00-loco").delete()
+
+        with self.assertRaises(CommandError):
+            call_command("check_deck", stdout=StringIO(), stderr=StringIO())
+
+    def test_an_incoherent_card_is_an_error(self):
+        from django.core.management.base import CommandError
+
+        DeckCard.objects.filter(slug="mayor-00-loco").update(meaning="")
+        err = StringIO()
+
+        with self.assertRaises(CommandError):
+            call_command("check_deck", stdout=StringIO(), stderr=err)
+        self.assertIn("mayor-00-loco", err.getvalue())
+
+    def test_a_spread_without_positions_is_an_error(self):
+        from django.core.management.base import CommandError
+
+        Spread.objects.get(slug="consulta").positions.all().delete()
+
+        with self.assertRaises(CommandError):
+            call_command("check_deck", stdout=StringIO(), stderr=StringIO())
+
+    def test_a_missing_sample_is_an_error(self):
+        from django.core.management.base import CommandError
+
+        Spread.objects.filter(is_sample=True).update(is_sample=False)
+
+        with self.assertRaises(CommandError):
+            call_command("check_deck", stdout=StringIO(), stderr=StringIO())
+
+    def test_an_active_product_without_a_spread_is_an_error(self):
+        from django.core.management.base import CommandError
+
+        agent = Agent.objects.create(
+            slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
+        )
+        Product.objects.create(
+            agent=agent, slug="suelto", name="Suelto", questions=1, price="1"
+        )
+        err = StringIO()
+
+        with self.assertRaises(CommandError):
+            call_command("check_deck", stdout=StringIO(), stderr=err)
+        self.assertIn("suelto", err.getvalue())
+
+    def test_reading_cards_help_text_names_the_orientation(self):
+        help_text = Reading._meta.get_field("cards").help_text
+
+        self.assertIn("reversed", help_text)
 
 
 class LlmClientTests(TestCase):

@@ -14,8 +14,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--shape",
             default="muestra",
-            choices=sorted(deck.SHAPES),
-            help="Tirada a mostrar (por defecto muestra).",
+            help="Tirada activa a mostrar, por su identificador (por defecto muestra).",
         )
         parser.add_argument(
             "--seed",
