@@ -22,8 +22,8 @@ this file wins.
 | 8 | `ops-alerts` | 5 | Unstarted sessions and failed sends reach your phone |
 
 Cards 6, 7 and 8 are peers; 1 → 2 → 2b → 4 → 5 is a hard chain, with persona (3) in parallel.
-Card 2b (`deck-admin`) is proposed in `docs/records/plan-deck-admin.md`; it waits for the in-flight
-`reading-service-flows` slice to merge, because it replaces its code-level service catalog.
+Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `reading-service-flows`
+(#16484, merged in `6c95016`); see `docs/records/plan-deck-admin.md`.
 
 ## Decisions taken on 2026-12-05
 
@@ -68,7 +68,6 @@ Card 2b (`deck-admin`) is proposed in `docs/records/plan-deck-admin.md`; it wait
 
 ## Still open
 
-- Approve `deck-admin` as card 2b in the delivery order, after `reading-service-flows` merges.
 - Disclosure policy (plan §22.1) — decided at `agent-persona-crisis` p5.
 - Tarotista name and biography — `agent-persona-crisis` p3.
 - Crisis protocol text and resources — `agent-persona-crisis` p4.

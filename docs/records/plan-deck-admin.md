@@ -2,26 +2,24 @@
 
 Status: planned · 2026-12-05
 Card: #16493 `deck-admin`
-Depends on: `tarot-deck` (done) and `reading-service-flows` (#16484, in progress in the sibling
-worktree `../alexa-tarot-reading-service-flows`).
+Depends on: `tarot-deck` (done) and `reading-service-flows` (#16484, done and merged in `6c95016`).
 
 This plan moves the deck and the spread layout out of code and JSON into the database, so the
 operator can manage both from Django admin. It does **not** touch the AI integration: the reading
 engine keeps receiving cards and returning bubbles exactly as it does today.
 
-## Conflict to resolve first
+## Base already merged
 
-The sibling worktree `feat/reading-service-flows` adds `core/services/catalog.py`, an immutable
-`SERVICES` dict with the five services, their question count and their draws, and rewrites `chat`
-and `draw(positions, exclude=...)` on top of it. That work is not committed.
+`reading-service-flows` landed `core/services/catalog.py`, an immutable `SERVICES` dict with the
+five services, their question count and their draws, and rewrote `chat` and
+`draw(positions, exclude=...)` on top of it. The sibling worktree is gone.
 
-This card **replaces `catalog.py` with database rows**. Sequence:
+This card **replaces `catalog.py` with database rows**:
 
-1. Merge `reading-service-flows` first (it is the current head of the reading core).
-2. Then this card removes `catalog.py`, keeps `draw(positions, rng, exclude)` untouched in
-   behaviour, and resolves positions from `Spread`/`SpreadPosition`.
-
-Do not implement both at once: the tests of the in-flight slice would be rewritten twice.
+1. The five `Service` specs become five `Spread` rows with `SpreadPosition` slots.
+2. `catalog.py` is deleted; `chat` lists active spreads and keeps its per-service flow.
+3. `CatalogTests` is replaced by the spread/model tests; `DrawTests`,
+   `ChatCommandTests` and the LLM tests are ported without changing their behaviour.
 
 ## Goal
 
@@ -165,21 +163,23 @@ if they are Unfold-only, to `locale/es/LC_MESSAGES/django.po` + `compilemessages
   slug is missing or inactive.
 - `positions(spread, question_index=None)` returns the labels for a `Spread` or spread slug,
   filtered by slot when `question_index` is given.
-- `draw(positions, rng=None, exclude=())` keeps the in-flight signature and behaviour: unique cards,
+- `draw(positions, rng=None, exclude=())` keeps the merged signature and behaviour: unique cards,
   never from `exclude`, `DeckError` if there are not enough cards left.
 - Add `draw_spread(spread, question_index=None, exclude=(), rng=None)` as the convenience used by
   `chat` and, later, by the delivery job.
+- `core/services/catalog.py` is deleted. Its five `Service` specs move to `Spread` +
+  `SpreadPosition`; `chat` lists active spreads and takes the question count from the maximum slot.
 - `SHAPES` is removed from `deck.py`; `manage.py draw --shape` resolves an active `Spread` by slug.
   Its `--shape` cannot keep a static `choices=` built from `SHAPES`: query active spreads in
   `add_arguments` or drop the fixed choices, and turn an unknown slug into a `CommandError`.
 - `DeckError` remains the only config/data error. An empty deck raises a clear message pointing to
   the data migration.
 
-`core/services/reading.py` does not change: it still calls `deck.card(id)` per drawn card, now
-backed by the database. No AI-facing behaviour changes.
-
-`chat` lists active spreads instead of `catalog.SERVICES`; question count comes from the maximum
-slot, not from a constant.
+`core/services/reading.py` and `core/services/llm.py` do not change: the reading engine still calls
+`deck.card(id)` per drawn card (now backed by the database), builds the same prompt with the same
+lean/voice rules, and calls `llm.complete` with the same payload. `llm.complete` keeps
+`reasoning=False` for every kind, as the merged tests assert; this card does not revisit that
+decision.
 
 ## Migrations and commands
 
@@ -197,7 +197,8 @@ slot, not from a constant.
    warning because draws can run out of cards. Usable in CI and from `start.sh` if desired, without
    writing.
 
-`start.sh` keeps running `makemigrations --check`; the two migrations are committed.
+`start.sh` keeps running `makemigrations --check`; the schema, seed and help-text migrations are
+committed.
 
 ## Tests
 
@@ -210,7 +211,12 @@ slot, not from a constant.
   unknown spread.
 - Admin smoke tests: registry, readonly slug, delete disabled, inline saves positions, and the
   product add form creates a product only when a spread is assigned.
-- Command tests: `deck`, `draw --shape`, `chat --fake` against the database.
+- Command tests: `deck`, `draw --shape`, `chat --fake` against the database, including the
+  `chat` LLM-error line.
+- LLM regression: `LlmClientTests` and `ReadingCoreTests` stay unchanged and green; they prove the
+  prompt content and the `llm.complete` payload did not move when the deck went to the database.
+- `CatalogTests` disappears with `catalog.py`; its five-service assertions become spread/model
+  tests so the counts (1, 3, 5, 7, 6) are still pinned against the seeded spreads.
 - Django runner only; no pytest and no network.
 
 ## Acceptance criteria
