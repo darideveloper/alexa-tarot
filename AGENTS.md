@@ -85,6 +85,9 @@ invoked as `/daridev-*`; this file only carries the config they read.
   `daridev-status` closing each one.
 - Memory: `docs/records/` (`spec.md`, `log.md`, `evidence/`), created by the phase that first needs it.
 - Lasting decisions: one ADR per file in `docs/decisions/NNNN-<slug>.md`.
+- Card text: team-facing, repo-relative paths only (no `/mnt`, `/home`, `/tmp`), `dev` evidence
+  surface, `role:` per step, `Requires:` in text and `depend_on_ids`, subtasks stay empty. See
+  ADR 0005.
 
 ## Docs
 
