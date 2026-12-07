@@ -19,6 +19,10 @@ DEFAULT_PROMPT = (
     "Eres una tarotista mexicana. Lees las cartas y respondes en español, "
     "sin markdown, sin mencionar que eres una IA."
 )
+TIME_QUESTION = (
+    "Explica qué dicen las cartas sobre el pasado, el presente y el futuro, "
+    "una explicación por posición."
+)
 
 
 @dataclass
