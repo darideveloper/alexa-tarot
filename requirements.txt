@@ -7,6 +7,7 @@ python-dotenv==1.2.4       # Environment variable management (only loader)
 certifi==2026.10.19        # CA bundle — drops the compromised emSign roots
 psycopg==3.3.6             # PostgreSQL database adapter
 requests==2.34.2           # GoWA + OpenRouter HTTP calls
+idna==3.21                 # requests/urllib3 IDN — pinned, not resolved by osv-scanner
 
 # admin
 django-unfold==0.77.1      # Admin theme (pinned — CSS selectors depend on it)
