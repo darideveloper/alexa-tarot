@@ -62,6 +62,8 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - `Mazo > Laboratorio` draws, chats and saves `Reading` rows with `conversation=NULL`; the agent is
   Alexa, seeded by `seed_agent`, and card previews and `Mazo > Posiciones` are read-only views
   (ADR 0006).
+- Consulta and larga read a no-question time block (past/present/future) before the questions and
+  one card per question: 6 and 8 cards (ADR 0007).
 
 ## Rules every card inherits
 
