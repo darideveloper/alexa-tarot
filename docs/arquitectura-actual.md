@@ -149,7 +149,7 @@ flowchart TB
 | **Dominio** | Debounce, horario, sorteo, tiradas, prompt, parseo y reacción a un mensaje | `core/services/queue.py`, `deck.py`, `reading.py`, `core/channels/inbound.py` | La lectura no toca DB; `deck` lee cartas y tiradas, no conoce productos |
 | **Integración** | Aislar el formato de GoWA y de OpenRouter | `core/channels/gowa.py`, `core/services/llm.py` | No conoce conversaciones ni estados |
 | **Datos** | Estado transaccional, cola, mazo, tiradas y su fixture | `core/models/`, `core/migrations/`, `data/deck.json` | El mazo es tabla; el JSON solo alimenta el seed y la migración de datos |
-| **Pruebas** | Contrato de webhook, cola, mazo, lectura, laboratorio y admin | `core/tests/` (10 módulos + `helpers.py`) | No tocan la red ni Postgres: sqlite y `complete` inyectado |
+| **Pruebas** | Contrato de webhook, cola, mazo, lectura, laboratorio y admin | `core/tests/` (9 módulos + `helpers.py`) | No tocan la red ni Postgres: sqlite y `complete` inyectado |
 | **Externos** | WhatsApp y modelos | GoWA, Postgres, OpenRouter | n8n todavía no está conectado |
 
 La regla de diseño del plan —"webhook, worker y terminal son drivers, nunca lógica"— se cumple
