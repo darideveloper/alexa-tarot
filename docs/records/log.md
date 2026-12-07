@@ -27,3 +27,7 @@ Decided: docs/decisions/0006-reading-lab.md
 ## lab-time-block — 2026-12-06
 Shipped: consulta/larga read past/present/future as a no-question block and one card per question (6/8 cards); lab and terminal share the order; 204 tests OK, review pass (local — prod unproven).
 Decided: docs/decisions/0007-lab-time-block.md
+
+## core-packages — 2026-12-06
+Shipped: core split into packages (`core/tests/`, `core/models/`, `core/channels/`), one deck load per reading session, `handle_inbound` as the inbound door; 207 tests OK, review pass (local — prod unproven).
+Decided: docs/decisions/0008-single-app-modular-core.md

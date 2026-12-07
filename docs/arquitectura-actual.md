@@ -88,6 +88,7 @@ flowchart TB
 
     subgraph L2["2 · Dominio / servicios"]
         direction LR
+        IN["🚪 channels/inbound.py<br/>handle_inbound"]
         Q["🧾 queue.py<br/>debounce + horario"]
         DK["🃏 deck.py<br/>sorteo + tiradas"]
         RD["📖 reading.py<br/>prompt + parseo"]
@@ -95,14 +96,14 @@ flowchart TB
 
     subgraph L3["3 · Integración"]
         direction LR
-        GW["📡 gowa.py<br/>parsear · enviar"]
+        GW["📡 core/channels/gowa.py<br/>parsear · enviar"]
         LM["🧠 llm.py<br/>cliente OpenRouter"]
     end
 
     subgraph L4["4 · Datos"]
         direction LR
-        MD["🗃️ models.py<br/>10 modelos"]
-        MG["🔁 migrations<br/>0009 · 0010 · 0011"]
+        MD["🗃️ core/models/<br/>10 modelos por dominio"]
+        MG["🔁 migrations<br/>0001–0015"]
         JS["📄 data/deck.json<br/>solo seed"]
     end
 
@@ -113,9 +114,10 @@ flowchart TB
         ORA["☁️ OpenRouter"]
     end
 
-    WH --> Q
-    WH --> GW
-    WH --> MD
+    WH --> IN
+    IN --> Q
+    IN --> GW
+    IN --> MD
     AD --> MD
     CM --> Q
     CM --> DK
@@ -135,7 +137,7 @@ flowchart TB
     classDef data fill:#E6E6FA,stroke:#333,stroke-width:2px,color:darkblue
     classDef external fill:#DDA0DD,stroke:#333,stroke-width:2px,color:darkmagenta
     class WH,AD,CM entry
-    class Q,DK,RD domain
+    class Q,DK,RD,IN domain
     class GW,LM integration
     class MD,MG,JS data
     class PG,WA,ORA external
@@ -144,15 +146,18 @@ flowchart TB
 | Capa | Responsabilidad | Archivos | Qué no hace |
 |---|---|---|---|
 | **Entrada** | Traducir HTTP, admin o teclado a llamadas de servicio | `core/views.py`, `core/admin.py`, `core/management/commands/*` | No decide reglas de negocio |
-| **Dominio** | Debounce, horario, sorteo, tiradas, prompt y parseo | `core/services/queue.py`, `deck.py`, `reading.py` | La lectura no toca DB; `deck` lee cartas y tiradas, no conoce productos |
-| **Integración** | Aislar el formato de GoWA y de OpenRouter | `core/services/gowa.py`, `llm.py` | No conoce conversaciones ni estados |
-| **Datos** | Estado transaccional, cola, mazo, tiradas y su fixture | `core/models.py`, `core/migrations/`, `data/deck.json` | El mazo es tabla; el JSON solo alimenta el seed y la migración de datos |
+| **Dominio** | Debounce, horario, sorteo, tiradas, prompt, parseo y reacción a un mensaje | `core/services/queue.py`, `deck.py`, `reading.py`, `core/channels/inbound.py` | La lectura no toca DB; `deck` lee cartas y tiradas, no conoce productos |
+| **Integración** | Aislar el formato de GoWA y de OpenRouter | `core/channels/gowa.py`, `core/services/llm.py` | No conoce conversaciones ni estados |
+| **Datos** | Estado transaccional, cola, mazo, tiradas y su fixture | `core/models/`, `core/migrations/`, `data/deck.json` | El mazo es tabla; el JSON solo alimenta el seed y la migración de datos |
+| **Pruebas** | Contrato de webhook, cola, mazo, lectura, laboratorio y admin | `core/tests/` (9 módulos + `helpers.py`) | No tocan la red ni Postgres: sqlite y `complete` inyectado |
 | **Externos** | WhatsApp y modelos | GoWA, Postgres, OpenRouter | n8n todavía no está conectado |
 
 La regla de diseño del plan —"webhook, worker y terminal son drivers, nunca lógica"— se cumple
 parcialmente: `queue`, `reading` y `llm` son módulos puros; `deck` se volvió la puerta a la base de
-datos (cartas y tiradas) sin conocer productos. El worker todavía contiene la decisión de respuesta
-fija y el webhook contiene el rate limit y el `get_or_create`.
+datos (cartas y tiradas) sin conocer productos. `core/views.py` es ahora un driver fino: valida el
+secreto y delega en `core/channels/inbound.py`, que conserva el rate limit y el `get_or_create`. El
+worker todavía contiene la decisión de respuesta fija. La suite vive en `core/tests/`, un archivo por
+tema.
 
 ---
 
@@ -272,7 +277,8 @@ sequenceDiagram
 
     C->>G: mensaje
     G->>V: POST /gowa/ (X-Webhook-Secret)
-    V->>V: valida secreto, parsea, descarta fromMe/grupos/canales
+    V->>V: valida secreto, handle_inbound parsea y descarta fromMe/grupos/canales
+    Note over V: core/views.py delega en core/channels/inbound.py
     V->>D: get_or_create Conversation (agent activo)
     V->>D: cuenta mensajes entrantes de la última hora
     alt 30 o más
@@ -449,6 +455,7 @@ sequenceDiagram
 | Pieza | Detalle |
 |---|---|
 | Contexto | Prompt de sistema + un turno de usuario con historia de la sesión, pregunta, cartas y significados |
+| Catálogo | `build_messages` recibe el catálogo ya cargado; `lab._read` y `chat` hacen un solo `deck.load()` por sesión |
 | Voz | Reglas especiales para "La otra persona" (tercera persona) y "Hacia dónde va" (condicional) |
 | Formato | Tres contratos: `questions` (80–120 palabras, 2–3 burbujas), `binary` (40–70 palabras + veredicto), `narrative` (350–450 palabras, 5–6 burbujas) |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
@@ -588,6 +595,10 @@ ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsAp
 
 Diez modelos. `DeckCard`, `Spread` y `SpreadPosition` llegan con #16493 (migración 0009) y
 `Product.spread` sustituye a `cards_main` / `cards_other`.
+
+Los modelos viven en `core/models/` por dominio —`agent.py`, `deck.py`, `commerce.py`,
+`conversation.py`, `reading.py`— y `__init__.py` los reexporta. Mismo `app_label` (`core`), sin
+migración: `from core.models import X` sigue funcionando.
 
 ```mermaid
 erDiagram
@@ -848,7 +859,7 @@ datos, y sigue sin llamar al motor. El desarrollo local levanta web y worker en 
 | Producto sin uso en runtime | Vender, congelar `Conversation.product`, preguntas y vencimiento | `paid-consulta` (#5) y `other-products` (#6) |
 | Dashboard sin acciones | El laboratorio ejecuta el motor; faltan pagado, envío como tú y métricas | #16537 y `dashboard-operation` (#7) |
 | n8n desconectado | `/api/pendientes/`, `/api/fallos/`, avisos | `ops-alerts` (#8) |
-| Estados sin transiciones | `handle_inbound` como única puerta de cambio de estado | `sample-whatsapp` (#4) |
+| Estados sin transiciones | `handle_inbound` ya es la única puerta; faltan las transiciones de `Conversation.state` | `sample-whatsapp` (#4) |
 
 #16493 ya cerró dos deudas: el mazo vive en la base (`DeckCard`, `Spread`, `SpreadPosition`, seed,
 admin y `check_deck`) y `catalog.py` / `SHAPES` desaparecieron; `Product` apunta a su `Spread` y la

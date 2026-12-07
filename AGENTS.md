@@ -30,8 +30,9 @@ venv/bin/python manage.py check_env
 ## Testing — Django only
 
 Canonical runner: `venv/bin/python manage.py test [--verbosity=2]`. Use Django test labels for
-targeted runs, e.g. `venv/bin/python manage.py test core.tests.WebhookTests.test_duplicate_webhook_is_idempotent --verbosity=2`
-— do not use pytest nodeids (`-k`).
+targeted runs, e.g. `venv/bin/python manage.py test core.tests.test_channel.WebhookTests.test_duplicate_webhook_is_idempotent --verbosity=2`
+— do not use pytest nodeids (`-k`). Tests live in `<app>/tests/` as `test_*.py`, one file per
+concern; shared fixtures go in `tests/helpers.py`. Never a bare `<app>/tests.py`.
 
 Allowed bases/helpers: `django.test.TestCase`, `django.test.RequestFactory`, `django.test.override_settings`,
 `django.core.management.call_command`, and stdlib helpers (`unittest.mock`, `json`, `Decimal`).
@@ -52,8 +53,11 @@ Allowed bases/helpers: `django.test.TestCase`, `django.test.RequestFactory`, `dj
   are explicit in `UNFOLD["SIDEBAR"]["navigation"]` (settings.py) — add an entry when adding a model.
 - **Queue:** enqueue through `core/services/queue.py`; `Job` rows are the only queue. The partial
   unique index `one_pending_per_kind` is what debounces a burst — do not drop it.
-- **Channel:** GoWA parsing and sending live only in `core/services/gowa.py`. Everything else works
+- **Channel:** GoWA parsing and sending live only in `core/channels/gowa.py`. Everything else works
   on `Inbound` / phone numbers. Empty `GOWA_BASE_URL` = dry run (logged, not sent).
+- **Packages:** models live in `core/models/` by domain (`agent`, `deck`, `commerce`, `conversation`,
+  `reading`) and channel adapters in `core/channels/`; both are packages inside the `core` app, not
+  separate apps.
 - **Env contract:** any add/rename/delete of an `os.getenv(...)` key in `project/settings.py` must
   update `.env.dev.example` and `.env.prod.example` in the same change. `manage.py check_env` enforces it.
 - **Migrations:** commit them; `start.sh` runs `makemigrations --check`, so a missing one fails the deploy.

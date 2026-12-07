@@ -64,13 +64,17 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   (ADR 0006).
 - Consulta and larga read a no-question time block (past/present/future) before the questions and
   one card per question: 6 and 8 cards (ADR 0007).
+- `core` stays one Django app; models live in `core/models/` by domain, channel adapters in
+  `core/channels/`, tests in `core/tests/`, and the reading engine receives the deck catalog once per
+  session.
 
 ## Rules every card inherits
 
-- One door: `handle_inbound(conversation, text, now, llm)` owns state transitions.
-  Webhook, worker and terminal are drivers, never logic.
+- One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction
+  (conversation, rate limit, queue). Webhook, worker and terminal are drivers, never logic; the
+  state transitions land with `sample-whatsapp`.
 - `Channel` protocol with a console adapter and a GoWA adapter; GoWA parsing and
-  sending stay in `core/services/gowa.py`.
+  sending stay in `core/channels/gowa.py`.
 - `now` and `rng` are injected arguments so time and draws are testable.
 - Every LLM call has a `--fake` path; the default suite never touches the network.
 - Tests: Django runner only, `venv/bin/python manage.py test`. No pytest.
