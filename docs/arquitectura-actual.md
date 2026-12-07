@@ -1,6 +1,6 @@
 # Arquitectura actual de alexa-tarot
 
-Estado: código de `feat/reading-lab` con la tarjeta #16537 `reading-lab`, 2026-12-06.
+Estado: código de `main` con el bloque de tiempo del laboratorio (`feat/lab-time-group`), 2026-12-06.
 Fuente: el código de `core/` y `project/`, más `docs/plan-arquitectura.md` y
 `docs/records/spec.md` como intención de diseño.
 
@@ -241,13 +241,15 @@ flowchart LR
 | Modelo | `Agent.model`, no `settings.LLM_MODEL` |
 | Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
-| Guardado | Una `Reading` por pregunta: `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
+| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
 | Rastro | `reading.read(trace=...)` expone mensajes exactos, modelo, latencia y respuesta cruda en el panel de detalles |
 | Sin coste | Completion simulada: no llama a OpenRouter y **no guarda** `Reading` |
 
 **Las cinco tiradas que el laboratorio sabe correr:** Muestra (1 pregunta, 1 carta), Sí o no (3
-preguntas, 3 cartas), Consulta (3 preguntas, 5 cartas), Consulta larga (5 preguntas, 7 cartas) y
-Lectura de amor (narrativa, 6 cartas).
+preguntas, 3 cartas), Consulta (3 preguntas, 6 cartas: tiempo de 3 + 1 por pregunta), Consulta
+larga (5 preguntas, 8 cartas: tiempo de 3 + 1 por pregunta) y Lectura de amor (narrativa, 6 cartas).
+Consulta y larga leen primero el bloque de tiempo (pasado, presente, futuro) como lectura propia y
+después una carta por pregunta.
 
 **Lo que el laboratorio no hace:** WhatsApp, pagos, intake, producto, corrección manual de una carta
 suelta y subida de imágenes desde el admin.
@@ -369,11 +371,11 @@ flowchart TB
   vacíos y leans del conjunto cerrado.
 - `Spread`: `slug`, `name`, `kind` (`questions` / `binary` / `narrative`), `is_sample` (índice único
   parcial `one_sample_spread`: una sola muestra), `description`, `active`.
-- `SpreadPosition`: `order` (1..N, único por tirada), `label` y `question_index` (0 en narrativa, 1..N
-  en preguntas). Las preguntas van de 1 a N sin huecos y no se mezclan con el 0; la muestra tiene
-  exactamente una posición en el hueco 1. `Spread.clean()` valida lo persistido y el formset del
-  inline valida lo que se está escribiendo; una tirada activa sin posiciones se rechaza (solo se
-  puede dejar vacía desactivándola).
+- `SpreadPosition`: `order` (1..N, único por tirada), `label` y `question_index` (0 = sin pregunta:
+  narrativa o bloque de tiempo; 1..N en preguntas). Las preguntas van de 1 a N sin huecos y el 0 va
+  antes de la pregunta 1; la muestra tiene exactamente una posición en el hueco 1. `Spread.clean()`
+  valida lo persistido y el formset del inline valida lo que se está escribiendo; una tirada activa
+  sin posiciones se rechaza (solo se puede dejar vacía desactivándola).
 - `Product.spread` (FK `PROTECT`): `Product.clean()` exige tirada en productos activos,
   `Product.kind == Spread.kind` y `questions == max(question_index)`. `cards_main` y `cards_other` ya
   no existen.
@@ -386,8 +388,8 @@ flowchart TB
 |---|---|---|---|---|
 | `muestra` | `questions` | 1 | 1 | 1 posición en el hueco 1 (es la muestra) |
 | `sino` | `binary` | 3 | 3 | 1 carta por pregunta |
-| `consulta` | `questions` | 3 | 5 | 3 (pasado/presente/futuro) + 1 + 1 |
-| `larga` | `questions` | 5 | 7 | 3 + 1 + 1 + 1 + 1 |
+| `consulta` | `questions` | 3 | 6 | 3 de tiempo (0) + 1 por pregunta |
+| `larga` | `questions` | 5 | 8 | 3 de tiempo (0) + 1 por pregunta |
 | `amor` | `narrative` | 0 | 6 | 6 posiciones narrativas en el hueco 0 |
 
 **Comandos**
@@ -424,7 +426,7 @@ sequenceDiagram
 
     O->>CLI: elige tirada y escribe preguntas
     CLI->>SPR: tiradas activas, kind y huecos
-    loop una vez por pregunta (una sola si es narrativa)
+    loop una vez por bloque: tiempo (hueco 0) y cada pregunta (una sola si es narrativa)
         CLI->>DK: draw_spread(tirada, hueco, exclude=cartas usadas)
         DK->>DB: DeckCard activas + posiciones de la tirada
         DK-->>CLI: cartas con posición y orientación

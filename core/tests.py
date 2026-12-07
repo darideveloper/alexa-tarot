@@ -503,14 +503,18 @@ class DeckModelTests(TestCase):
         spread.refresh_from_db()
         spread.full_clean()
 
-    def test_spread_rejects_mixed_slots(self):
+    def test_time_group_goes_before_the_questions(self):
         from django.core.exceptions import ValidationError
 
         spread = self.spread()
-        SpreadPosition.objects.create(spread=spread, order=1, label="pasado", question_index=0)
-        SpreadPosition.objects.create(spread=spread, order=2, label="respuesta", question_index=1)
+        SpreadPosition.objects.create(spread=spread, order=1, label="respuesta", question_index=1)
+        SpreadPosition.objects.create(spread=spread, order=2, label="pasado", question_index=0)
         with self.assertRaises(ValidationError):
             spread.full_clean()
+
+        SpreadPosition.objects.filter(spread=spread, order=1).update(question_index=0)
+        SpreadPosition.objects.filter(spread=spread, order=2).update(question_index=1)
+        spread.full_clean()
 
     def test_spread_question_slots_are_contiguous(self):
         from django.core.exceptions import ValidationError
@@ -680,7 +684,7 @@ class DeckAdminTests(TestCase):
         queryset = model_admin.get_queryset(request)
         spread = queryset.get(slug="consulta")
 
-        self.assertEqual(model_admin.position_count(spread), 5)
+        self.assertEqual(model_admin.position_count(spread), 6)
 
     def post_spread(self, positions, **overrides):
         data = {
@@ -712,12 +716,22 @@ class DeckAdminTests(TestCase):
             [(1, "pasado", 1), (2, "respuesta", 2)],
         )
 
-    def test_inline_refuses_a_mixed_layout(self):
+    def test_inline_saves_a_time_group_before_the_questions(self):
         response = self.post_spread([("pasado", 0), ("respuesta", 1)])
+
+        self.assertEqual(response.status_code, 302)
+        spread = Spread.objects.get(slug="qa-tirada")
+        self.assertEqual(
+            list(spread.positions.values_list("order", "label", "question_index")),
+            [(1, "pasado", 0), (2, "respuesta", 1)],
+        )
+
+    def test_inline_refuses_a_time_group_after_a_question(self):
+        response = self.post_spread([("respuesta", 1), ("pasado", 0)])
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Spread.objects.filter(slug="qa-tirada").exists())
-        self.assertContains(response, "no mezcla la narrativa con las preguntas")
+        self.assertContains(response, "van antes de la pregunta 1")
 
     def test_inline_refuses_a_narrative_with_a_question_slot(self):
         response = self.post_spread([("El vínculo", 1)], kind="narrative")
@@ -1094,6 +1108,10 @@ class ModelInvariantTests(TestCase):
         narrative = Reading(conversation=conversation, product=product, cards=[{"id": "mago"}])
         self.assertIn("lectura narrativa", str(narrative))
 
+        consulta = Spread.objects.get(slug="consulta")
+        time_reading = Reading(spread=consulta, cards=[{"id": "mago"}])
+        self.assertIn("tiempo", str(time_reading))
+
     def test_second_pending_job_is_rejected(self):
         from django.db import IntegrityError, transaction
 
@@ -1410,19 +1428,20 @@ class DeckSeedTests(TestCase):
             {
                 "muestra": ("questions", 1),
                 "sino": ("binary", 3),
-                "consulta": ("questions", 5),
-                "larga": ("questions", 7),
+                "consulta": ("questions", 6),
+                "larga": ("questions", 8),
                 "amor": ("narrative", 6),
             },
         )
         self.assertEqual(
             layouts["consulta"][1],
             [
-                (1, "pasado", 1),
-                (2, "presente", 1),
-                (3, "futuro", 1),
-                (4, "respuesta", 2),
-                (5, "respuesta", 3),
+                (1, "pasado", 0),
+                (2, "presente", 0),
+                (3, "futuro", 0),
+                (4, "respuesta", 1),
+                (5, "respuesta", 2),
+                (6, "respuesta", 3),
             ],
         )
         self.assertEqual(
@@ -1441,7 +1460,7 @@ class DeckSeedTests(TestCase):
         self.assertIn("tiradas: 0 nuevas, 0 actualizadas", output)
         self.assertEqual(DeckCard.objects.count(), 78)
         self.assertEqual(Spread.objects.count(), 5)
-        self.assertEqual(SpreadPosition.objects.count(), 22)
+        self.assertEqual(SpreadPosition.objects.count(), 24)
 
     def test_seed_keeps_edited_content(self):
         DeckCard.objects.filter(slug="mayor-00-loco").update(name="El Loco editado")
@@ -1467,7 +1486,7 @@ class DeckSeedTests(TestCase):
         self.assertEqual(card.name, "El Loco")
         self.assertTrue(card.active)
         spread.refresh_from_db()
-        self.assertEqual(spread.positions.count(), 5)
+        self.assertEqual(spread.positions.count(), 6)
         self.assertEqual(spread.positions.get(order=1).label, "pasado")
 
     def test_seed_counts_match_the_fixture(self):
@@ -1493,14 +1512,17 @@ class DeckSeedTests(TestCase):
             {
                 "muestra": ("questions", 1, 1),
                 "sino": ("binary", 3, 3),
-                "consulta": ("questions", 3, 5),
-                "larga": ("questions", 5, 7),
+                "consulta": ("questions", 3, 6),
+                "larga": ("questions", 5, 8),
                 "amor": ("narrative", 0, 6),
             },
         )
         self.assertEqual(
             [label for label, _ in specs["consulta"][2]],
-            ["pasado", "presente", "futuro", "respuesta", "respuesta"],
+            ["pasado", "presente", "futuro", "respuesta", "respuesta", "respuesta"],
+        )
+        self.assertEqual(
+            [slot for _, slot in specs["consulta"][2]], [0, 0, 0, 1, 2, 3]
         )
         self.assertEqual(
             [slot for _, slot in specs["sino"][2]], [1, 2, 3]
@@ -1512,7 +1534,7 @@ class DeckSeedTests(TestCase):
 
 class DrawTests(TestCase):
     def test_each_spread_draws_unique_cards_with_positions_and_orientation(self):
-        expected = {"muestra": 1, "sino": 3, "consulta": 5, "larga": 7, "amor": 6}
+        expected = {"muestra": 1, "sino": 3, "consulta": 6, "larga": 8, "amor": 6}
         catalog = deck.load()
         rng = random.Random(7)
         for slug, size in expected.items():
@@ -1532,10 +1554,13 @@ class DrawTests(TestCase):
         self.assertEqual(first, second)
 
     def test_draw_fills_one_question_slot(self):
-        drawn = deck.draw_spread("consulta", 1, rng=random.Random(7))
+        drawn = deck.draw_spread("consulta", 0, rng=random.Random(7))
         self.assertEqual(
             [card["position"] for card in drawn], ["pasado", "presente", "futuro"]
         )
+
+        drawn = deck.draw_spread("consulta", 1, rng=random.Random(7))
+        self.assertEqual([card["position"] for card in drawn], ["respuesta"])
 
         spread = Spread.objects.get(slug="consulta")
         drawn = deck.draw_spread(spread, 2, rng=random.Random(7))
@@ -2196,8 +2221,8 @@ class ReadingLabViewTests(TestCase):
         self.assertNotIn("lab_cards", self.client.session)
         self.assertContains(response, "Escribe las preguntas")
 
-    def test_consulta_draws_five_cards_across_three_questions(self):
-        self.client.post(
+    def test_consulta_draws_a_time_group_and_one_card_per_question(self):
+        response = self.client.post(
             reverse("admin:core_lab"),
             {
                 "action": "draw",
@@ -2208,11 +2233,13 @@ class ReadingLabViewTests(TestCase):
             },
         )
         cards = self.client.session["lab_cards"]
-        self.assertEqual(len(cards), 5)
+        self.assertEqual(len(cards), 6)
         self.assertEqual(
             [card["question_index"] for card in cards],
-            [1, 1, 1, 2, 3],
+            [0, 0, 0, 1, 2, 3],
         )
+        self.assertContains(response, "Pasado, presente y futuro")
+        self.assertContains(response, "Pregunta 1: a")
 
     def test_narrative_draws_six_cards(self):
         response = self.client.post(
@@ -2255,21 +2282,33 @@ class ReadingLabChatTests(TestCase):
         )
 
     @patch("core.lab.reading.read")
-    def test_read_saves_each_question(self, read):
-        read.return_value = reading.Reading(["b1", "b2"])
+    def test_read_saves_the_time_block_and_each_question(self, read):
+        histories = []
+
+        def fake_read(*args, **kwargs):
+            histories.append(list(kwargs["history"]))
+            return reading.Reading(["b1", "b2"])
+
+        read.side_effect = fake_read
         self._draw(
             "consulta", question_1="a", question_2="b", question_3="c"
         )
         response = self._read("consulta")
         self.assertEqual(response.status_code, 200)
         rows = list(Reading.objects.order_by("question_index"))
-        self.assertEqual([row.question_index for row in rows], [1, 2, 3])
-        self.assertEqual([row.question for row in rows], ["a", "b", "c"])
-        self.assertEqual([len(row.cards) for row in rows], [3, 1, 1])
+        self.assertEqual([row.question_index for row in rows], [0, 1, 2, 3])
+        self.assertEqual(
+            [row.question for row in rows],
+            [reading.TIME_QUESTION, "a", "b", "c"],
+        )
+        self.assertEqual([len(row.cards) for row in rows], [3, 1, 1, 1])
         self.assertTrue(all(row.spread.slug == "consulta" for row in rows))
         self.assertTrue(all(row.conversation_id is None for row in rows))
         self.assertTrue(all(row.bubbles == ["b1", "b2"] for row in rows))
-        self.assertEqual(read.call_count, 3)
+        self.assertEqual(read.call_count, 4)
+        self.assertEqual(read.call_args_list[0].args[0], reading.TIME_QUESTION)
+        self.assertEqual([len(history) for history in histories], [0, 1, 2, 3])
+        self.assertEqual(histories[1][0]["question"], reading.TIME_QUESTION)
 
     @patch("core.lab.reading.read")
     def test_read_keeps_the_chat_in_the_session(self, read):
@@ -2596,14 +2635,14 @@ class ChatCommandTests(TestCase):
         ):
             self.assertIn(name, text)
 
-    def test_consulta_asks_three_questions_with_five_cards(self):
+    def test_consulta_asks_three_questions_with_six_cards(self):
         out = StringIO()
         with patch("sys.stdin", StringIO("3\nprimera\nsegunda\ntercera\n")):
             call_command("chat", fake=True, stdout=out)
         text = out.getvalue()
         self.assertEqual(text.count("Cartas: 3"), 1)
-        self.assertEqual(text.count("Cartas: 1"), 2)
-        self.assertEqual(len(re.findall(r"Cartas: \d+", text)), 3)
+        self.assertEqual(text.count("Cartas: 1"), 3)
+        self.assertEqual(len(re.findall(r"Cartas: \d+", text)), 4)
 
     def test_each_service_runs_its_flow(self):
         questions = {
@@ -2613,7 +2652,7 @@ class ChatCommandTests(TestCase):
             "4": "q1\nq2\nq3\nq4\nq5\n",
             "5": "",
         }
-        expected = {"1": (1, 1), "2": (3, 3), "3": (3, 5), "4": (5, 7), "5": (1, 6)}
+        expected = {"1": (1, 1), "2": (3, 3), "3": (4, 6), "4": (6, 8), "5": (1, 6)}
         for choice, (readings, cards) in expected.items():
             out = StringIO()
             with patch("sys.stdin", StringIO(choice + "\n" + questions[choice])):
@@ -2635,7 +2674,7 @@ class ChatCommandTests(TestCase):
         for line in out.getvalue().splitlines():
             if "|" in line:
                 ids += line.split("|", 1)[1].split()
-        self.assertEqual(len(ids), 7)
+        self.assertEqual(len(ids), 8)
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_llm_error_prints_a_human_line(self):

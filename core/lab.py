@@ -50,6 +50,12 @@ def _draw(spread):
             card["question_index"] = 0
         return cards
     cards = []
+    if 0 in set(spread.positions.values_list("question_index", flat=True)):
+        drawn = deck.draw_spread(spread, 0, exclude=used)
+        used.update(card["id"] for card in drawn)
+        for card in drawn:
+            card["question_index"] = 0
+        cards.extend(drawn)
     for index in range(1, spread.question_count() + 1):
         drawn = deck.draw_spread(spread, index, exclude=used)
         used.update(card["id"] for card in drawn)
@@ -65,6 +71,15 @@ def _groups(spread, cards, questions):
     if spread.kind == Spread.Kind.NARRATIVE:
         return [{"title": spread.name, "cards": cards}]
     groups = []
+    time_cards = [card for card in cards if card["question_index"] == 0]
+    if time_cards:
+        labels = [card["position"] for card in time_cards]
+        title = labels[0]
+        if len(labels) > 1:
+            title = ", ".join(labels[:-1]) + f" y {labels[-1]}"
+        groups.append(
+            {"title": title[0].upper() + title[1:], "cards": time_cards}
+        )
     for index in range(1, spread.question_count() + 1):
         title = f"Pregunta {index}"
         question = questions.get(f"question_{index}", "")
@@ -138,6 +153,12 @@ def _read(spread, cards, questions, situation, fake=False):
         result, trace = call(question, cards)
         results.append((0, question, cards, result, trace))
     else:
+        time_cards = [card for card in cards if card["question_index"] == 0]
+        if time_cards:
+            question = reading.TIME_QUESTION
+            result, trace = call(question, time_cards)
+            results.append((0, question, time_cards, result, trace))
+            history.append({"question": question, "bubbles": result.bubbles})
         for index in range(1, spread.question_count() + 1):
             question = questions.get(f"question_{index}", "")
             group = [card for card in cards if card["question_index"] == index]

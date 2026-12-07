@@ -51,8 +51,8 @@ La unidad que se vende **no es la carta, es la pregunta**. Eso define tres cosas
 |---|---|---|---|---|---|
 | **Muestra** | preguntas | 1 | 1 | gratis, una vez por número | nombre + pregunta |
 | **Sí o no** | binario | 3 | 3 (1 c/u) | $129 | nombre + 3 preguntas cerradas |
-| **Consulta** | preguntas | 3 | 5 | $199 | nombre + fecha + 3 preguntas |
-| **Consulta larga** | preguntas | 5 | 7 | $299 | nombre + fecha + 5 preguntas |
+| **Consulta** | preguntas | 3 | 6 | $199 | nombre + fecha + 3 preguntas |
+| **Consulta larga** | preguntas | 5 | 8 | $299 | nombre + fecha + 5 preguntas |
 | **Lectura de amor** | narrativa | 0 | 6 | $399 | nombre + fecha + situación + 1 pregunta |
 
 Precios: escalera de ejemplo, editable en el dashboard. La relación importa más que el número: la larga debe sentirse el mejor negocio (~1,55×) y el sí/no es la puerta de entrada (~0,65×).
@@ -61,8 +61,8 @@ Precios: escalera de ejemplo, editable en el dashboard. La relación importa má
 
 Fija el precio de referencia de toda la escalera. Vende foco, no volumen: una preocupación principal y dos dudas alrededor.
 
-- **Reparto de cartas:** la pregunta que más le pesa lleva 3 cartas (pasado/presente/futuro); las otras dos, 1 cada una. Total 5.
-- **Apertura:** el bot pide que diga **cuál de las tres le pesa más**. Es lo que hace una lectora real y resuelve que el cliente mande las tres de golpe.
+- **Reparto de cartas:** 3 cartas de tiempo (pasado/presente/futuro) que se leen como bloque propio, y 1 carta por cada una de las tres preguntas. Total 6.
+- **Apertura:** el bot pide que diga **cuál de las tres le pesa más**. Ya no cambia el reparto: ordena la entrega y da contexto a la lectura.
 - **Entrega:** 80-120 palabras por pregunta, en 2-3 burbujas. Sin numerar ("Pregunta 1 de 3" es un formulario, no una persona).
 - **Reglas:** una pregunta = un tema (si manda dos, se parte); si la "pregunta libre" es un sí/no disfrazado, se contesta con la carta y se reencuadra a qué puede hacer; la cuarta pregunta del día es otra consulta y ahí hay upsell, no error.
 
@@ -70,7 +70,7 @@ Fija el precio de referencia de toda la escalera. Vende foco, no volumen: una pr
 
 Mismo ritual con más margen. Su función en la escalera es hacer que las tres parezcan baratas.
 
-- **Reparto:** 1 principal con 3 cartas + 4 de una carta = 7.
+- **Reparto:** 3 cartas de tiempo (pasado/presente/futuro) + 1 carta por cada una de las cinco preguntas = 8.
 - **Coherencia:** cada respuesta recibe las preguntas y respuestas anteriores **de esa misma sesión**. Sin esto son cinco lecturas sueltas, no una consulta. Es la única adición técnica real del producto.
 - **Reglas:** si las cinco giran sobre lo mismo, la quinta se convierte en "qué hago con esto"; si son cinco temas distintos, el bot propone empezar por la que más pesa.
 
@@ -269,7 +269,7 @@ class Message(models.Model):
 class Reading(models.Model):
     conversation   = FK(Conversation)
     product        = FK(Product, null=True)       # null = muestra
-    question_index = SmallInt(default=0)          # 1..N; 0 en narrativa
+    question_index = SmallInt(default=0)          # 1..N; 0 = sin pregunta (narrativa o tiempo)
     question       = TextField(blank=True)
     cards          = JSONField()                  # [{id, name, position}]
     verdict        = CharField(blank=True)        # solo binario
@@ -287,7 +287,8 @@ class Job(models.Model):
     last_error   = TextField(blank=True)
 ```
 
-Una `Reading` por pregunta (5 filas en la consulta larga) y una sola en amor y en la muestra. El dashboard las lista como historial.
+Una `Reading` por bloque: el tiempo y cada pregunta (4 filas en la consulta, 6 en la larga) y una
+sola en amor y en la muestra. El dashboard las lista como historial.
 
 ### Versión del personaje
 

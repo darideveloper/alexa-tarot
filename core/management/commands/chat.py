@@ -47,14 +47,22 @@ class Command(BaseCommand):
 
         history = []
         used = set()
+        slots = set(spread.positions.values_list("question_index", flat=True))
+        draws = []
+        if spread.kind != Spread.Kind.NARRATIVE and 0 in slots:
+            draws.append((reading.TIME_QUESTION, 0))
         questions = spread.question_count()
-        for question_index in range(1, questions + 1) if questions else (None,):
-            if question_index is None:
-                question = spread.name
-            else:
+        if questions:
+            draws.extend((None, index) for index in range(1, questions + 1))
+        else:
+            draws.append((spread.name, None))
+        for fixed_question, question_index in draws:
+            if fixed_question is None:
                 question = sys.stdin.readline().strip()
                 if not question:
                     return
+            else:
+                question = fixed_question
             cards = deck.draw_spread(spread, question_index, exclude=used)
             used.update(card["id"] for card in cards)
             complete = _fake(cards) if options["fake"] else None

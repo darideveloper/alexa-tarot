@@ -268,16 +268,23 @@ class Spread(models.Model):
     def layout_errors(cls, kind, slots):
         """Layout problems for a set of question slots (shared with the admin)."""
         errors = []
-        zeros = [slot for slot in slots if slot == 0]
         questions = sorted({slot for slot in slots if slot > 0})
-        if zeros and questions:
-            errors.append("Una tirada no mezcla la narrativa con las preguntas.")
-        elif questions and questions != list(range(1, len(questions) + 1)):
-            errors.append("Las preguntas van de 1 a N sin huecos.")
-        if kind == cls.Kind.NARRATIVE and questions:
-            errors.append("Una tirada narrativa no tiene preguntas.")
-        if kind != cls.Kind.NARRATIVE and not questions:
+        if kind == cls.Kind.NARRATIVE:
+            if questions:
+                errors.append("Una tirada narrativa no tiene preguntas.")
+            return errors
+        if not questions:
             errors.append("Solo la narrativa se tira sin preguntas.")
+            return errors
+        if questions != list(range(1, len(questions) + 1)):
+            errors.append("Las preguntas van de 1 a N sin huecos.")
+        seen_question = False
+        for slot in slots:
+            if slot == 0 and seen_question:
+                errors.append("Las cartas sin pregunta van antes de la pregunta 1.")
+                break
+            if slot > 0:
+                seen_question = True
         return errors
 
     def clean(self):
@@ -320,7 +327,10 @@ class SpreadPosition(models.Model):
     question_index = models.PositiveSmallIntegerField(
         "pregunta",
         default=1,
-        help_text="1..N; 0 en las tiradas narrativas.",
+        help_text=(
+            "1..N; 0 en la narrativa y en el bloque de tiempo "
+            "(pasado/presente/futuro), que va antes de la pregunta 1."
+        ),
     )
 
     class Meta:
@@ -586,11 +596,15 @@ class Reading(models.Model):
             else (self.conversation.name or self.conversation.phone)
         )
         if self.question_index == 0:
-            narrative = self.product_id is not None or (
+            if self.product_id is not None or (
                 self.spread_id is not None
                 and self.spread.kind == Spread.Kind.NARRATIVE
-            )
-            kind = "lectura narrativa" if narrative else "muestra"
+            ):
+                kind = "lectura narrativa"
+            elif self.spread_id is not None and not self.spread.is_sample:
+                kind = "tiempo"
+            else:
+                kind = "muestra"
             return f"{who} · {kind}"
         return f"{who} · pregunta {self.question_index}"
 
