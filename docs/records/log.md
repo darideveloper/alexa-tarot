@@ -19,3 +19,7 @@ Decided: docs/decisions/0004-deck-admin.md
 ## deck-marseille-2 — 2026-12-06
 Shipped: Marseille deck corrections (`bastos-08`, `espadas-05`, `copas-04`, XIII, 7 of Swords), third-person `other_meaning`/`other_reversed_meaning` in `DeckCard`, the seed, migration 0012 and `reading.py`, and the lean polarity; merged into main (`5ccd969`), 153 tests OK.
 Decided: docs/decisions/0002-marseille-deck.md, docs/decisions/0003-reading-voice-contract.md
+
+## reading-lab — 2026-12-06
+Shipped: admin reading lab (draw/chat/saved Reading), Alexa seed, card previews and Posiciones; 203 tests OK, review pass (local — prod unproven).
+Decided: docs/decisions/0005-reading-lab.md

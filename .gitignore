@@ -19,3 +19,7 @@ testing.sqlite3
 # .opencode/commands/guard.sh and .github/workflows/ are tracked on purpose —
 # commit any new one with `git add -f`.
 .*/
+
+# Local evidence — never commit screenshots
+docs/records/evidence/
+static/evidence/

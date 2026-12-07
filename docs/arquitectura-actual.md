@@ -232,9 +232,12 @@ flowchart LR
 |---|---|
 | Entrada | `Mazo > Laboratorio`, vista `admin_view` en `/admin/core/spread/lab/` |
 | Servicio | Las 5 `Spread` activas; no usa `Product` ni precios |
+| Formulario | Pestañas de servicio con clases de Unfold; sin `<select>` nativo |
+| Posiciones | `Mazo > Posiciones`: lista de lectura que enlaza a la tirada; el inline sigue editando y validando |
+| Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
 | Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
-| Prompt | `reading.system_prompt(agent)`: `persona_prompt` + `reading_prompt`; fallback al prompt actual si están vacíos o son el placeholder |
+| Prompt | `Agent` Alexa: `persona_prompt` + `reading_prompt` sembrados por `seed_agent`; fallback solo si están vacíos o son el placeholder |
 | Modelo | `Agent.model`, no `settings.LLM_MODEL` |
 | Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
@@ -496,6 +499,7 @@ flowchart LR
         direction TB
         DC["Cartas ✅<br/>78 · slug readonly · sin borrar"]
         SP["Tiradas ✅<br/>kind + posiciones · slug fijo"]
+        PS["Posiciones ✅<br/>lista + enlace a la tirada"]
         LB["Laboratorio ✅<br/>tirada, chat, prompt, sin coste"]
     end
 
@@ -517,7 +521,7 @@ flowchart LR
     classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
     classDef gap fill:#FFB6C1,stroke:#DC143C,stroke-width:2px,color:black
     class OP,ADM admin
-    class CV,MS,JB,DC,SP,LB,AG,PR,US,GR ok
+    class CV,MS,JB,DC,SP,PS,LB,AG,PR,US,GR ok
     class RC,ACT gap
 ```
 
@@ -536,6 +540,9 @@ flowchart LR
 | Tomar control y "enviar como tú" | ⚠️ `human_mode` pausa al worker; no hay caja de envío |
 | Métricas del día | ❌ |
 | Administrar mazo y tiradas | ✅ #16493 (`DeckCard`, `Spread`, `SpreadPosition`) |
+| Posiciones en el sidebar | ✅ #16537 lista de lectura; el inline edita |
+| Previews de las cartas | ✅ #16537 en `DeckCard` y `Reading`; layout en `Spread` |
+| Agente Alexa | ✅ #16537 `seed_agent`; nombre/slug y prompts |
 | Asignar tirada y validar preguntas | ✅ `Product.spread` + `Product.clean()` |
 
 Además, el admin es la única puerta de la operadora: no hay endpoints para que n8n consulte
@@ -559,6 +566,9 @@ ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsAp
 | motor de lectura → Postgres | guardar `Reading` / `Message` | ✅ laboratorio; ❌ WhatsApp/terminal |
 | motor de lectura → mazo y tiradas | `deck.py` lee `DeckCard` / `Spread` de Postgres | ✅ terminal y laboratorio |
 | admin → Postgres | ORM | ✅ |
+| admin → posiciones | `SpreadPositionAdmin` de lectura; enlace a la tirada | ✅ #16537 |
+| admin → previews | `static/cards` en `DeckCard` y `Reading` | ✅ #16537 |
+| admin → agente | `seed_agent`: Alexa, persona + tono | ✅ #16537 |
 | admin → laboratorio | `/admin/core/spread/lab/` con `admin_view` | ✅ #16537 |
 | laboratorio → mazo y tiradas | `deck.draw_spread` sobre `DeckCard` / `Spread` | ✅ #16537 |
 | laboratorio → motor / OpenRouter | `reading.read` + `llm.complete` con `Agent.model` | ✅ #16537 |

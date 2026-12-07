@@ -266,6 +266,11 @@ UNFOLD = {
                         "link": reverse_lazy("admin:core_spread_changelist"),
                     },
                     {
+                        "title": _("Posiciones"),
+                        "icon": "table_rows",
+                        "link": reverse_lazy("admin:core_spreadposition_changelist"),
+                    },
+                    {
                         "title": _("Laboratorio"),
                         "icon": "science",
                         "link": reverse_lazy("admin:core_lab"),

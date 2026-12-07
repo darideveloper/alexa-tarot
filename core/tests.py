@@ -632,8 +632,8 @@ class DeckAdminTests(TestCase):
         request = RequestFactory().get("/admin/")
         model_admin = admin.site._registry[DeckCard]
         card = DeckCard.objects.get(slug="mayor-00-loco")
-        self.assertEqual(model_admin.get_readonly_fields(request), ())
-        self.assertEqual(model_admin.get_readonly_fields(request, card), ("slug",))
+        self.assertNotIn("slug", model_admin.get_readonly_fields(request))
+        self.assertEqual(model_admin.get_readonly_fields(request, card), ("slug", "image_preview"))
 
         html = self.client.get(
             reverse("admin:core_deckcard_change", args=[card.pk])
@@ -647,8 +647,11 @@ class DeckAdminTests(TestCase):
         request = RequestFactory().get("/admin/")
         model_admin = admin.site._registry[Spread]
         spread = Spread.objects.get(slug="sino")
-        self.assertEqual(model_admin.get_readonly_fields(request), ())
-        self.assertEqual(model_admin.get_readonly_fields(request, spread), ("slug",))
+        self.assertNotIn("slug", model_admin.get_readonly_fields(request))
+        self.assertEqual(
+            model_admin.get_readonly_fields(request, spread),
+            ("slug", "layout_preview", "last_reading_preview"),
+        )
 
         html = self.client.get(
             reverse("admin:core_spread_change", args=[spread.pk])
@@ -748,12 +751,18 @@ class AdminTests(TestCase):
 
     def test_every_admin_changelist_and_add_form_renders(self):
         from django.contrib import admin
+        from django.contrib.auth import get_user_model
+        from django.test import RequestFactory
 
+        request = RequestFactory().get("/admin/")
+        request.user = get_user_model().objects.get(username="admin")
         for model in list(admin.site._registry):
             label = f"{model._meta.app_label}_{model._meta.model_name}"
+            model_admin = admin.site._registry[model]
             with self.subTest(model=label):
                 self.assertEqual(self.client.get(reverse(f"admin:{label}_changelist")).status_code, 200)
-                self.assertEqual(self.client.get(reverse(f"admin:{label}_add")).status_code, 200)
+                if model_admin.has_add_permission(request):
+                    self.assertEqual(self.client.get(reverse(f"admin:{label}_add")).status_code, 200)
 
     def test_agent_change_form_renders(self):
         agent = Agent.objects.create(
@@ -2151,6 +2160,14 @@ class ReadingLabViewTests(TestCase):
             self.assertContains(response, name)
         self.assertContains(response, "Laboratorio")
 
+    def test_lab_has_service_tabs(self):
+        response = self.client.get(reverse("admin:core_lab"))
+        self.assertNotContains(response, "<select")
+        self.assertContains(response, "lab-service-tab")
+        self.assertContains(response, 'aria-current="page"')
+        for slug in ("muestra", "sino", "consulta", "larga", "amor"):
+            self.assertContains(response, f'href="?spread={slug}"')
+
     def test_draw_stores_cards_in_the_session(self):
         response = self.client.post(
             reverse("admin:core_lab"),
@@ -2370,6 +2387,198 @@ class ReadingLabDetailsTests(TestCase):
         trace = self.client.session["lab_chat"][0]["trace"]
         self.assertTrue(trace["fake"])
         self.assertEqual(Reading.objects.count(), 0)
+
+
+class CardPreviewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_superuser(
+            "preview", "preview@example.com", "pw"
+        )
+        self.client.force_login(self.user)
+        self.card = DeckCard.objects.get(slug="mayor-00-loco")
+        agent = Agent.objects.create(
+            slug="preview-agent",
+            name="Preview",
+            persona_prompt="p",
+            reading_prompt="r",
+        )
+        self.conversation = Conversation.objects.create(
+            agent=agent, phone="5215512345678"
+        )
+        self.reading = Reading.objects.create(
+            conversation=self.conversation,
+            cards=[
+                {
+                    "id": "mayor-00-loco",
+                    "name": "El Loco",
+                    "position": "la situación",
+                    "reversed": True,
+                }
+            ],
+            bubbles=["ok"],
+        )
+
+    def test_deckcard_list_shows_the_thumbnail(self):
+        response = self.client.get(reverse("admin:core_deckcard_changelist"))
+        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+
+    def test_deckcard_change_shows_the_preview(self):
+        response = self.client.get(
+            reverse("admin:core_deckcard_change", args=[self.card.pk])
+        )
+        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+
+    def test_reading_change_shows_the_drawn_cards(self):
+        response = self.client.get(
+            reverse("admin:core_reading_change", args=[self.reading.pk])
+        )
+        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "invertida")
+
+    def test_conversation_inline_shows_the_drawn_cards(self):
+        response = self.client.get(
+            reverse("admin:core_conversation_change", args=[self.conversation.pk])
+        )
+        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+
+    def test_reading_without_cards_shows_a_dash(self):
+        reading = Reading.objects.create(
+            conversation=self.conversation, cards=[], bubbles=[]
+        )
+        response = self.client.get(
+            reverse("admin:core_reading_change", args=[reading.pk])
+        )
+        self.assertContains(response, "—")
+
+
+class SpreadPositionAdminTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_superuser(
+            "positions", "positions@example.com", "pw"
+        )
+        self.client.force_login(self.user)
+        self.spread = Spread.objects.get(slug="muestra")
+
+    def test_positions_are_in_the_sidebar(self):
+        response = self.client.get(reverse("admin:index"))
+        self.assertContains(
+            response, reverse("admin:core_spreadposition_changelist")
+        )
+
+    def test_positions_list_links_to_the_spread(self):
+        response = self.client.get(
+            reverse("admin:core_spreadposition_changelist")
+        )
+        self.assertContains(response, "la situación")
+        self.assertContains(
+            response,
+            reverse("admin:core_spread_change", args=[self.spread.pk]),
+        )
+
+    def test_positions_list_is_read_only(self):
+        response = self.client.get(
+            reverse("admin:core_spreadposition_changelist")
+        )
+        self.assertNotContains(
+            response, reverse("admin:core_spreadposition_add")
+        )
+
+    def test_spread_change_shows_the_layout(self):
+        response = self.client.get(
+            reverse("admin:core_spread_change", args=[self.spread.pk])
+        )
+        self.assertContains(response, "Layout")
+        self.assertContains(response, "Posiciones")
+        self.assertContains(response, "la situación")
+
+    def test_inline_is_editable(self):
+        response = self.client.get(
+            reverse("admin:core_spread_change", args=[self.spread.pk])
+        )
+        self.assertContains(response, "positions-0-label")
+
+    def test_spread_change_shows_the_last_reading_cards(self):
+        Reading.objects.create(
+            spread=self.spread,
+            question="¿Me quiere?",
+            cards=[
+                {
+                    "id": "mayor-00-loco",
+                    "name": "El Loco",
+                    "position": "la situación",
+                    "reversed": False,
+                }
+            ],
+            bubbles=["ok"],
+        )
+        response = self.client.get(
+            reverse("admin:core_spread_change", args=[self.spread.pk])
+        )
+        self.assertContains(response, "Última lectura")
+        self.assertContains(response, "¿Me quiere?")
+        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+
+    def test_spread_change_without_readings_says_so(self):
+        response = self.client.get(
+            reverse("admin:core_spread_change", args=[self.spread.pk])
+        )
+        self.assertContains(response, "Sin lecturas todavía.")
+
+    def test_spread_list_shows_the_last_reading_cards(self):
+        Reading.objects.create(
+            spread=self.spread,
+            cards=[{"id": "mayor-00-loco", "name": "El Loco", "position": "la situación"}],
+            bubbles=["ok"],
+        )
+        response = self.client.get(reverse("admin:core_spread_changelist"))
+        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+
+    def test_reading_list_shows_the_cards(self):
+        Reading.objects.create(
+            spread=self.spread,
+            cards=[{"id": "mayor-00-loco", "name": "El Loco", "position": "la situación"}],
+            bubbles=["ok"],
+        )
+        response = self.client.get(reverse("admin:core_reading_changelist"))
+        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+
+    def test_inlines_use_unfold(self):
+        from unfold.admin import StackedInline, TabularInline
+
+        from core.admin import AgentVersionInline, ReadingInline, SpreadPositionInline
+
+        self.assertTrue(issubclass(SpreadPositionInline, TabularInline))
+        self.assertTrue(issubclass(ReadingInline, TabularInline))
+        self.assertTrue(issubclass(AgentVersionInline, StackedInline))
+
+
+class AgentSeedTests(TestCase):
+    def test_seed_creates_alexa_with_both_prompts(self):
+        call_command("seed_agent")
+        agent = Agent.objects.get(slug="alexa")
+        self.assertEqual(agent.name, "Alexa")
+        self.assertEqual(agent.persona_prompt, reading.DEFAULT_PROMPT)
+        self.assertTrue(agent.reading_prompt)
+        self.assertNotIn("PLACEHOLDER", agent.reading_prompt)
+        self.assertTrue(agent.active)
+
+    def test_seed_renames_the_existing_agent(self):
+        Agent.objects.create(
+            slug="tarota",
+            name="Tarota",
+            persona_prompt="p",
+            reading_prompt="r",
+        )
+        call_command("seed_agent")
+        self.assertEqual(Agent.objects.count(), 1)
+        agent = Agent.objects.get()
+        self.assertEqual(agent.slug, "alexa")
+        self.assertEqual(agent.name, "Alexa")
+
+    def test_seed_is_idempotent(self):
+        call_command("seed_agent")
+        call_command("seed_agent")
+        self.assertEqual(Agent.objects.filter(slug="alexa").count(), 1)
 
 
 class ChatCommandTests(TestCase):

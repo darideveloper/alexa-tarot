@@ -59,6 +59,9 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - The deck carries `other_meaning` / `other_reversed_meaning`; the reading engine reads that field
   for "La otra persona" and treats the lean as favorable to the outcome the client wants (ADR 0002,
   0003).
+- `Mazo > Laboratorio` draws, chats and saves `Reading` rows with `conversation=NULL`; the agent is
+  Alexa, seeded by `seed_agent`, and card previews and `Mazo > Posiciones` are read-only views
+  (ADR 0005).
 
 ## Rules every card inherits
 
