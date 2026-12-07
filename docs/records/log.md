@@ -23,3 +23,7 @@ Decided: docs/decisions/0002-marseille-deck.md, docs/decisions/0003-reading-voic
 ## reading-lab — 2026-12-06
 Shipped: admin reading lab (draw/chat/saved Reading), Alexa seed, card previews and Posiciones; 203 tests OK, review pass (local — prod unproven).
 Decided: docs/decisions/0006-reading-lab.md
+
+## core-packages — 2026-12-06
+Shipped: core split into packages (`core/tests/`, `core/models/`, `core/channels/`), one deck load per reading session, `handle_inbound` as the inbound door; 207 tests OK, review pass (local — prod unproven).
+Decided: docs/decisions/0007-single-app-modular-core.md
