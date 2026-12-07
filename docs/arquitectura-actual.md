@@ -1,6 +1,6 @@
 # Arquitectura actual de alexa-tarot
 
-Estado: código de `main` con la tarjeta #16493 `deck-admin`, 2026-12-06.
+Estado: código de `feat/reading-lab` con la tarjeta #16537 `reading-lab`, 2026-12-06.
 Fuente: el código de `core/` y `project/`, más `docs/plan-arquitectura.md` y
 `docs/records/spec.md` como intención de diseño.
 
@@ -12,19 +12,20 @@ Fuente: el código de `core/` y `project/`, más `docs/plan-arquitectura.md` y
 
 ---
 
-## 0. Resumen en tres frases
+## 0. Resumen en cuatro frases
 
 1. **El camino de WhatsApp funciona, pero sin IA**: GoWA entra por `/gowa/`, el webhook guarda el
    mensaje y encola un `Job`; el worker lo reclama y contesta siempre `"recibido"`.
-2. **El motor de lectura funciona, pero solo en la terminal**: `manage.py chat` combina el mazo
-   (`DeckCard`), las tiradas (`Spread` + `SpreadPosition`) y OpenRouter, imprime burbujas y no
-   guarda nada en la base de datos.
-3. **El dashboard funciona, pero como isla de configuración y observación**: administra agentes,
-   productos, conversaciones, mensajes, lecturas, trabajos y ahora el mazo y las tiradas, pero no
-   marca pagos, no dispara la entrega y no tiene métricas.
+2. **El motor de lectura funciona en la terminal y en el laboratorio**: `manage.py chat` y
+   `Mazo > Laboratorio` combinan el mazo (`DeckCard`), las tiradas (`Spread` + `SpreadPosition`) y
+   OpenRouter. La terminal imprime y no guarda; el laboratorio muestra un chat y guarda `Reading`.
+3. **El dashboard administra y ahora ejecuta una lectura**: administra agentes, productos,
+   conversaciones, mensajes, lecturas, trabajos, el mazo y el laboratorio, pero no marca pagos, no
+   dispara la entrega por WhatsApp y no tiene métricas de operación.
+4. **El worker de WhatsApp sigue fuera del motor**: contesta `"recibido"`; la costura
+   `worker → reading` es la que queda.
 
-Eso explica la sensación de "no está 100 % conectado": no falta una pieza, faltan **las costuras**
-entre tres piezas que ya existen por separado.
+El laboratorio cerró la costura `admin → motor → Reading`; no cerró `WhatsApp → motor` ni la venta.
 
 ---
 
@@ -155,9 +156,10 @@ fija y el webhook contiene el rate limit y el `get_or_create`.
 
 ---
 
-## 3. Los dos caminos que hoy coexisten
+## 3. Los caminos que hoy coexisten
 
-Esta es la imagen que responde "cómo se relacionan las partes hoy".
+Esta es la imagen que responde "cómo se relacionan las partes hoy". El laboratorio, el tercero, se
+detalla en 3.1.
 
 ```mermaid
 flowchart LR
@@ -194,13 +196,61 @@ flowchart LR
 
 **Consecuencia práctica**
 
-- Un cliente real recibe `"recibido"` y nada más. El motor de lectura no se entera.
-- La mejor lectura que produce el sistema solo existe en la pantalla de la terminal: no queda
-  `Reading`, no queda `Message` saliente, no queda nada para el dashboard.
-- El admin edita el precio de un producto y su tirada, pero ningún proceso lee el precio para vender
-  ni el worker usa la tirada para entregar.
-- El admin muestra "Lecturas", pero en producción esa lista estará vacía porque ningún proceso crea
-  filas.
+- Un cliente real recibe `"recibido"` y nada más. El motor de lectura no se entera por WhatsApp.
+- La terminal no guarda; el laboratorio sí: cada respuesta queda como `Reading` con su `spread`,
+  visible en `Lecturas` con Origen Laboratorio.
+- El admin edita el precio de un producto y su tirada; el laboratorio usa la tirada y el prompt del
+  agente, pero ningún proceso lee el precio para vender.
+- `Lecturas` ya no está vacía: tiene las corridas del laboratorio. Las de WhatsApp seguirán vacías
+  hasta #4/#5.
+
+### 3.1 El tercer camino: el laboratorio (#16537)
+
+```mermaid
+flowchart LR
+    OP["🧑‍💼 Operadora"] --> VIEW["🖥️ /admin/core/spread/lab/"]
+    VIEW --> SPR["🗄️ Spread + SpreadPosition<br/>5 tiradas"]
+    VIEW --> AG["🗄️ Agent<br/>persona_prompt + reading_prompt + model"]
+    SPR --> DRAW["🎲 deck.draw_spread"]
+    DRAW --> IMG["🃏 78 cartas + static/cards/*.webp"]
+    IMG --> RD["📖 reading.read<br/>prompt exacto + modelo"]
+    AG --> RD
+    RD --> LLM["🧠 OpenRouter"]
+    LLM --> CHAT["🫧 chat estilo WhatsApp"]
+    CHAT --> R[("🗄️ Reading<br/>conversation NULL · spread")]
+    R --> ADM["🖥️ Lecturas · Origen Laboratorio"]
+
+    classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
+    classDef data fill:#E6E6FA,stroke:#333,stroke-width:2px,color:darkblue
+    classDef ext fill:#DDA0DD,stroke:#333,stroke-width:2px,color:darkmagenta
+    class OP,VIEW,DRAW,RD,CHAT,ADM ok
+    class SPR,AG,IMG,R data
+    class LLM ext
+```
+
+| Pieza | Cómo funciona |
+|---|---|
+| Entrada | `Mazo > Laboratorio`, vista `admin_view` en `/admin/core/spread/lab/` |
+| Servicio | Las 5 `Spread` activas; no usa `Product` ni precios |
+| Formulario | Pestañas de servicio con clases de Unfold; sin `<select>` nativo |
+| Posiciones | `Mazo > Posiciones`: lista de lectura que enlaza a la tirada; el inline sigue editando y validando |
+| Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
+| Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
+| Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
+| Prompt | `Agent` Alexa: `persona_prompt` + `reading_prompt` sembrados por `seed_agent`; fallback solo si están vacíos o son el placeholder |
+| Modelo | `Agent.model`, no `settings.LLM_MODEL` |
+| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
+| Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
+| Guardado | Una `Reading` por pregunta: `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
+| Rastro | `reading.read(trace=...)` expone mensajes exactos, modelo, latencia y respuesta cruda en el panel de detalles |
+| Sin coste | Completion simulada: no llama a OpenRouter y **no guarda** `Reading` |
+
+**Las cinco tiradas que el laboratorio sabe correr:** Muestra (1 pregunta, 1 carta), Sí o no (3
+preguntas, 3 cartas), Consulta (3 preguntas, 5 cartas), Consulta larga (5 preguntas, 7 cartas) y
+Lectura de amor (narrativa, 6 cartas).
+
+**Lo que el laboratorio no hace:** WhatsApp, pagos, intake, producto, corrección manual de una carta
+suelta y subida de imágenes desde el admin.
 
 ---
 
@@ -409,16 +459,16 @@ burbujas igual, y `reasoning` sigue apagado para `questions`, `binary` y `narrat
 
 ### 6.3 Lo que queda desconectado
 
-- **No hay persistencia**: `manage.py chat` construye y descarta. `Reading` existe en el modelo, pero
-  solo los tests la crean.
-- **El prompt del agente no se usa**: `chat.py` tiene un `PROMPT` fijo; `Agent.reading_prompt` y
-  `Agent.persona_prompt` solo se editan y versionan en el admin.
-- **El modelo del agente no se usa**: `llm.complete` toma `settings.LLM_MODEL`; `Agent.model` es
-  decorativo hasta que alguien lo pase.
+- **La terminal no persiste**: `manage.py chat` construye y descarta; el laboratorio sí guarda
+  `Reading` con `spread` y `conversation=NULL`.
+- **El worker no usa el prompt del agente**: `chat` y el laboratorio sí leen `persona_prompt` +
+  `reading_prompt`; solo el worker sigue con el texto fijo.
+- **El worker no usa el modelo del agente**: `chat` y el laboratorio pasan `Agent.model`; el worker
+  no llama al motor.
 - **`Product` no entra en la lectura**: el `kind` sale de `Spread.kind`; el producto vendido, su
   precio y su `intake` siguen fuera del sorteo y del prompt.
-- **No hay entrega**: el worker no llama a `reading.read`, no parte la respuesta en mensajes
-  espaciados y no escribe `Reading.delivered_at`.
+- **No hay entrega por WhatsApp**: el worker no llama a `reading.read`, no parte la respuesta en
+  mensajes espaciados y no escribe `Reading.delivered_at`.
 
 ---
 
@@ -441,7 +491,7 @@ flowchart LR
         direction TB
         CV["Conversaciones ✅<br/>estado, producto, preguntas, human_mode"]
         MS["Mensajes ✅<br/>entrantes y salientes"]
-        RC["Lecturas ⚠️<br/>sin escritor automático"]
+        RC["Lecturas ⚠️<br/>laboratorio escribe; WhatsApp no"]
         JB["Trabajos ✅<br/>estado, run_at, intentos, error"]
     end
 
@@ -449,6 +499,8 @@ flowchart LR
         direction TB
         DC["Cartas ✅<br/>78 · slug readonly · sin borrar"]
         SP["Tiradas ✅<br/>kind + posiciones · slug fijo"]
+        PS["Posiciones ✅<br/>lista + enlace a la tirada"]
+        LB["Laboratorio ✅<br/>tirada, chat, prompt, sin coste"]
     end
 
     subgraph CFG["Configuración"]
@@ -469,7 +521,7 @@ flowchart LR
     classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
     classDef gap fill:#FFB6C1,stroke:#DC143C,stroke-width:2px,color:black
     class OP,ADM admin
-    class CV,MS,JB,DC,SP,AG,PR,US,GR ok
+    class CV,MS,JB,DC,SP,PS,LB,AG,PR,US,GR ok
     class RC,ACT gap
 ```
 
@@ -478,16 +530,24 @@ flowchart LR
 | Ver conversaciones y mensajes | ✅ |
 | Editar personalidad con historial | ✅ (`AgentVersion`) |
 | Catálogo editable | ⚠️ `Product` se edita y valida contra su tirada, pero el runtime no lo lee |
-| Historial de lecturas | ⚠️ modelo y admin listos, sin escritor |
+| Historial de lecturas | ✅ laboratorio escribe con Origen; WhatsApp no |
+| Probar una tirada y el LLM desde el dashboard | ✅ #16537 `Laboratorio` |
+| Ver el prompt, el modelo y la respuesta cruda | ✅ #16537 panel de detalles |
+| Guardar la lectura con su tirada | ✅ `Reading.spread`; conversación opcional |
+| Modo sin coste | ✅ simula sin OpenRouter y no guarda |
 | Ver la cola | ✅ |
 | Marcar pagado | ❌ no existe la acción |
 | Tomar control y "enviar como tú" | ⚠️ `human_mode` pausa al worker; no hay caja de envío |
 | Métricas del día | ❌ |
 | Administrar mazo y tiradas | ✅ #16493 (`DeckCard`, `Spread`, `SpreadPosition`) |
+| Posiciones en el sidebar | ✅ #16537 lista de lectura; el inline edita |
+| Previews de las cartas | ✅ #16537 en `DeckCard` y `Reading`; layout en `Spread` |
+| Agente Alexa | ✅ #16537 `seed_agent`; nombre/slug y prompts |
 | Asignar tirada y validar preguntas | ✅ `Product.spread` + `Product.clean()` |
 
 Además, el admin es la única puerta de la operadora: no hay endpoints para que n8n consulte
-pendientes o fallos, y no hay acción que mueva una conversación a `en_lectura`.
+pendientes o fallos, y no hay acción que mueva una conversación a `en_lectura`. El laboratorio ya
+ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsApp.
 
 ---
 
@@ -502,10 +562,18 @@ pendientes o fallos, y no hay acción que mueva una conversación a `en_lectura`
 | worker → cola | claim con `FOR UPDATE SKIP LOCKED` | ✅ |
 | worker → GoWA | `POST /send/message` | ✅ |
 | worker → motor de lectura | llamada directa a `reading.read` | ❌ no existe |
-| motor de lectura → OpenRouter | HTTP con reintentos | ✅ solo terminal |
-| motor de lectura → Postgres | guardar `Reading` / `Message` | ❌ no existe |
-| motor de lectura → mazo y tiradas | `deck.py` lee `DeckCard` / `Spread` de Postgres | ✅ solo terminal |
+| motor de lectura → OpenRouter | HTTP con reintentos | ✅ terminal y laboratorio |
+| motor de lectura → Postgres | guardar `Reading` / `Message` | ✅ laboratorio; ❌ WhatsApp/terminal |
+| motor de lectura → mazo y tiradas | `deck.py` lee `DeckCard` / `Spread` de Postgres | ✅ terminal y laboratorio |
 | admin → Postgres | ORM | ✅ |
+| admin → posiciones | `SpreadPositionAdmin` de lectura; enlace a la tirada | ✅ #16537 |
+| admin → previews | `static/cards` en `DeckCard` y `Reading` | ✅ #16537 |
+| admin → agente | `seed_agent`: Alexa, persona + tono | ✅ #16537 |
+| admin → laboratorio | `/admin/core/spread/lab/` con `admin_view` | ✅ #16537 |
+| laboratorio → mazo y tiradas | `deck.draw_spread` sobre `DeckCard` / `Spread` | ✅ #16537 |
+| laboratorio → motor / OpenRouter | `reading.read` + `llm.complete` con `Agent.model` | ✅ #16537 |
+| laboratorio → Postgres | `Reading` con `spread` y `conversation=NULL` | ✅ #16537 |
+| laboratorio → imágenes | `static/cards/<slug>.webp` | ✅ #16537 |
 | admin → mazo y tiradas | `DeckCard`, `Spread` + inline de `SpreadPosition`; se desactiva, no se borra | ✅ #16493 |
 | admin → producto | `Product.spread` + `clean()` (kind y preguntas == huecos) | ✅ validación; el runtime aún no lo lee |
 | admin → worker | marcar pagado, forzar entrega | ❌ no existe |
@@ -525,11 +593,12 @@ erDiagram
     Agent ||--o{ Product : ofrece
     Agent ||--o{ Conversation : atiende
     Conversation ||--o{ Message : contiene
-    Conversation ||--o{ Reading : registra
+    Conversation |o--o{ Reading : registra
     Conversation ||--o{ Job : encola
     Product ||--o{ Reading : origina
     Product ||--o{ Conversation : compra
     Spread ||--o{ Product : tipifica
+    Spread |o--o{ Reading : registra
     Spread ||--o{ SpreadPosition : compone
 
     Agent {
@@ -634,8 +703,9 @@ erDiagram
 
     Reading {
         bigint id PK
-        bigint conversation_id FK
+        bigint conversation_id FK "nullable"
         bigint product_id FK
+        bigint spread_id FK
         int question_index
         text question
         json cards
@@ -671,14 +741,17 @@ erDiagram
 | `Product` | — | — | crear/editar (con tirada) | — |
 | `Conversation` | crear + `last_inbound_at` + `needs_review` | — | editar | — |
 | `Message` | entrante | saliente | solo lectura | — |
-| `Reading` | — | — | solo lectura | — |
+| `Reading` | — | — | laboratorio crea; WhatsApp no | — |
 | `Job` | crear/actualizar `run_at` | estado, intentos, error | solo lectura | worker crea en tests |
 
 Las restricciones que sostienen el diseño: `Message.wa_id` único, `Conversation` único por
 `(agent, phone)`, `Product` único por `(agent, slug)`, `DeckCard.slug` y `Spread.slug` únicos,
 `(spread, order)` único, el índice parcial `one_sample_spread` (una sola muestra) y el índice parcial
 `one_pending_per_kind` sobre `Job`. `Product.spread` es `PROTECT`: borrar una tirada usada exige
-desasignarla primero (en la práctica, se desactiva).
+desasignarla primero (en la práctica, se desactiva). `Reading.conversation` es opcional para las
+lecturas del laboratorio y `Reading.spread` es `SET_NULL`: una lectura sobrevive a que se borre la
+tirada, aunque el admin la desactiva. Las 78 imágenes del mazo viven en
+`static/cards/<slug>.webp`; no son un campo de `DeckCard`.
 
 ---
 
@@ -750,13 +823,16 @@ flowchart LR
 ```
 
 La operadora entra por HTTPS al admin de `web`; no se dibuja para no cruzar la red interna con el
-tráfico de navegador. OpenRouter tampoco se dibuja: hoy solo lo llama `manage.py chat` desde una
-terminal local, no un proceso desplegado. `start.sh` valida el contrato de entorno (`check_env`),
-comprueba que no falten migraciones (`makemigrations --check`) y migra antes de arrancar Gunicorn. La
-migración 0010 siembra las 78 cartas y las cinco tiradas en una base nueva, así que `data/deck.json`
-viaja en la imagen; `seed_deck` nunca corre en deploy y `check_deck` se puede llamar a mano o desde CI
-(todavía no está en `start.sh`). El worker es un proceso aparte con el mismo código y la misma base de
-datos. El desarrollo local levanta ambos en tmux con `./dev.sh` y `portless`.
+tráfico de navegador. OpenRouter lo llaman `manage.py chat` y el laboratorio del admin, no el worker.
+`start.sh` valida el contrato de entorno (`check_env`), comprueba que no falten migraciones
+(`makemigrations --check`) y migra antes de arrancar Gunicorn. La migración 0010 siembra las 78
+cartas y las cinco tiradas; 0012 completa el texto de la otra persona; 0013 hace opcional
+`Reading.conversation` y añade `Reading.spread`. `data/deck.json` y `static/cards/*.webp` viajan en
+la imagen y `collectstatic` sirve las imágenes; `seed_deck` nunca corre en deploy y `check_deck` se
+puede llamar a mano o desde CI (todavía no está en `start.sh`). El laboratorio es una vista del admin:
+no añade un proceso. El worker sigue siendo un proceso aparte, con el mismo código y la misma base de
+datos, y sigue sin llamar al motor. El desarrollo local levanta web y worker en tmux con `./dev.sh` y
+`portless`.
 
 ---
 
@@ -765,10 +841,10 @@ datos. El desarrollo local levanta ambos en tmux con `./dev.sh` y `portless`.
 | Hueco | Qué falta exactamente | Tarjeta del spec |
 |---|---|---|
 | Worker responde fijo | Llamar al motor, construir contexto, partir en burbujas, espaciar envíos | `sample-whatsapp` (#4) y `paid-consulta` (#5) |
-| Motor no persiste | Crear `Reading`, guardar `cards`/`bubbles`/`verdict`, marcar `delivered_at` | `paid-consulta` (#5) |
-| Prompts del agente sin uso | Pasar `persona_prompt`/`reading_prompt` y `Agent.model` a `chat` y al worker | `agent-persona-crisis` (#3) |
+| Motor no persiste | La terminal no persiste; el laboratorio guarda `Reading`; WhatsApp no | #16537 y `paid-consulta` (#5) |
+| Prompts del agente sin uso | El worker no los usa; `chat` y el laboratorio sí | #16537 y `agent-persona-crisis` (#3) |
 | Producto sin uso en runtime | Vender, congelar `Conversation.product`, preguntas y vencimiento | `paid-consulta` (#5) y `other-products` (#6) |
-| Dashboard sin acciones | Marcar pagado, enviar como tú, métricas, operar un día sin terminal | `dashboard-operation` (#7) |
+| Dashboard sin acciones | El laboratorio ejecuta el motor; faltan pagado, envío como tú y métricas | #16537 y `dashboard-operation` (#7) |
 | n8n desconectado | `/api/pendientes/`, `/api/fallos/`, avisos | `ops-alerts` (#8) |
 | Estados sin transiciones | `handle_inbound` como única puerta de cambio de estado | `sample-whatsapp` (#4) |
 
@@ -777,9 +853,13 @@ admin y `check_deck`) y `catalog.py` / `SHAPES` desaparecieron; `Product` apunta
 validación impide que el `kind` o las preguntas divergan. La deuda que queda de ese lado es de
 runtime: el worker todavía no lee ni la tirada ni el producto.
 
+#16537 cerró la costura `admin → motor → Reading`: el laboratorio dibuja, interpreta y guarda, con
+el prompt/modelo del agente y las 78 imágenes. Queda `worker → motor` (WhatsApp) y la venta.
+
 La secuencia del spec es deliberada: primero el valor (mazo → lectura terminal), luego el canal
 (muestra), luego el dinero (consulta pagada), luego la operación (dashboard). El dashboard se
-ignoró a propósito hasta su tarjeta, **no por olvido**: por eso hoy se siente isla.
+ignoró a propósito hasta su tarjeta, **no por olvido**; el laboratorio es su primera acción, no la
+consola completa.
 
 ---
 
@@ -789,14 +869,14 @@ ignoró a propósito hasta su tarjeta, **no por olvido**: por eso hoy se siente 
 |---|---|---|
 | 1 | Qué es el sistema y quién habla con quién | Contexto (C4-1) |
 | 2 | Las cinco capas y los archivos que las sostienen | Capas |
-| 3 | El estado real: dos caminos que aún no se tocan | Dos caminos |
+| 3 | El estado real: los caminos que hoy coexisten | Dos caminos + laboratorio (3.1) |
 | 4 | Cómo entra y sale un mensaje de WhatsApp | Secuencia webhook |
 | 5 | El mazo, las tiradas y los cinco servicios (ya en la base) | Decks |
 | 6 | Cómo se convierte una tirada en texto con IA | Secuencia lectura |
-| 7 | Qué ve la operadora y qué no puede hacer | Dashboard + ER |
+| 7 | Qué ve y qué puede hacer: laboratorio, mazo y lecturas; pagos y WhatsApp no | Dashboard + ER |
 | 8 | Los huecos y la siguiente tarjeta | Matriz + deudas |
 
-**Idea fuerza para cerrar**: la arquitectura no está mal, está **a medio cablear**. Las tres piezas
-existen y tienen buenos límites; el mazo y su catálogo ya viven en la base y se administran, así que
-lo que falta es la costura `worker → reading → Reading` y la costura `admin → Producto → worker`. Eso
-son las tarjetas #4 y #5, no un rediseño.
+**Idea fuerza para cerrar**: la arquitectura no está mal, está **a medio cablear**. Las piezas
+existen y tienen buenos límites; el mazo, su catálogo y el laboratorio ya ejecutan y guardan. Lo que
+falta es la costura `worker → reading → Reading` (WhatsApp) y la costura `admin → Producto →
+worker` (venta/entrega). Eso son #4/#5 y #16412, no un rediseño.

@@ -2,6 +2,11 @@ from django import forms
 from django.contrib import admin
 from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.db.models import Count
+from django.templatetags.static import static
+from django.urls import path, reverse
+from django.utils import timezone
+from django.utils.html import format_html, format_html_join
+from unfold.admin import StackedInline, TabularInline
 
 from core.models import (
     Agent,
@@ -18,7 +23,53 @@ from core.models import (
 from project.admin_base import ModelAdminUnfoldBase
 
 
-class AgentVersionInline(admin.StackedInline):
+def _card_images(cards):
+    if not cards:
+        return "—"
+    figures = format_html_join(
+        "",
+        '<figure style="margin:0;text-align:center;width:110px;">'
+        '<img src="{}" alt="{}" style="width:110px;border-radius:.35rem;{}">'
+        '<figcaption style="font-size:.7rem;margin-top:.25rem;">{}</figcaption>'
+        "</figure>",
+        (
+            (
+                static(f"cards/{card['id']}.webp"),
+                card.get("name", card["id"]),
+                "transform:rotate(180deg);" if card.get("reversed") else "",
+                f"{card.get('name', card['id'])} · {card.get('position', '')}"
+                f"{' · invertida' if card.get('reversed') else ''}",
+            )
+            for card in cards
+        ),
+    )
+    return format_html(
+        '<div style="display:flex;flex-wrap:wrap;gap:.75rem;">{}</div>', figures
+    )
+
+
+def _card_strip(cards):
+    """Thumbnails small enough for a changelist cell."""
+    if not cards:
+        return "—"
+    images = format_html_join(
+        "",
+        '<img src="{}" alt="{}" title="{}" style="height:36px;border-radius:.2rem;{}">',
+        (
+            (
+                static(f"cards/{card['id']}.webp"),
+                card.get("name", card["id"]),
+                f"{card.get('name', card['id'])} · {card.get('position', '')}"
+                f"{' · invertida' if card.get('reversed') else ''}",
+                "transform:rotate(180deg);" if card.get("reversed") else "",
+            )
+            for card in cards
+        ),
+    )
+    return format_html('<div style="display:flex;gap:.25rem;">{}</div>', images)
+
+
+class AgentVersionInline(StackedInline):
     model = AgentVersion
     extra = 0
     can_delete = False
@@ -43,10 +94,11 @@ class AgentAdmin(ModelAdminUnfoldBase):
 @admin.register(DeckCard)
 class DeckCardAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "style"
-    list_display = ("name", "arcana", "suit", "rank", "active")
+    list_display = ("thumbnail", "name", "arcana", "suit", "rank", "active")
     list_filter = ("arcana", "suit", "active")
     search_fields = ("name", "slug")
     fieldsets = (
+        ("Imagen", {"fields": ("image_preview",)}),
         (None, {"fields": ("slug", "name", "arcana", "active")}),
         ("Arcano mayor", {"fields": ("number",)}),
         ("Arcano menor", {"fields": ("suit", "rank")}),
@@ -60,7 +112,25 @@ class DeckCardAdmin(ModelAdminUnfoldBase):
 
     def get_readonly_fields(self, request, obj=None):
         # The slug is what stored readings cite; it is frozen after create.
-        return ("slug",) if obj else ()
+        return ("slug", "image_preview") if obj else ("image_preview",)
+
+    @admin.display(description="")
+    def thumbnail(self, obj):
+        return format_html(
+            '<img src="{}" alt="{}" style="height:40px;border-radius:.25rem;">',
+            static(f"cards/{obj.slug}.webp"),
+            obj.name,
+        )
+
+    @admin.display(description="Vista previa")
+    def image_preview(self, obj):
+        if not obj or not obj.pk:
+            return "Guarda la carta para ver la imagen."
+        return format_html(
+            '<img src="{}" alt="{}" style="width:180px;border-radius:.4rem;">',
+            static(f"cards/{obj.slug}.webp"),
+            obj.name,
+        )
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -100,26 +170,45 @@ class SpreadPositionFormSet(forms.BaseInlineFormSet):
             raise forms.ValidationError(errors)
 
 
-class SpreadPositionInline(admin.TabularInline):
+class SpreadPositionInline(TabularInline):
     model = SpreadPosition
     formset = SpreadPositionFormSet
     extra = 0
     fields = ("order", "label", "question_index")
     ordering = ("order",)
+    # The row title repeats the fields (`Muestra · 1. la situación`).
+    hide_title = True
 
 
 @admin.register(Spread)
 class SpreadAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "view_quilt"
-    list_display = ("name", "kind", "is_sample", "active", "position_count")
+    list_display = (
+        "name",
+        "kind",
+        "is_sample",
+        "active",
+        "position_count",
+        "last_reading_cards",
+    )
     list_filter = ("kind", "is_sample", "active")
     search_fields = ("name", "slug")
+    fieldsets = (
+        (
+            None,
+            {"fields": ("slug", "name", "description", "kind", "is_sample", "active")},
+        ),
+        ("Layout", {"fields": ("layout_preview",)}),
+        ("Última lectura", {"fields": ("last_reading_preview",)}),
+    )
     inlines = [SpreadPositionInline]
     actions = ("deactivate", "reactivate")
 
     def get_readonly_fields(self, request, obj=None):
         # The slug names the spread in `chat` and in the data migration.
-        return ("slug",) if obj else ()
+        if obj:
+            return ("slug", "layout_preview", "last_reading_preview")
+        return ("layout_preview", "last_reading_preview")
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(positions_total=Count("positions"))
@@ -127,6 +216,51 @@ class SpreadAdmin(ModelAdminUnfoldBase):
     @admin.display(description="Posiciones", ordering="positions_total")
     def position_count(self, obj):
         return obj.positions_total
+
+    @admin.display(description="Posiciones")
+    def layout_preview(self, obj):
+        if not obj or not obj.pk:
+            return "Guarda la tirada para ver sus posiciones."
+        positions = list(obj.positions.all())
+        if not positions:
+            return "Sin posiciones."
+        boxes = format_html_join(
+            "",
+            '<div style="border:1px solid var(--color-base-200);border-radius:.4rem;padding:.5rem .7rem;min-width:7rem;"><strong>{}</strong><br>{}</div>',
+            ((position.order, position.label) for position in positions),
+        )
+        return format_html(
+            '<div style="display:flex;flex-wrap:wrap;gap:.5rem;">{}</div>', boxes
+        )
+
+    @admin.display(description="Cartas de la última lectura")
+    def last_reading_cards(self, obj):
+        # Reading.Meta orders newest first; the spread is a mold, the cards are real.
+        reading = obj.readings.first()
+        return _card_strip(reading.cards) if reading else "—"
+
+    @admin.display(description="")
+    def last_reading_preview(self, obj):
+        if not obj or not obj.pk:
+            return "Guarda la tirada para ver sus lecturas."
+        reading = obj.readings.first()
+        if not reading:
+            return "Sin lecturas todavía."
+        when = timezone.localtime(reading.created_at).strftime("%d/%m/%Y %H:%M")
+        return format_html(
+            '<p style="margin:0 0 .5rem;">{} · {}</p>{}',
+            reading.question or "Sin pregunta",
+            when,
+            _card_images(reading.cards),
+        )
+
+    def get_urls(self):
+        from core.lab import lab_view
+
+        custom = [
+            path("lab/", self.admin_site.admin_view(lab_view), name="core_lab"),
+        ]
+        return custom + super().get_urls()
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -138,6 +272,34 @@ class SpreadAdmin(ModelAdminUnfoldBase):
     @admin.action(description="Reactivar tiradas")
     def reactivate(self, request, queryset):
         queryset.update(active=True)
+
+
+@admin.register(SpreadPosition)
+class SpreadPositionAdmin(ModelAdminUnfoldBase):
+    sidebar_icon = "table_rows"
+    list_display = ("spread_link", "order", "label", "question_index")
+    list_filter = (("spread", RelatedOnlyFieldListFilter),)
+    search_fields = ("label", "spread__name")
+    list_select_related = ("spread",)
+    ordering = ("spread", "order")
+    list_display_links = None
+
+    @admin.display(description="Tirada", ordering="spread__name")
+    def spread_link(self, obj):
+        return format_html(
+            '<a href="{}">{}</a>',
+            reverse("admin:core_spread_change", args=[obj.spread_id]),
+            obj.spread.name,
+        )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Product)
@@ -154,26 +316,42 @@ class ProductAdmin(ModelAdminUnfoldBase):
     list_select_related = ("agent", "spread")
 
 
-class ReadingInline(admin.TabularInline):
+class ReadingInline(TabularInline):
     model = Reading
     extra = 0
     can_delete = False
+    fields = (
+        "product",
+        "spread",
+        "question_index",
+        "question",
+        "verdict",
+        "card_images",
+        "bubbles",
+        "delivered_at",
+    )
     readonly_fields = (
         "product",
+        "spread",
         "question_index",
         "question",
         "verdict",
         "cards",
         "bubbles",
         "delivered_at",
+        "card_images",
     )
     ordering = ("created_at",)
+
+    @admin.display(description="Cartas")
+    def card_images(self, obj):
+        return _card_images(obj.cards)
 
     def has_add_permission(self, request, obj=None):
         return False
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("product")
+        return super().get_queryset(request).select_related("product", "spread")
 
 
 @admin.register(Conversation)
@@ -222,11 +400,68 @@ class MessageAdmin(ModelAdminUnfoldBase):
 @admin.register(Reading)
 class ReadingAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "auto_awesome"
-    list_display = ("conversation", "product", "question_index", "verdict", "delivered_at")
-    list_filter = ("verdict", ("product", RelatedOnlyFieldListFilter), "created_at")
-    list_select_related = ("conversation", "product")
-    search_fields = ("conversation__phone", "conversation__name", "question")
-    readonly_fields = ("cards", "bubbles", "delivered_at", "created_at")
+    list_display = (
+        "origin",
+        "conversation",
+        "spread",
+        "product",
+        "question_index",
+        "verdict",
+        "card_strip",
+        "delivered_at",
+    )
+    list_filter = (
+        "verdict",
+        ("product", RelatedOnlyFieldListFilter),
+        ("spread", RelatedOnlyFieldListFilter),
+        "created_at",
+    )
+    list_select_related = ("conversation", "product", "spread")
+    search_fields = (
+        "conversation__phone",
+        "conversation__name",
+        "spread__name",
+        "question",
+    )
+    readonly_fields = (
+        "spread",
+        "cards",
+        "bubbles",
+        "delivered_at",
+        "created_at",
+        "card_images",
+    )
+    fieldsets = (
+        (
+            None,
+            {
+                "fields": (
+                    "conversation",
+                    "spread",
+                    "product",
+                    "question_index",
+                    "question",
+                    "verdict",
+                    "delivered_at",
+                    "created_at",
+                )
+            },
+        ),
+        ("Cartas", {"fields": ("card_images", "cards")}),
+        ("Burbujas", {"fields": ("bubbles",)}),
+    )
+
+    @admin.display(description="Origen")
+    def origin(self, obj):
+        return "Laboratorio" if obj.conversation_id is None else "WhatsApp"
+
+    @admin.display(description="Cartas")
+    def card_strip(self, obj):
+        return _card_strip(obj.cards)
+
+    @admin.display(description="Vista de las cartas")
+    def card_images(self, obj):
+        return _card_images(obj.cards)
 
 
 @admin.register(Job)
