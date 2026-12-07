@@ -129,6 +129,7 @@ def _read(spread, cards, questions, situation, fake=False):
     if agent is None:
         raise RuntimeError("No hay un agente activo.")
     prompt = reading.system_prompt(agent)
+    catalog = deck.load()
     history = []
     results = []
 
@@ -144,6 +145,7 @@ def _read(spread, cards, questions, situation, fake=False):
             complete=_fake_complete(spread.kind) if fake else None,
             model=agent.model,
             trace=trace,
+            catalog=catalog,
         )
         trace["seconds"] = round(time.monotonic() - started, 2)
         return result, trace

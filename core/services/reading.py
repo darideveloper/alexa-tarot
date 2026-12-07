@@ -80,8 +80,17 @@ def system_prompt(agent):
     return "\n\n".join(part for part in parts if part) or DEFAULT_PROMPT
 
 
-def build_messages(question, cards, kind, prompt, history=()):
+def _meaning(catalog, slug):
+    try:
+        return catalog[slug]
+    except KeyError:
+        raise deck.DeckError(f"unknown or inactive card: {slug}")
+
+
+def build_messages(question, cards, kind, prompt, history=(), catalog=None):
     """Return the system prompt plus one user turn carrying history and cards."""
+    if cards and catalog is None:
+        catalog = deck.load()
     lines = []
     if history:
         lines.append("Historia de esta sesión:")
@@ -93,7 +102,7 @@ def build_messages(question, cards, kind, prompt, history=()):
     lines += [f"Pregunta: {question}", "", "Cartas:"]
     positions = set()
     for card in cards:
-        meaning = deck.card(card["id"])
+        meaning = _meaning(catalog, card["id"])
         orientation = "invertida" if card["reversed"] else "derecha"
         if card["position"] == "La otra persona":
             field = "other_reversed_meaning" if card["reversed"] else "other_meaning"
@@ -182,11 +191,22 @@ def _parse(text, kind):
     return Reading(bubbles)
 
 
-def read(question, cards, kind, *, prompt, history=(), complete=None, model=None, trace=None):
+def read(
+    question,
+    cards,
+    kind,
+    *,
+    prompt,
+    history=(),
+    complete=None,
+    model=None,
+    trace=None,
+    catalog=None,
+):
     """Ask the model for a reading; the caller supplies prompt and completion."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind: {kind}")
-    messages = build_messages(question, cards, kind, prompt, history)
+    messages = build_messages(question, cards, kind, prompt, history, catalog=catalog)
     if complete is not None:
         text = complete(messages)
     else:

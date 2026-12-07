@@ -44,6 +44,7 @@ class Command(BaseCommand):
         spread = spreads[int(choice) - 1]
         agent = Agent.objects.filter(active=True).order_by("id").first()
         prompt = reading.system_prompt(agent)
+        catalog = deck.load()
 
         history = []
         used = set()
@@ -75,6 +76,7 @@ class Command(BaseCommand):
                     history=history,
                     complete=complete,
                     model=agent.model if agent else None,
+                    catalog=catalog,
                 )
             except llm.LlmError:
                 self.stdout.write(

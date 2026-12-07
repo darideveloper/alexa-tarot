@@ -15,7 +15,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from core.models import Job, Message
-from core.services.gowa import enviar
+from core.channels.gowa import enviar
 
 logger = logging.getLogger(__name__)
 
