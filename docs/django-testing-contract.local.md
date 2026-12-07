@@ -11,10 +11,12 @@ version: 2026-12-07+local
 
 | What | Template (§2.6) | Here |
 |---|---|---|
-| Trigger | `on: [push, pull_request]` | `push: branches: [main]` + `pull_request` — a branch push with an open PR fired two runs and mailed twice |
+| Trigger | `on: [push, pull_request]` | `push: branches: [main]` + `pull_request` — a branch push with an open PR fired two runs and mailed twice. A push to a branch with no PR is audited when the PR opens |
 | `actions/checkout` | `actions/checkout@v4` | `actions/checkout@v5` — v4 is forced onto the deprecated Node 20 runtime |
 | Scanner | `osv-scanner-action@v2.7.0` | `osv-scanner-action@v2.7.1` |
-| Required checks | `test-contract-guard` only | all three jobs, so a red audit blocks the merge |
+
+Branch protection stays as the template prescribes (`test-contract-guard` required): `deps-audit` was
+red for 30 consecutive runs without blocking a merge, so it is advisory until someone requires it.
 
 `deps-audit` resolves transitive dependencies itself. `idna` (through `requests` → `urllib3`) resolved
 to 3.9.0 while pip installs 3.21, so the audit failed on every push from 2026-12-04 to 2026-12-07
