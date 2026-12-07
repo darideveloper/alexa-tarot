@@ -9,5 +9,12 @@ psycopg==3.3.6             # PostgreSQL database adapter
 requests==2.34.2           # GoWA + OpenRouter HTTP calls
 idna==3.21                 # requests/urllib3 IDN — pinned, not resolved by osv-scanner
 
+# transitive — pinned to what pip installs, so osv-scanner audits the shipped graph
+urllib3==2.8.0             # requests transport
+charset-normalizer==3.5.3  # requests body decoding
+asgiref==3.13.0            # Django ASGI glue
+sqlparse==0.6.1            # Django SQL formatter
+typing-extensions==4.16.0  # unfold type hints
+
 # admin
 django-unfold==0.77.1      # Admin theme (pinned — CSS selectors depend on it)

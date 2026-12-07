@@ -14,15 +14,16 @@ version: 2026-12-07+local
 | Trigger | `on: [push, pull_request]` | `push: branches: [main]` + `pull_request` — a branch push with an open PR fired two runs and mailed twice. A push to a branch with no PR is audited when the PR opens |
 | `actions/checkout` | `actions/checkout@v4` | `actions/checkout@v5` — v4 is forced onto the deprecated Node 20 runtime |
 | Scanner | `osv-scanner-action@v2.7.0` | `osv-scanner-action@v2.7.1` |
+| Dependency graph | direct pins only, transitives resolved by the scanner | every installed package pinned, so the audited graph is the shipped graph |
 
 Branch protection stays as the template prescribes (`test-contract-guard` required): `deps-audit` was
 red for 30 consecutive runs without blocking a merge, so it is advisory until someone requires it.
 
 `deps-audit` resolves transitive dependencies itself. `idna` (through `requests` → `urllib3`) resolved
 to 3.9.0 while pip installs 3.21, so the audit failed on every push from 2026-12-04 to 2026-12-07
-(PYSEC-2026-215, patched at 3.15). `requirements.txt` now pins `idna==3.21`. The rest of the
-transitive set stays unpinned, so a future resolver choice can fail the audit again: pin it, or scan
-a locked graph.
+(PYSEC-2026-215, patched at 3.15). `requirements.txt` now pins every installed package, direct and
+transitive, so the graph the scanner audits is the graph pip installs; a new upstream release cannot
+silently change it. Bump a pin explicitly when you upgrade.
 
 ### Upstream — not fixable in this repo
 
