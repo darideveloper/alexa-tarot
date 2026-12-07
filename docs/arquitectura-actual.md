@@ -242,7 +242,7 @@ flowchart LR
 | Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
 | Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
-| Prompt | `Agent` Alexa: `persona_prompt` + `reading_prompt` sembrados por `seed_agent`; fallback solo si están vacíos o son el placeholder |
+| Prompt | `Agent` Alexa: `persona_prompt` + `reading_prompt` salen del fixture `core/fixtures/dev.json`; `seed_agent` solo los siembra al crear y nunca sobrescribe un agente existente; fallback solo si están vacíos o son el placeholder |
 | Modelo | `Agent.model`, no `settings.LLM_MODEL` |
 | Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
@@ -551,7 +551,7 @@ flowchart LR
 | Administrar mazo y tiradas | ✅ #16493 (`DeckCard`, `Spread`, `SpreadPosition`) |
 | Posiciones en el sidebar | ✅ #16537 lista de lectura; el inline edita |
 | Previews de las cartas | ✅ #16537 en `DeckCard` y `Reading`; layout en `Spread` |
-| Agente Alexa | ✅ #16537 `seed_agent`; nombre/slug y prompts |
+| Agente Alexa | ✅ #16412 `seed_agent` crea nombre/slug y prompts solo si el agente no existe; el fixture es la fuente |
 | Asignar tirada y validar preguntas | ✅ `Product.spread` + `Product.clean()` |
 
 Además, el admin es la única puerta de la operadora: no hay endpoints para que n8n consulte
@@ -577,7 +577,7 @@ ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsAp
 | admin → Postgres | ORM | ✅ |
 | admin → posiciones | `SpreadPositionAdmin` de lectura; enlace a la tirada | ✅ #16537 |
 | admin → previews | `static/cards` en `DeckCard` y `Reading` | ✅ #16537 |
-| admin → agente | `seed_agent`: Alexa, persona + tono | ✅ #16537 |
+| admin → agente | `seed_agent` crea Alexa y sus prompts solo si no existe | ✅ #16412 |
 | admin → laboratorio | `/admin/core/spread/lab/` con `admin_view` | ✅ #16537 |
 | laboratorio → mazo y tiradas | `deck.draw_spread` sobre `DeckCard` / `Spread` | ✅ #16537 |
 | laboratorio → motor / OpenRouter | `reading.read` + `llm.complete` con `Agent.model` | ✅ #16537 |

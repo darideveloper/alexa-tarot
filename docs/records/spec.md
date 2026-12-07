@@ -68,6 +68,12 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   `core/channels/`, tests in `core/tests/`, and the reading engine receives the deck catalog once per
   session.
 
+## Decisions taken on 2026-12-07
+
+- Alexa: persona de seis secciones, voz anclada a las cartas, límites de salud/legal/ilegal/terceros/
+  crisis y divulgación `none` con negación explícita; `core/fixtures/dev.json` es la fuente de los
+  prompts y `seed_agent` no sobrescribe un agente existente.
+
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction
@@ -83,10 +89,8 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 
 ## Still open
 
-- Disclosure policy (plan §22.1) — decided at `agent-persona-crisis` p5.
-- Tarotista name and biography — `agent-persona-crisis` p3.
-- Crisis protocol text and resources — `agent-persona-crisis` p4.
-- The two above block `sample-whatsapp`.
+Nada abierto: la política de divulgación, el nombre y biografía y el protocolo de crisis quedaron
+cerrados en `agent-persona-crisis`, y `sample-whatsapp` queda desbloqueada.
 
 ## Board
 

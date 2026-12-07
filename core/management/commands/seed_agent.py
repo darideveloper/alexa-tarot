@@ -21,10 +21,12 @@ class Command(BaseCommand):
             agent = Agent.objects.filter(active=True).order_by("id").first()
         if agent is None:
             agent = Agent()
+        is_new = agent.pk is None
         agent.slug = "alexa"
         agent.name = "Alexa"
-        agent.persona_prompt = DEFAULT_PROMPT
-        agent.reading_prompt = READING_PROMPT
+        if is_new:
+            agent.persona_prompt = DEFAULT_PROMPT
+            agent.reading_prompt = READING_PROMPT
         agent.model = agent.model or "deepseek/deepseek-v4.1-flash"
         agent.active = True
         agent.save()
