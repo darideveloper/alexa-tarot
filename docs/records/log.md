@@ -31,3 +31,8 @@ Decided: docs/decisions/0007-lab-time-block.md
 ## core-packages — 2026-12-06
 Shipped: core split into packages (`core/tests/`, `core/models/`, `core/channels/`), one deck load per reading session, `handle_inbound` as the inbound door; 207 tests OK, review pass (local — prod unproven).
 Decided: docs/decisions/0008-single-app-modular-core.md
+
+## agent-persona-crisis — 2026-12-08
+Shipped: Prompt/PromptVersion platform, admin validation/versions/restore, engine reads Prompt, dump/sync, Agent shortcut; 248 tests, 8/8 dangerous.
+Decided: docs/decisions/0009-prompt-catalog.md
+Follow-up: #16503, #16524, reading-eval
