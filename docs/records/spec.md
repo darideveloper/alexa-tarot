@@ -80,7 +80,8 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   voces y tiempo; `Agent.persona_prompt` / `reading_prompt` quedan como respaldo y el fixture
   como seed/snapshot. La frase anterior “el fixture es la fuente” queda superseded.
 - `Prompt` + `PromptVersion` editan, validan y versionan todos los prompts en
-  `Configuración > Prompts`; la acción de restaurar copia una versión al prompt.
+  `Configuración > Prompts`; la acción de restaurar copia una versión al prompt. El admin de
+  Agentes es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en Prompts.
 - `dump_prompts` exporta `core/fixtures/prompts.json`; `sync_prompts` es dry-run por defecto y
   `--apply` valida, crea/actualiza y versiona. Producción: dev → sync; urgencias en el admin
   de prod con backup.

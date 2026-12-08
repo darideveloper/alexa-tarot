@@ -321,6 +321,10 @@ quedan como respaldo una release.
 con `--apply` valida, crea/actualiza y versiona. Producción: dev → sync; urgencias en el
 admin de prod con backup. El motor resuelve `Prompt` primero y cae al `Agent` si falta.
 
+El admin de **Agentes** es un atajo: lee la persona y la lectura de `Prompt`, valida con las
+mismas reglas y, al guardar, escribe `Prompt`; las versiones viven en **Configuración >
+Prompts**.
+
 ---
 
 ## 7. Estados

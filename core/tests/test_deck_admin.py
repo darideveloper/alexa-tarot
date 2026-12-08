@@ -353,10 +353,10 @@ class SpreadPositionAdminTests(TestCase):
     def test_inlines_use_unfold(self):
         from unfold.admin import StackedInline, TabularInline
 
-        from core.admin import AgentVersionInline, ReadingInline, SpreadPositionInline
+        from core.admin import PromptVersionInline, ReadingInline, SpreadPositionInline
 
         self.assertTrue(issubclass(SpreadPositionInline, TabularInline))
         self.assertTrue(issubclass(ReadingInline, TabularInline))
-        self.assertTrue(issubclass(AgentVersionInline, StackedInline))
+        self.assertTrue(issubclass(PromptVersionInline, StackedInline))
 
 

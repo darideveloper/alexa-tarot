@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin import RelatedOnlyFieldListFilter
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count
 from django.templatetags.static import static
 from django.urls import path, reverse
@@ -10,7 +11,6 @@ from unfold.admin import StackedInline, TabularInline
 
 from core.models import (
     Agent,
-    AgentVersion,
     Conversation,
     DeckCard,
     Job,
@@ -22,6 +22,7 @@ from core.models import (
     Spread,
     SpreadPosition,
 )
+from core.services import prompts
 from project.admin_base import ModelAdminUnfoldBase
 
 
@@ -71,17 +72,39 @@ def _card_strip(cards):
     return format_html('<div style="display:flex;gap:.25rem;">{}</div>', images)
 
 
-class AgentVersionInline(StackedInline):
-    model = AgentVersion
-    extra = 0
-    can_delete = False
-    readonly_fields = ("prompt", "created_at")
+class AgentAdminForm(forms.ModelForm):
+    class Meta:
+        model = Agent
+        fields = "__all__"
 
-    def has_add_permission(self, request, obj=None):
-        return False
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["persona_prompt"] = prompts.prompt_text(
+                "agent.persona", self.instance
+            )
+            self.initial["reading_prompt"] = prompts.prompt_text(
+                "agent.reading", self.instance
+            )
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).select_related("agent")
+    def _validate_prompt(self, key, text):
+        try:
+            prompts.validate_prompt(key, text)
+        except DjangoValidationError as exc:
+            raise forms.ValidationError(
+                exc.message_dict.get("text", exc.messages)
+            )
+        return text
+
+    def clean_persona_prompt(self):
+        return self._validate_prompt(
+            "agent.persona", self.cleaned_data["persona_prompt"]
+        )
+
+    def clean_reading_prompt(self):
+        return self._validate_prompt(
+            "agent.reading", self.cleaned_data["reading_prompt"]
+        )
 
 
 @admin.register(Agent)
@@ -90,7 +113,7 @@ class AgentAdmin(ModelAdminUnfoldBase):
     list_display = ("name", "slug", "disclosure", "hours_start", "hours_end", "active")
     list_filter = ("active", "disclosure")
     search_fields = ("name", "slug")
-    inlines = [AgentVersionInline]
+    form = AgentAdminForm
     fieldsets = (
         (
             "Agente",
@@ -107,19 +130,42 @@ class AgentAdmin(ModelAdminUnfoldBase):
             },
         ),
         (
-            "Prompts (respaldo)",
+            "Prompts",
             {
                 "fields": ("persona_prompt", "reading_prompt"),
                 "description": (
-                    "Se editan en Configuración > Prompts. Estos campos son el "
-                    "respaldo del agente."
+                    "Se guardan en Configuración > Prompts. "
+                    "Este es el mismo editor; el historial vive allá."
                 ),
             },
         ),
     )
 
-    def get_readonly_fields(self, request, obj=None):
-        return ("persona_prompt", "reading_prompt") if obj else ()
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        for key, field, name, kind in (
+            ("agent.persona", "persona_prompt", "Persona de Alexa", "persona"),
+            ("agent.reading", "reading_prompt", "Prompt de lectura", "reading"),
+        ):
+            text = getattr(obj, field)
+            prompt = Prompt.objects.filter(key=key).first()
+            if prompt is None:
+                prompt = Prompt(
+                    key=key,
+                    name=name,
+                    kind=kind,
+                    text=text,
+                    active=True,
+                    updated_by=request.user,
+                )
+            else:
+                if prompt.text == text and prompt.active:
+                    continue
+                prompt.text = text
+                prompt.active = True
+                prompt.updated_by = request.user
+            prompt.full_clean()
+            prompt.save()
 
 
 class PromptVersionInline(StackedInline):

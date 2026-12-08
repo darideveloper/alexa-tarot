@@ -242,7 +242,7 @@ flowchart LR
 | Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
 | Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
-| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces y tiempo; `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. |
+| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces y tiempo; `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. |
 | Modelo | `Agent.model`, no `settings.LLM_MODEL` |
 | Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
@@ -538,7 +538,7 @@ flowchart LR
 |---|---|
 | Ver conversaciones y mensajes | ✅ |
 | Editar personalidad con historial | ✅ (`AgentVersion`) |
-| Editar prompts con historial | ✅ persona, lectura, instrucciones, voces y tiempo (`Prompt` + `PromptVersion`) |
+| Editar prompts con historial | ✅ persona, lectura, instrucciones, voces y tiempo (`Prompt` + `PromptVersion`); atajo editable en Agentes |
 | Exportar y sincronizar prompts | ✅ `dump_prompts` / `sync_prompts` con dry-run, validación y versiones |
 | Catálogo editable | ⚠️ `Product` se edita y valida contra su tirada, pero el runtime no lo lee |
 | Historial de lecturas | ✅ laboratorio escribe con Origen; WhatsApp no |

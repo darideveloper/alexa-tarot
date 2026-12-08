@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -48,9 +50,61 @@ class AdminTests(TestCase):
         )
 
         response = self.client.get(reverse("admin:core_agent_change", args=[agent.pk]))
+        html = response.content.decode()
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("versiones de personalidad", response.content.decode().lower())
+        self.assertIn("Se guardan en", html)
+        self.assertIn("Configuración", html)
+        self.assertIn("Prompts", html)
+
+    def test_agent_admin_saves_the_prompt_to_the_prompt_table(self):
+        fields = json.loads(
+            Path("core/fixtures/dev.json").read_text(encoding="utf-8")
+        )[0]["fields"]
+        agent = Agent.objects.create(
+            slug="qa-agent",
+            name="QA",
+            persona_prompt=fields["persona_prompt"],
+            reading_prompt=fields["reading_prompt"],
+        )
+        Prompt.objects.create(
+            key="agent.persona",
+            name="Persona",
+            kind="persona",
+            text=fields["persona_prompt"],
+        )
+        Prompt.objects.create(
+            key="agent.reading",
+            name="Lectura",
+            kind="reading",
+            text=fields["reading_prompt"],
+        )
+        new_persona = fields["persona_prompt"].replace(
+            "Identidad. ", "Identidad. Hola. ", 1
+        )
+        response = self.client.post(
+            reverse("admin:core_agent_change", args=[agent.pk]),
+            {
+                "name": agent.name,
+                "slug": agent.slug,
+                "model": agent.model,
+                "disclosure": agent.disclosure,
+                "hours_start": agent.hours_start,
+                "hours_end": agent.hours_end,
+                "active": "on",
+                "persona_prompt": new_persona,
+                "reading_prompt": fields["reading_prompt"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        prompt = Prompt.objects.get(key="agent.persona")
+        self.assertEqual(prompt.text, new_persona)
+        self.assertEqual(prompt.versions.count(), 2)
+        self.assertEqual(
+            Agent.objects.get(pk=agent.pk).persona_prompt,
+            new_persona,
+        )
 
     def test_prompt_changelist_and_change_form_render(self):
         prompt = Prompt.objects.get(key="reading.instructions.binary")
