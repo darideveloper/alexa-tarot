@@ -7,6 +7,7 @@ from core.models import (
     Conversation,
     Message,
     Product,
+    Prompt,
     Reading,
     Spread,
 )
@@ -50,6 +51,38 @@ class AdminTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("versiones de personalidad", response.content.decode().lower())
+
+    def test_prompt_changelist_and_change_form_render(self):
+        prompt = Prompt.objects.get(key="reading.instructions.binary")
+
+        self.assertEqual(
+            self.client.get(reverse("admin:core_prompt_changelist")).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse("admin:core_prompt_change", args=[prompt.pk])
+            ).status_code,
+            200,
+        )
+
+    def test_prompt_admin_rejects_invalid_text(self):
+        prompt = Prompt.objects.get(key="reading.instructions.binary")
+
+        response = self.client.post(
+            reverse("admin:core_prompt_change", args=[prompt.pk]),
+            {
+                "name": prompt.name,
+                "active": "on",
+                "description": "",
+                "text": "x",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Falta")
+        prompt.refresh_from_db()
+        self.assertNotEqual(prompt.text, "x")
 
     def test_branding_in_admin_index(self):
         html = self.client.get("/admin/").content.decode()

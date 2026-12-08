@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 import requests
 from django.core.management import call_command
 from django.test import TestCase, override_settings
-from core.models import Agent
+from core.models import Agent, Prompt
 from core.services import deck, llm, reading
 
 class LlmClientTests(TestCase):
@@ -319,6 +319,25 @@ class ReadingPromptTests(TestCase):
             "PERSONA\n\nLECTURA",
         )
 
+    def test_system_prompt_prefers_the_prompt_rows(self):
+        agent = self._agent(
+            persona_prompt="AGENT PERSONA", reading_prompt="AGENT LECTURA"
+        )
+        Prompt.objects.create(
+            key="agent.persona",
+            name="Persona",
+            kind="persona",
+            text="DB PERSONA",
+        )
+        Prompt.objects.create(
+            key="agent.reading",
+            name="Lectura",
+            kind="reading",
+            text="DB LECTURA",
+        )
+
+        self.assertEqual(reading.system_prompt(agent), "DB PERSONA\n\nDB LECTURA")
+
     def test_system_prompt_falls_back_when_prompts_are_placeholders(self):
         agent = self._agent(
             persona_prompt="PLACEHOLDER — fase 2 rellena esto.",
@@ -362,18 +381,18 @@ class ReadingCatalogTests(TestCase):
     ]
 
     def test_build_messages_reads_the_deck_once(self):
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             reading.build_messages("q", self.CARDS, "questions", prompt="P")
 
-    def test_build_messages_uses_a_supplied_catalog_without_querying(self):
+    def test_build_messages_with_a_catalog_only_reads_the_prompt(self):
         catalog = deck.load()
-        with self.assertNumQueries(0):
+        with self.assertNumQueries(1):
             reading.build_messages(
                 "q", self.CARDS, "questions", prompt="P", catalog=catalog
             )
 
     def test_read_without_cards_does_not_touch_the_deck(self):
-        with self.assertNumQueries(0):
+        with self.assertNumQueries(1):
             reading.read(
                 "q",
                 [],

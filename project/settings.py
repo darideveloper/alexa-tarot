@@ -298,6 +298,11 @@ UNFOLD = {
                         "link": reverse_lazy("admin:core_agent_changelist"),
                     },
                     {
+                        "title": _("Prompts"),
+                        "icon": "edit_note",
+                        "link": reverse_lazy("admin:core_prompt_changelist"),
+                    },
+                    {
                         "title": _("Productos"),
                         "icon": "sell",
                         "link": reverse_lazy("admin:core_product_changelist"),

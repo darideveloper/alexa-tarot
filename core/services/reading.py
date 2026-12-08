@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 
-from core.services import deck, llm
+from core.services import deck, llm, prompts
 
 KINDS = ("questions", "binary", "narrative")
 VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
@@ -19,10 +19,7 @@ DEFAULT_PROMPT = (
     "Eres una tarotista mexicana. Lees las cartas y respondes en español, "
     "sin markdown, sin mencionar que eres una IA."
 )
-TIME_QUESTION = (
-    "Explica qué dicen las cartas sobre el pasado, el presente y el futuro, "
-    "una explicación por posición."
-)
+TIME_QUESTION = prompts.DEFAULTS["reading.instructions.time"]
 
 
 @dataclass
@@ -31,38 +28,8 @@ class Reading:
     verdict: str = ""
 
 
-VOICE = {
-    "La otra persona": (
-        "La otra persona se describe en tercera persona: lo que la carta muestra "
-        "de cómo llega, nunca lo que siente, piensa, esconde o hará."
-    ),
-    "Hacia dónde va": (
-        "Hacia dónde va se enuncia en condicional («si nada cambia»), nunca como "
-        "sentencia."
-    ),
-}
-
-
 def _instructions(kind):
-    if kind == "binary":
-        return (
-            'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
-            '"burbujas": ["...", "..."]}. Responde en cuatro partes, una por burbuja: '
-            "veredicto, carta y porqué, condición y acción. 2-4 burbujas. El veredicto "
-            "parte de la tendencia de la carta (reversed_lean si está invertida). La "
-            "tendencia es favorable a lo que el cliente desea; si la pregunta está en "
-            "negativo, invierte la redacción, no la tendencia. 40-70 palabras, sin "
-            "markdown."
-        )
-    if kind == "narrative":
-        return (
-            'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 350-450 palabras, en '
-            "5-6 burbujas, sin markdown."
-        )
-    return (
-        'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 80-120 palabras por '
-        "pregunta, en 2-3 burbujas, sin markdown."
-    )
+    return prompts.prompt_text(f"reading.instructions.{kind}")
 
 
 def _usable_prompt(text):
@@ -73,10 +40,13 @@ def _usable_prompt(text):
 
 
 def system_prompt(agent):
-    """The active agent's persona and reading rules, or the terminal fallback."""
+    """The active prompts, the agent fallback, or the terminal fallback."""
     if agent is None:
         return DEFAULT_PROMPT
-    parts = [_usable_prompt(agent.persona_prompt), _usable_prompt(agent.reading_prompt)]
+    parts = [
+        _usable_prompt(prompts.prompt_text("agent.persona", agent)),
+        _usable_prompt(prompts.prompt_text("agent.reading", agent)),
+    ]
     return "\n\n".join(part for part in parts if part) or DEFAULT_PROMPT
 
 
@@ -92,14 +62,26 @@ def build_messages(question, cards, kind, prompt, history=(), catalog=None):
     if cards and catalog is None:
         catalog = deck.load()
     lines = []
+    time_block = question == TIME_QUESTION
     if history:
         lines.append("Historia de esta sesión:")
         for item in history:
-            lines.append(f"- Pregunta anterior: {item['question']}")
+            previous = (
+                "Lectura del bloque de tiempo"
+                if item["question"] == TIME_QUESTION
+                else item["question"]
+            )
+            lines.append(f"- Pregunta anterior: {previous}")
             for bubble in item["bubbles"]:
                 lines.append(f"  Respuesta anterior: {bubble}")
         lines.append("")
-    lines += [f"Pregunta: {question}", "", "Cartas:"]
+    if time_block:
+        lines.append(
+            "Pregunta: Lectura del bloque de tiempo (pasado, presente, futuro)."
+        )
+    else:
+        lines.append(f"Pregunta: {question}")
+    lines += ["", "Cartas:"]
     positions = set()
     for card in cards:
         meaning = _meaning(catalog, card["id"])
@@ -115,7 +97,18 @@ def build_messages(question, cards, kind, prompt, history=(), catalog=None):
             f"- {card['name']} ({card['position']}, {orientation}): {text} "
             f"Tendencia: {lean}."
         )
-    voice = [VOICE[position] for position in VOICE if position in positions]
+    if time_block:
+        lines += [
+            "",
+            "Instrucción del bloque de tiempo:",
+            prompts.prompt_text("reading.instructions.time"),
+        ]
+    voice = []
+    if "La otra persona" in positions:
+        voice.append(prompts.prompt_text("reading.voice.other_person"))
+    if "Hacia dónde va" in positions:
+        voice.append(prompts.prompt_text("reading.voice.toward"))
+    voice = [entry for entry in voice if entry]
     if voice:
         lines += [""] + voice
     lines += ["", _instructions(kind)]

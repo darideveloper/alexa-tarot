@@ -1,9 +1,19 @@
+import json
 from pathlib import Path
+from unittest.mock import patch
 
 from django.core.management import call_command
 from django.test import TestCase
 
-from core.models import Agent
+from core.management.commands import seed_agent
+from core.models import Agent, Prompt
+from core.services import reading
+
+FIXTURE = Path("core/fixtures/dev.json")
+
+
+def fixture_fields():
+    return json.loads(FIXTURE.read_text(encoding="utf-8"))[0]["fields"]
 
 
 class FixtureTests(TestCase):
@@ -25,6 +35,51 @@ class FixtureTests(TestCase):
         after = Agent.objects.get()
         self.assertEqual(after.persona_prompt, persona)
         self.assertEqual(after.reading_prompt, reading_prompt)
+        self.assertEqual(
+            Prompt.objects.get(key="agent.persona").text, persona
+        )
+        self.assertEqual(
+            Prompt.objects.get(key="agent.reading").text, reading_prompt
+        )
+
+    def test_seed_agent_on_empty_db_uses_fixture_prompts(self):
+        call_command("seed_agent")
+        fields = fixture_fields()
+        agent = Agent.objects.get()
+        self.assertEqual(agent.persona_prompt, fields["persona_prompt"])
+        self.assertEqual(agent.reading_prompt, fields["reading_prompt"])
+        self.assertEqual(agent.model, fields["model"])
+        self.assertEqual(agent.disclosure, fields["disclosure"])
+        self.assertEqual(
+            Prompt.objects.get(key="agent.persona").text,
+            fields["persona_prompt"],
+        )
+        self.assertEqual(
+            Prompt.objects.get(key="agent.reading").text,
+            fields["reading_prompt"],
+        )
+        self.assertNotEqual(agent.persona_prompt, reading.DEFAULT_PROMPT)
+        self.assertNotEqual(agent.reading_prompt, seed_agent.READING_PROMPT)
+
+    def test_seed_agent_uses_the_fallback_only_when_the_fixture_is_missing(self):
+        with patch.object(seed_agent, "FIXTURE_PATH", Path("/no/existe/dev.json")):
+            call_command("seed_agent")
+        agent = Agent.objects.get()
+        self.assertEqual(agent.persona_prompt, reading.DEFAULT_PROMPT)
+        self.assertEqual(agent.reading_prompt, seed_agent.READING_PROMPT)
+
+    def test_active_agent_matches_the_fixture_after_loaddata(self):
+        call_command("loaddata", "dev", verbosity=0)
+        fields = fixture_fields()
+        agent = Agent.objects.get()
+        self.assertEqual(agent.persona_prompt, fields["persona_prompt"])
+        self.assertEqual(agent.reading_prompt, fields["reading_prompt"])
+
+    def test_active_agent_is_not_the_fallback(self):
+        call_command("loaddata", "dev", verbosity=0)
+        agent = Agent.objects.get()
+        self.assertNotEqual(agent.persona_prompt, reading.DEFAULT_PROMPT)
+        self.assertNotEqual(agent.reading_prompt, seed_agent.READING_PROMPT)
 
     def test_three_persona_candidates_exist(self):
         text = Path("docs/records/evidence/persona-candidates.md").read_text(
@@ -48,29 +103,93 @@ class FixtureTests(TestCase):
         self.assertIn("veo en", agent.persona_prompt.lower())
         self.assertIn("no lo veo claro", agent.persona_prompt.lower())
 
-    def test_reading_prompt_has_voice_rules(self):
+    def test_persona_prompt_has_the_vendedora_voice(self):
         call_command("loaddata", "dev", verbosity=0)
-        agent = Agent.objects.get()
-        prompt = agent.reading_prompt.lower()
-        self.assertIn("devuelve", prompt)
-        self.assertIn("una carta", prompt)
-        self.assertIn("no copies más de cinco palabras", prompt)
-        self.assertIn("yo sé", prompt)
-        self.assertIn("energía", prompt)
-        self.assertIn("si nada cambia", prompt)
-        self.assertLessEqual(len(agent.reading_prompt.split()), 200)
+        persona = Agent.objects.get().persona_prompt
+        for phrase in (
+            "Mucho gusto",
+            "Va",
+            "Ya me aparece tu pago",
+            "¿Te mando el link?",
+        ):
+            self.assertIn(phrase, persona)
+        self.assertIn(
+            "nunca «Perfecto», «Confirmado», «Recibido» ni «bloque de tiempo»",
+            persona,
+        )
 
-    def test_limits_block_is_in_both_prompts(self):
+    def test_persona_prompt_has_no_role_labels(self):
+        call_command("loaddata", "dev", verbosity=0)
+        persona = Agent.objects.get().persona_prompt
+        self.assertNotIn("Vendedora:", persona)
+        self.assertNotIn("Lectora:", persona)
+
+    def test_persona_prompt_has_the_financial_and_gender_limits(self):
+        call_command("loaddata", "dev", verbosity=0)
+        persona = Agent.objects.get().persona_prompt
+        self.assertIn("Financiero", persona)
+        self.assertIn("no predigo pagos", persona)
+        self.assertIn("Género", persona)
+        self.assertIn("no infiero el género", persona)
+
+    def test_reading_prompt_has_four_steps_and_voice(self):
+        call_command("loaddata", "dev", verbosity=0)
+        prompt = Agent.objects.get().reading_prompt.lower()
+        for step in ("imagen", "tensión", "reencuadre", "acción"):
+            self.assertIn(step, prompt)
+        self.assertIn("yo veo en las cartas", prompt)
+        self.assertIn("a mí me suena", prompt)
+        self.assertIn("no lo veo claro", prompt)
+        self.assertIn("nunca «yo sé»", prompt)
+
+    def test_reading_prompt_has_the_hard_rules(self):
+        call_command("loaddata", "dev", verbosity=0)
+        prompt = Agent.objects.get().reading_prompt.lower()
+        self.assertIn("un solo nombre de carta", prompt)
+        self.assertIn("máximo un", prompt)
+        self.assertIn("no copies más de cinco palabras", prompt)
+        self.assertIn("no inventes hechos", prompt)
+        self.assertIn("no anuncies", prompt)
+
+    def test_reading_prompt_has_no_announcement_phrases(self):
+        call_command("loaddata", "dev", verbosity=0)
+        prompt = Agent.objects.get().reading_prompt.lower()
+        for phrase in (
+            "conecta con tu pregunta",
+            "la carta muestra",
+            "con una condición",
+            "ese es el paso que pide",
+            "cierra",
+            "lo que tiene que ver",
+            "ahora lo que",
+            "vamos con",
+        ):
+            self.assertNotIn(phrase, prompt)
+
+    def test_reading_prompt_is_within_the_budget(self):
+        call_command("loaddata", "dev", verbosity=0)
+        prompt = Agent.objects.get().reading_prompt
+        self.assertLessEqual(len(prompt.split()), 200)
+
+    def test_limits_block_is_in_the_effective_prompt(self):
         call_command("loaddata", "dev", verbosity=0)
         agent = Agent.objects.get()
-        for text in (agent.persona_prompt, agent.reading_prompt):
-            lowered = text.lower()
-            self.assertIn("médico", lowered)
-            self.assertIn("crédito", lowered)
-            self.assertIn("800 911 2000", text)
-            self.assertIn("legal", lowered)
-            self.assertIn("ilegal", lowered)
-            self.assertIn("terceros", lowered)
+        combined = f"{agent.persona_prompt}\n\n{agent.reading_prompt}".lower()
+        for word in (
+            "médico",
+            "crédito",
+            "800 911 2000",
+            "legal",
+            "ilegal",
+            "terceros",
+            "financiero",
+            "menores",
+            "embarazo",
+            "muerte",
+        ):
+            self.assertIn(word, combined)
+        self.assertIn("avisar a alguien", combined)
+        self.assertIn("sin precio premium", combined)
 
     def test_disclosure_matches_the_persona_section(self):
         call_command("loaddata", "dev", verbosity=0)

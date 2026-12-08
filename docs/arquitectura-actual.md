@@ -149,7 +149,7 @@ flowchart TB
 | **Dominio** | Debounce, horario, sorteo, tiradas, prompt, parseo y reacción a un mensaje | `core/services/queue.py`, `deck.py`, `reading.py`, `core/channels/inbound.py` | La lectura no toca DB; `deck` lee cartas y tiradas, no conoce productos |
 | **Integración** | Aislar el formato de GoWA y de OpenRouter | `core/channels/gowa.py`, `core/services/llm.py` | No conoce conversaciones ni estados |
 | **Datos** | Estado transaccional, cola, mazo, tiradas y su fixture | `core/models/`, `core/migrations/`, `data/deck.json` | El mazo es tabla; el JSON solo alimenta el seed y la migración de datos |
-| **Pruebas** | Contrato de webhook, cola, mazo, lectura, laboratorio y admin | `core/tests/` (9 módulos + `helpers.py`) | No tocan la red ni Postgres: sqlite y `complete` inyectado |
+| **Pruebas** | Contrato de webhook, cola, mazo, lectura, laboratorio, prompts y admin | `core/tests/` (11 módulos + `helpers.py`) | No tocan la red ni Postgres: sqlite y `complete` inyectado |
 | **Externos** | WhatsApp y modelos | GoWA, Postgres, OpenRouter | n8n todavía no está conectado |
 
 La regla de diseño del plan —"webhook, worker y terminal son drivers, nunca lógica"— se cumple
@@ -242,7 +242,7 @@ flowchart LR
 | Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
 | Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
-| Prompt | `Agent` Alexa: `persona_prompt` + `reading_prompt` salen del fixture `core/fixtures/dev.json`; `seed_agent` solo los siembra al crear y nunca sobrescribe un agente existente; fallback solo si están vacíos o son el placeholder |
+| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces y tiempo; `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. |
 | Modelo | `Agent.model`, no `settings.LLM_MODEL` |
 | Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
@@ -538,6 +538,8 @@ flowchart LR
 |---|---|
 | Ver conversaciones y mensajes | ✅ |
 | Editar personalidad con historial | ✅ (`AgentVersion`) |
+| Editar prompts con historial | ✅ persona, lectura, instrucciones, voces y tiempo (`Prompt` + `PromptVersion`) |
+| Exportar y sincronizar prompts | ✅ `dump_prompts` / `sync_prompts` con dry-run, validación y versiones |
 | Catálogo editable | ⚠️ `Product` se edita y valida contra su tirada, pero el runtime no lo lee |
 | Historial de lecturas | ✅ laboratorio escribe con Origen; WhatsApp no |
 | Probar una tirada y el LLM desde el dashboard | ✅ #16537 `Laboratorio` |
@@ -551,7 +553,7 @@ flowchart LR
 | Administrar mazo y tiradas | ✅ #16493 (`DeckCard`, `Spread`, `SpreadPosition`) |
 | Posiciones en el sidebar | ✅ #16537 lista de lectura; el inline edita |
 | Previews de las cartas | ✅ #16537 en `DeckCard` y `Reading`; layout en `Spread` |
-| Agente Alexa | ✅ #16412 `seed_agent` crea nombre/slug y prompts solo si el agente no existe; el fixture es la fuente |
+| Agente Alexa | ⚠️ #16412 `seed_agent` crea nombre/slug desde el fixture; todos los prompts viven en `Prompt` y el `Agent` queda como respaldo |
 | Asignar tirada y validar preguntas | ✅ `Product.spread` + `Product.clean()` |
 
 Además, el admin es la única puerta de la operadora: no hay endpoints para que n8n consulte
@@ -593,16 +595,18 @@ ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsAp
 
 ## 9. Modelo de datos actual
 
-Diez modelos. `DeckCard`, `Spread` y `SpreadPosition` llegan con #16493 (migración 0009) y
-`Product.spread` sustituye a `cards_main` / `cards_other`.
+Doce modelos. `DeckCard`, `Spread` y `SpreadPosition` llegan con #16493 (migración 0009);
+`Product.spread` sustituye a `cards_main` / `cards_other`; `Prompt` y `PromptVersion` llegan con
+#16412 (migración 0016, seed 0017).
 
 Los modelos viven en `core/models/` por dominio —`agent.py`, `deck.py`, `commerce.py`,
-`conversation.py`, `reading.py`— y `__init__.py` los reexporta. Mismo `app_label` (`core`), sin
-migración: `from core.models import X` sigue funcionando.
+`conversation.py`, `prompt.py`, `reading.py`— y `__init__.py` los reexporta. Mismo `app_label`
+(`core`), sin migración: `from core.models import X` sigue funcionando.
 
 ```mermaid
 erDiagram
     Agent ||--o{ AgentVersion : versiona
+    Prompt ||--o{ PromptVersion : versiona
     Agent ||--o{ Product : ofrece
     Agent ||--o{ Conversation : atiende
     Conversation ||--o{ Message : contiene
@@ -632,6 +636,26 @@ erDiagram
         bigint agent_id FK
         text prompt
         datetime created_at
+    }
+
+    Prompt {
+        bigint id PK
+        string key UK
+        string name
+        string kind
+        text text
+        text description
+        bool active
+        datetime updated_at
+        bigint updated_by_id FK
+    }
+
+    PromptVersion {
+        bigint id PK
+        bigint prompt_id FK
+        text text
+        datetime created_at
+        bigint created_by_id FK
     }
 
     DeckCard {

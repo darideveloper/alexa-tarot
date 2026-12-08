@@ -211,14 +211,15 @@ TZ=America/Mexico_City
 
 ## 6. Modelo de datos
 
-Seis tablas. Nada más.
+Seis tablas base. Desde 2026-12-08 se suman `Prompt` / `PromptVersion`; el mapa actual
+completo está en `docs/arquitectura-actual.md`.
 
 ```python
 class Agent(models.Model):
     slug            = SlugField(unique=True)
     name            = CharField()                 # nombre público de la tarotista
-    persona_prompt  = TextField()                 # se edita en el dashboard; cada cambio queda en AgentVersion
-    reading_prompt  = TextField()
+    persona_prompt  = TextField()                 # respaldo; la fuente es Prompt (2026-12-08)
+    reading_prompt  = TextField()                 # respaldo
     model           = CharField(default="deepseek/deepseek-v4.1-flash")
     disclosure      = CharField(choices=["none", "on_ask", "first_contact"])
     hours_start     = SmallInt(default=8)
@@ -306,6 +307,19 @@ Se guarda una fila en cada guardado en que el texto del prompt cambió (guardar 
 ### Semilla
 
 `persona_prompt` **vive en la DB desde el primer guardado**: se escribe en el dashboard y cada cambio deja una fila en `AgentVersion`. No hay archivo `personas/<slug>.md` ni data migration que lo lea: una sola fuente de verdad, y es la DB. La primera vez que se guarda el agente queda la versión 1.
+
+### Prompts en DB (2026-12-08)
+
+`Prompt` y `PromptVersion` son la fuente en runtime para persona, lectura, instrucciones,
+voces y tiempo. Las claves son `agent.persona`, `agent.reading`,
+`reading.instructions.{binary,questions,narrative,time}`, `reading.voice.other_person` y
+`reading.voice.toward`. El admin valida con `validate_prompt` (secciones, palabras, frases
+prohibidas), versiona y permite restaurar. `Agent.persona_prompt` / `reading_prompt`
+quedan como respaldo una release.
+
+`dump_prompts` exporta `core/fixtures/prompts.json`; `sync_prompts` es dry-run por defecto y
+con `--apply` valida, crea/actualiza y versiona. Producción: dev → sync; urgencias en el
+admin de prod con backup. El motor resuelve `Prompt` primero y cae al `Agent` si falta.
 
 ---
 
@@ -442,7 +456,7 @@ La regla de "¿eres una persona real?" vive aquí, no en el portero: **un clasif
 
 ### 10.2 Lectora (solo con sesión abierta)
 
-Entrada: persona + nombre + fecha + pregunta + las cartas con su significado del JSON + el producto + lo ya entregado en la sesión.
+Entrada: persona + nombre + fecha + pregunta + las cartas con su significado del JSON + el producto + lo ya entregado en la sesión. Los prompts de persona, lectura, instrucciones y voces salen de `Prompt`; el `Agent` es respaldo. La ficha del cliente como bloque de hechos es #16503.
 
 Salida según `Product.kind`:
 

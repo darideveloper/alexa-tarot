@@ -74,6 +74,19 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   crisis y divulgación `none` con negación explícita; `core/fixtures/dev.json` es la fuente de los
   prompts y `seed_agent` no sobrescribe un agente existente.
 
+## Decisions taken on 2026-12-08
+
+- Admin-first: `Prompt` en la DB es la fuente en runtime para persona, lectura, instrucciones,
+  voces y tiempo; `Agent.persona_prompt` / `reading_prompt` quedan como respaldo y el fixture
+  como seed/snapshot. La frase anterior “el fixture es la fuente” queda superseded.
+- `Prompt` + `PromptVersion` editan, validan y versionan todos los prompts en
+  `Configuración > Prompts`; la acción de restaurar copia una versión al prompt.
+- `dump_prompts` exporta `core/fixtures/prompts.json`; `sync_prompts` es dry-run por defecto y
+  `--apply` valida, crea/actualiza y versiona. Producción: dev → sync; urgencias en el admin
+  de prod con backup.
+- #16412 absorbe la plataforma de prompts; #16503 (calidad del motor), #16524 (mazo) y
+  `reading-eval` siguen siendo tarjetas aparte.
+
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction
@@ -89,8 +102,9 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 
 ## Still open
 
-Nada abierto: la política de divulgación, el nombre y biografía y el protocolo de crisis quedaron
-cerrados en `agent-persona-crisis`, y `sample-whatsapp` queda desbloqueada.
+La política de divulgación, el nombre, la biografía y el protocolo de crisis quedaron cerrados
+en `agent-persona-crisis`. Queda abierto el output eval: copia, hechos inventados y formato se
+siguen en #16503 / #16524 / `reading-eval`. La divulgación `none` queda como riesgo asumido.
 
 ## Board
 

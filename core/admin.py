@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.admin import RelatedOnlyFieldListFilter
 from django.db.models import Count
 from django.templatetags.static import static
@@ -16,6 +16,8 @@ from core.models import (
     Job,
     Message,
     Product,
+    Prompt,
+    PromptVersion,
     Reading,
     Spread,
     SpreadPosition,
@@ -89,6 +91,113 @@ class AgentAdmin(ModelAdminUnfoldBase):
     list_filter = ("active", "disclosure")
     search_fields = ("name", "slug")
     inlines = [AgentVersionInline]
+    fieldsets = (
+        (
+            "Agente",
+            {
+                "fields": (
+                    "name",
+                    "slug",
+                    "model",
+                    "disclosure",
+                    "hours_start",
+                    "hours_end",
+                    "active",
+                )
+            },
+        ),
+        (
+            "Prompts (respaldo)",
+            {
+                "fields": ("persona_prompt", "reading_prompt"),
+                "description": (
+                    "Se editan en Configuración > Prompts. Estos campos son el "
+                    "respaldo del agente."
+                ),
+            },
+        ),
+    )
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("persona_prompt", "reading_prompt") if obj else ()
+
+
+class PromptVersionInline(StackedInline):
+    model = PromptVersion
+    extra = 0
+    can_delete = False
+    readonly_fields = ("text", "created_at", "created_by")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("created_by")
+
+
+@admin.register(Prompt)
+class PromptAdmin(ModelAdminUnfoldBase):
+    sidebar_icon = "edit_note"
+    list_display = (
+        "key",
+        "name",
+        "kind",
+        "word_count",
+        "active",
+        "updated_at",
+        "updated_by",
+    )
+    list_filter = ("kind", "active")
+    search_fields = ("key", "name", "text")
+    readonly_fields = ("key", "kind", "updated_at", "updated_by", "word_count")
+    inlines = [PromptVersionInline]
+    fieldsets = (
+        (None, {"fields": ("key", "name", "kind", "active", "description")}),
+        ("Texto", {"fields": ("text", "word_count", "updated_at", "updated_by")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(PromptVersion)
+class PromptVersionAdmin(ModelAdminUnfoldBase):
+    sidebar_icon = "history"
+    list_display = ("prompt", "created_at", "created_by")
+    list_filter = ("prompt__kind",)
+    search_fields = ("prompt__key", "prompt__name")
+    readonly_fields = ("prompt", "text", "created_at", "created_by")
+    actions = ("restore_version",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.action(description="Restaurar esta versión")
+    def restore_version(self, request, queryset):
+        restored = 0
+        for version in queryset.select_related("prompt"):
+            version.prompt.text = version.text
+            version.prompt.updated_by = request.user
+            version.prompt.save()
+            restored += 1
+        self.message_user(
+            request,
+            f"{restored} prompt(s) restaurados.",
+            messages.SUCCESS,
+        )
 
 
 @admin.register(DeckCard)

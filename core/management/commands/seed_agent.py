@@ -1,8 +1,17 @@
-"""Seed the single Alexa agent: name, slug and both prompts."""
+"""Seed the single Alexa agent from the dev fixture.
 
+The fixture is the prompt source for development; an existing agent is never
+overwritten so operator edits in the admin survive. The fallback constants are
+used only when the fixture is missing or unreadable.
+"""
+
+import json
+from pathlib import Path
+
+from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from core.models import Agent
+from core.models import Agent, Prompt
 from core.services.reading import DEFAULT_PROMPT
 
 READING_PROMPT = (
@@ -11,9 +20,33 @@ READING_PROMPT = (
     "español y no menciones que eres una IA."
 )
 
+FIXTURE_PATH = Path(settings.BASE_DIR) / "core" / "fixtures" / "dev.json"
+
+
+def fixture_fields():
+    """The first agent fixture, or None when it is missing or malformed."""
+    try:
+        data = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+        return data[0]["fields"]
+    except (FileNotFoundError, json.JSONDecodeError, KeyError, IndexError, TypeError):
+        return None
+
+
+def seed_agent_prompts(agent):
+    """Create the persona/reading Prompt rows without overwriting edited ones."""
+    rows = (
+        ("agent.persona", "Persona de Alexa", "persona", agent.persona_prompt),
+        ("agent.reading", "Prompt de lectura", "reading", agent.reading_prompt),
+    )
+    for key, name, kind, text in rows:
+        Prompt.objects.get_or_create(
+            key=key,
+            defaults={"name": name, "kind": kind, "text": text, "active": True},
+        )
+
 
 class Command(BaseCommand):
-    help = "Crea o actualiza el agente Alexa con la persona y el tono base."
+    help = "Crea Alexa desde el fixture; nunca sobrescribe un agente existente."
 
     def handle(self, *args, **options):
         agent = Agent.objects.filter(slug="alexa").first()
@@ -25,9 +58,15 @@ class Command(BaseCommand):
         agent.slug = "alexa"
         agent.name = "Alexa"
         if is_new:
-            agent.persona_prompt = DEFAULT_PROMPT
-            agent.reading_prompt = READING_PROMPT
+            fields = fixture_fields() or {}
+            agent.persona_prompt = fields.get("persona_prompt") or DEFAULT_PROMPT
+            agent.reading_prompt = fields.get("reading_prompt") or READING_PROMPT
+            agent.model = fields.get("model") or "deepseek/deepseek-v4.1-flash"
+            agent.disclosure = fields.get("disclosure", agent.disclosure)
+            agent.hours_start = fields.get("hours_start", agent.hours_start)
+            agent.hours_end = fields.get("hours_end", agent.hours_end)
         agent.model = agent.model or "deepseek/deepseek-v4.1-flash"
         agent.active = True
         agent.save()
+        seed_agent_prompts(agent)
         self.stdout.write(f"agente {agent.name} ({agent.slug}) listo")

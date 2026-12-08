@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -6,10 +9,10 @@ from core.models import (
     Conversation,
     Job,
     Product,
+    Prompt,
     Reading,
     Spread,
 )
-from core.services import reading
 
 class AgentVersionTests(TestCase):
     def test_each_prompt_change_is_kept(self):
@@ -195,8 +198,20 @@ class AgentSeedTests(TestCase):
     def test_seed_creates_alexa_with_both_prompts(self):
         call_command("seed_agent")
         agent = Agent.objects.get(slug="alexa")
+        fields = json.loads(
+            Path("core/fixtures/dev.json").read_text(encoding="utf-8")
+        )[0]["fields"]
         self.assertEqual(agent.name, "Alexa")
-        self.assertEqual(agent.persona_prompt, reading.DEFAULT_PROMPT)
+        self.assertEqual(agent.persona_prompt, fields["persona_prompt"])
+        self.assertEqual(agent.reading_prompt, fields["reading_prompt"])
+        self.assertEqual(
+            Prompt.objects.get(key="agent.persona").text,
+            fields["persona_prompt"],
+        )
+        self.assertEqual(
+            Prompt.objects.get(key="agent.reading").text,
+            fields["reading_prompt"],
+        )
         self.assertTrue(agent.reading_prompt)
         self.assertNotIn("PLACEHOLDER", agent.reading_prompt)
         self.assertTrue(agent.active)
