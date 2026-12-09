@@ -132,11 +132,17 @@ class FixtureTests(TestCase):
         self.assertIn("Género", persona)
         self.assertIn("no infiero el género", persona)
 
-    def test_reading_prompt_has_four_steps_and_voice(self):
+    def test_reading_prompt_has_voice_and_action(self):
         call_command("loaddata", "dev", verbosity=0)
         prompt = Agent.objects.get().reading_prompt.lower()
-        for step in ("imagen", "tensión", "reencuadre", "acción"):
-            self.assertIn(step, prompt)
+        for term in (
+            "qué veo",
+            "qué significa para su pregunta",
+            "qué puede hacer",
+            "verbo, objeto y momento",
+            "nombro la carta una vez",
+        ):
+            self.assertIn(term, prompt)
         self.assertIn("yo veo en las cartas", prompt)
         self.assertIn("a mí me suena", prompt)
         self.assertIn("no lo veo claro", prompt)
@@ -145,9 +151,9 @@ class FixtureTests(TestCase):
     def test_reading_prompt_has_the_hard_rules(self):
         call_command("loaddata", "dev", verbosity=0)
         prompt = Agent.objects.get().reading_prompt.lower()
-        self.assertIn("un solo nombre de carta", prompt)
-        self.assertIn("máximo un", prompt)
-        self.assertIn("no copies más de cinco palabras", prompt)
+        self.assertIn("nombro la carta una vez", prompt)
+        self.assertIn("verbo, objeto y momento", prompt)
+        self.assertIn("no repitas frases del mazo", prompt)
         self.assertIn("no inventes hechos", prompt)
         self.assertIn("no anuncies", prompt)
 
@@ -163,6 +169,13 @@ class FixtureTests(TestCase):
             "lo que tiene que ver",
             "ahora lo que",
             "vamos con",
+            "máximo un",
+            "si nada cambia",
+            "frase que se sostenga sola",
+            "imagen:",
+            "tensión:",
+            "reencuadre:",
+            "acción:",
         ):
             self.assertNotIn(phrase, prompt)
 

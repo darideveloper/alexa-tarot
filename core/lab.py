@@ -146,6 +146,7 @@ def _read(spread, cards, questions, situation, fake=False):
             model=agent.model,
             trace=trace,
             catalog=catalog,
+            client={"situation": situation} if situation else None,
         )
         trace["seconds"] = round(time.monotonic() - started, 2)
         return result, trace

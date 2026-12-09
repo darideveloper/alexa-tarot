@@ -6,7 +6,7 @@ import requests
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from core.models import Agent, Prompt
-from core.services import deck, llm, reading
+from core.services import deck, llm, prompts, reading
 
 class LlmClientTests(TestCase):
     @override_settings(OPENROUTER_API_KEY="test-key", LLM_MODEL="test/model")
@@ -109,6 +109,75 @@ class ReadingCoreTests(TestCase):
         self.assertIn("Segunda respuesta.", seen["text"])
         self.assertLess(seen["text"].index("¿qué hago?"), seen["text"].index("¿y después?"))
 
+    def test_history_labels_are_sanitized(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        reading.read(
+            "¿y después?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            history=[
+                {
+                    "question": "¿qué hago?",
+                    "bubbles": [
+                        "La frase que se sostiene sola: la claridad también se entrena.",
+                        "Acción: escribe el monto.",
+                    ],
+                }
+            ],
+            complete=fake,
+        )
+        text = seen["text"]
+        self.assertIn("Respuesta anterior:", text)
+        self.assertNotIn("La frase que se sostiene sola", text)
+        self.assertNotIn("Acción:", text)
+
+    def test_client_facts_reach_the_prompt(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        reading.read(
+            "¿qué hago?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            complete=fake,
+            client={
+                "name": "Iván",
+                "product": "Sí o no",
+                "situation": "deuda",
+                "summary": "quiere pagar",
+            },
+        )
+        text = seen["text"]
+        self.assertIn("Hechos del cliente:", text)
+        for value in ("Iván", "Sí o no", "deuda", "quiere pagar"):
+            self.assertIn(value, text)
+
+    def test_no_client_block_without_client(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        reading.read(
+            "¿qué hago?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        self.assertNotIn("Hechos del cliente:", seen["text"])
+
     def test_cards_carry_position_and_orientation(self):
         seen = {}
 
@@ -136,10 +205,12 @@ class ReadingCoreTests(TestCase):
 
         with patch("core.services.reading.llm.complete", side_effect=fake):
             for kind in ("questions", "binary", "narrative"):
-                reading.read("¿sí?", self.cards(), kind, prompt=self.PROMPT)
+                reading.read(
+                    "¿sí?", self.cards(), kind, prompt=self.PROMPT, retry=False
+                )
         self.assertEqual(calls, [False, False, False])
 
-    def test_binary_asks_for_one_part_per_bubble(self):
+    def test_binary_asks_for_the_four_parts(self):
         seen = {}
 
         def fake(messages):
@@ -154,8 +225,7 @@ class ReadingCoreTests(TestCase):
             complete=fake,
         )
         text = seen["text"]
-        self.assertIn("una por burbuja", text)
-        self.assertIn("2-4 burbujas", text)
+        self.assertIn("3-4 burbujas", text)
         for part in ("veredicto", "carta y porqué", "condición", "acción"):
             self.assertIn(part, text)
 
@@ -177,8 +247,8 @@ class ReadingCoreTests(TestCase):
         self.assertIn("Tendencia: no", text)
         self.assertIn("parte de la tendencia", text)
         self.assertIn("favorable", text)
-        self.assertIn("cuatro partes", text)
-        self.assertIn("40-70", text)
+        self.assertIn("3-4 burbujas", text)
+        self.assertIn("70-100", text)
 
     def test_other_person_reads_its_own_text(self):
         cards = [
@@ -230,7 +300,8 @@ class ReadingCoreTests(TestCase):
             complete=fake,
         )
         self.assertIn("tercera persona", seen["text"])
-        self.assertIn("si nada cambia", seen["text"])
+        self.assertIn("tendencia", seen["text"])
+        self.assertIn("destino", seen["text"])
         self.assertIn("350-450", seen["text"])
         self.assertIn("5-6", seen["text"])
 
@@ -265,6 +336,24 @@ class ReadingCoreTests(TestCase):
             complete=lambda messages: '{"veredicto": "quizá", "burbujas": ["ok"]}',
         )
         self.assertEqual(bad.verdict, "")
+
+    def test_binary_verdict_variants_are_normalized(self):
+        for raw, expected in (
+            ("no_por_ayuda", "no_por_ahora"),
+            ("no_por_por_ahora", "no_por_ahora"),
+            ("aun_no", "todavia_no"),
+            ("depende", "depende_de_ti"),
+            ("no", "no_por_ahora"),
+        ):
+            reply = f'{{"veredicto": "{raw}", "burbujas": ["ok"]}}'
+            got = reading.read(
+                "¿sí?",
+                self.cards(),
+                "binary",
+                prompt=self.PROMPT,
+                complete=lambda messages, reply=reply: reply,
+            )
+            self.assertEqual(got.verdict, expected)
 
     def test_broken_json_degrades_to_paragraphs(self):
         got = reading.read(
@@ -314,10 +403,11 @@ class ReadingPromptTests(TestCase):
         return Agent.objects.create(**values)
 
     def test_system_prompt_joins_persona_and_reading(self):
-        self.assertEqual(
-            reading.system_prompt(self._agent()),
-            "PERSONA\n\nLECTURA",
-        )
+        examples = prompts.prompt_text("reading.examples")
+        expected = "PERSONA\n\nLECTURA"
+        if examples:
+            expected += f"\n\nEjemplos de voz:\n{examples}"
+        self.assertEqual(reading.system_prompt(self._agent()), expected)
 
     def test_system_prompt_prefers_the_prompt_rows(self):
         agent = self._agent(
@@ -336,7 +426,17 @@ class ReadingPromptTests(TestCase):
             text="DB LECTURA",
         )
 
-        self.assertEqual(reading.system_prompt(agent), "DB PERSONA\n\nDB LECTURA")
+        examples = prompts.prompt_text("reading.examples")
+        expected = "DB PERSONA\n\nDB LECTURA"
+        if examples:
+            expected += f"\n\nEjemplos de voz:\n{examples}"
+        self.assertEqual(reading.system_prompt(agent), expected)
+
+    def test_system_prompt_includes_the_examples(self):
+        prompt = reading.system_prompt(self._agent())
+        self.assertIn("Ejemplos de voz:", prompt)
+        self.assertIn("Ejemplo bueno", prompt)
+        self.assertIn("Ejemplo malo", prompt)
 
     def test_system_prompt_falls_back_when_prompts_are_placeholders(self):
         agent = self._agent(
@@ -360,6 +460,41 @@ class ReadingPromptTests(TestCase):
         )
         self.assertEqual(result.bubbles, ["ok"])
         self.assertEqual(complete.call_args.kwargs["model"], "test/model")
+
+    @patch("core.services.reading.llm.complete")
+    def test_read_retries_when_the_guard_finds_deck_copy(self, complete):
+        catalog = {
+            "mayor-18-luna": {
+                "meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir.",
+                "reversed_meaning": (
+                    "La confusión se volvió refugio: prefieres no saber para no tener que decidir."
+                ),
+                "other_meaning": "Llega con niebla.",
+                "other_reversed_meaning": "Llega con la niebla espesa.",
+                "lean": "no",
+                "reversed_lean": "no",
+            }
+        }
+        complete.side_effect = [
+            '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no decidir. Después escribe."]}',
+            '{"burbujas": ["Hay niebla y conviene mirar los datos antes de decidir. Hoy escribe una pregunta concreta."]}',
+        ]
+        got = reading.read(
+            "¿qué hago?",
+            [
+                {
+                    "id": "mayor-18-luna",
+                    "name": "La Luna",
+                    "position": "respuesta",
+                    "reversed": True,
+                }
+            ],
+            "binary",
+            prompt="eres tarotista",
+            catalog=catalog,
+        )
+        self.assertEqual(complete.call_count, 2)
+        self.assertIn("Hay niebla", got.bubbles[0])
 
     @patch("core.management.commands.chat.reading.read")
     def test_chat_uses_the_agent_prompt_and_model(self, read):

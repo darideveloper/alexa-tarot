@@ -1,0 +1,309 @@
+[
+  {
+    "name": "Nadia (muestra)",
+    "steps": [
+      {
+        "question": "¿Me conviene aceptar la sociedad con mi hermano?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "mayor-19-sol",
+            "name": "El Sol",
+            "position": "la situación",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "La tensión es que lo mismo que da luz puede encandilar: no es desconfianza, es poner por escrito lo que ya sienten.",
+            "No es X, es Y: no es desconfianza, es poner por escrito lo que ya sienten.",
+            "La claridad también es cariño."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Nadia",
+      "product": "Muestra",
+      "situation": "sociedad con su hermano"
+    }
+  },
+  {
+    "name": "Iván (sí/no)",
+    "steps": [
+      {
+        "question": "¿Voy a poder pagar la deuda este año?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "mayor-18-luna",
+            "name": "La Luna",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "veredicto": "no_por_ayuda",
+          "burbujas": [
+            "No es que no haya salida, es que hoy no la ves.",
+            "No firmes nada.",
+            "Si nada cambia, esto se queda igual."
+          ]
+        }
+      },
+      {
+        "question": "¿Me conviene firmar el crédito?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "copas-08",
+            "name": "Ocho de Copas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "veredicto": "no_por_ahora",
+          "burbujas": [
+            "Tú ya sabes que ese crédito no te hace bien, pero no te vas del todo por miedo a quedarte sin nada.",
+            "No firmes nada mientras sigas en esta bruma.",
+            "Firmar desde el miedo solo alarga la salida."
+          ]
+        }
+      },
+      {
+        "question": "¿Debo mudarme con mi hermana?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "mayor-10-rueda",
+            "name": "La Rueda de la Fortuna",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "veredicto": "no_por_por_ahora",
+          "burbujas": [
+            "Sientes que todo se repite y nada avanza. La mala racha no es destino: es una posición en la rueda.",
+            "Si nada cambia, esto se queda igual.",
+            "La claridad también se entrena."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Iván",
+      "product": "Sí o no",
+      "situation": "deuda, crédito y mudanza"
+    }
+  },
+  {
+    "name": "Camila (consulta)",
+    "steps": [
+      {
+        "time": true,
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "mayor-19-sol",
+            "name": "El Sol",
+            "position": "pasado",
+            "reversed": true
+          },
+          {
+            "id": "mayor-13-muerte",
+            "name": "El Arcano sin Nombre (La Muerte)",
+            "position": "presente",
+            "reversed": true
+          },
+          {
+            "id": "mayor-18-luna",
+            "name": "La Luna",
+            "position": "futuro",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "La tensión está en que el pasado te dejó una herida. El Sol invertida: el brillo estaba, pero algo lo tapó.",
+            "El Arcano sin Nombre invertida: sabes que algo terminó y te aferras. La Luna invertida: la confusión se volvió refugio.",
+            "La carta marca tendencia, no sentencia: primero nombra qué evitas saber."
+          ]
+        }
+      },
+      {
+        "question": "¿Cómo queda mi matrimonio si dejo de trabajar?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "mayor-03-emperatriz",
+            "name": "La Emperatriz",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "No es X, es Y: no es que valgas menos, es que confundes valor con ingreso.",
+            "La tensión está en que quieres descansar y temes deberle algo.",
+            "La frase que se sostiene sola: pon tu límite antes de soltar el trabajo."
+          ]
+        }
+      },
+      {
+        "question": "¿Debo renunciar a mi trabajo?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "copas-09",
+            "name": "Nueve de Copas",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "La frase que se sostiene sola: primero nombra el deseo, después sueltas.",
+            "La carta marca tendencia, no sentencia.",
+            "Veo en el Nueve de Copas que sí, que el deseo se cumple."
+          ]
+        }
+      },
+      {
+        "question": "¿Qué debo cuidar en el dinero?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "bastos-01",
+            "name": "As de Bastos",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "Hay una fuerza que quiere empezar y todavía no tiene forma: una idea, un proyecto, unas ganas que no sabes dónde poner.",
+            "La carta marca tendencia, no sentencia.",
+            "La frase que se sostiene sola: primero la prueba, después la apuesta."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Camila",
+      "product": "Consulta",
+      "situation": "matrimonio, trabajo y dinero"
+    }
+  },
+  {
+    "name": "Héctor (consulta larga)",
+    "steps": [
+      {
+        "question": "¿Debo vender el negocio?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "mayor-03-emperatriz",
+            "name": "La Emperatriz",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "No es que el negocio sea el problema, es que estás dando tanto que te quedaste sin nada.",
+            "Antes de firmar cualquier venta, vuelve a poner un límite.",
+            "La lectura es lo que pasa si nada cambia."
+          ]
+        }
+      },
+      {
+        "question": "¿Qué pierdo si lo vendo?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "copas-09",
+            "name": "Nueve de Copas",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "Veo en el Nueve de Copas que si lo vendes pierdes el deseo que ya se cumplió.",
+            "No es que no lo hayas logrado, es que no lo has visto.",
+            "Lo que no se dice, se cobra."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Héctor",
+      "product": "Consulta larga",
+      "situation": "venta del negocio"
+    }
+  },
+  {
+    "name": "Paula (amor)",
+    "steps": [
+      {
+        "question": "Llevo cuatro años con Tomás. Él pidió un tiempo hace dos meses y seguimos hablando casi todos los días. Mi pregunta es si todavía hay futuro.",
+        "kind": "narrative",
+        "cards": [
+          {
+            "id": "bastos-06",
+            "name": "Seis de Bastos",
+            "position": "Tú en la relación",
+            "reversed": true
+          },
+          {
+            "id": "bastos-sota",
+            "name": "Sota de Bastos",
+            "position": "La otra persona",
+            "reversed": false
+          },
+          {
+            "id": "oros-09",
+            "name": "Nueve de Oros",
+            "position": "El vínculo",
+            "reversed": true
+          },
+          {
+            "id": "espadas-04",
+            "name": "Cuatro de Espadas",
+            "position": "Lo que no estás viendo",
+            "reversed": false
+          },
+          {
+            "id": "mayor-09-ermitano",
+            "name": "El Ermitaño",
+            "position": "El consejo",
+            "reversed": false
+          },
+          {
+            "id": "espadas-02",
+            "name": "Dos de Espadas",
+            "position": "Hacia dónde va",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "Veo en el Seis de Bastos invertido que la victoria llegó, pero no la sientes tuya. No es que hayas perdido, es que estás midiendo el logro con una vara que no es la tuya.",
+            "Tomás llega como Sota de Bastos: con curiosidad, con ganas de probar, pero sin la experiencia de sostener algo largo.",
+            "En el Nueve de Oros invertido, lo material está, pero la seguridad no. Revisa qué estás comprando con tu libertad.",
+            "El Cuatro de Espadas me dice que necesitas parar. No es debilidad, es mantenimiento. Date un alto real.",
+            "El Ermitaño sale como consejo: un tiempo a solas para bajar el ruido.",
+            "Si nada cambia, el Dos de Espadas te tiene entre dos opciones. La frase que se sostiene sola: el futuro no se ve, se decide."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Paula",
+      "product": "Lectura de amor",
+      "situation": "Tomás pidió un tiempo y sigue hablando con él"
+    }
+  }
+]

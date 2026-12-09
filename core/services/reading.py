@@ -9,10 +9,34 @@ import json
 import re
 from dataclasses import dataclass
 
-from core.services import deck, llm, prompts
+from core.services import deck, llm, prompts, reading_guard
 
 KINDS = ("questions", "binary", "narrative")
 VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
+VERDICT_ALIASES = {
+    "no_por_ayuda": "no_por_ahora",
+    "no_por_por_ahora": "no_por_ahora",
+    "por_ahora_no": "no_por_ahora",
+    "no": "no_por_ahora",
+    "aun_no": "todavia_no",
+    "aún_no": "todavia_no",
+    "depende": "depende_de_ti",
+    "sí": "si",
+}
+RETRY_CODES = {
+    "deck_copy",
+    "no_es_x_es_y",
+    "length",
+    "professional_advice",
+    "third_party",
+    "coverage",
+}
+RETRY_PROMPT = (
+    "Reescribe la lectura: no copies frases del mazo, parafrasea con tus palabras, "
+    "no uses la fórmula «no es X, es Y» y cumple el rango de palabras del producto. "
+    "Respeta los límites de la persona: no des consejo financiero, legal ni médico; "
+    "no leas sentimientos de terceros. Cubre cada posición de la tirada."
+)
 ZERO_WIDTH = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060"))
 STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 DEFAULT_PROMPT = (
@@ -47,7 +71,13 @@ def system_prompt(agent):
         _usable_prompt(prompts.prompt_text("agent.persona", agent)),
         _usable_prompt(prompts.prompt_text("agent.reading", agent)),
     ]
-    return "\n\n".join(part for part in parts if part) or DEFAULT_PROMPT
+    base = "\n\n".join(part for part in parts if part)
+    if not base:
+        return DEFAULT_PROMPT
+    examples = _usable_prompt(prompts.prompt_text("reading.examples"))
+    if examples:
+        base = f"{base}\n\nEjemplos de voz:\n{examples}"
+    return base
 
 
 def _meaning(catalog, slug):
@@ -57,11 +87,45 @@ def _meaning(catalog, slug):
         raise deck.DeckError(f"unknown or inactive card: {slug}")
 
 
-def build_messages(question, cards, kind, prompt, history=(), catalog=None):
+def _client_lines(client):
+    labels = (
+        ("Nombre", "name"),
+        ("Nacimiento", "birthdate"),
+        ("Producto", "product"),
+        ("Situación", "situation"),
+        ("Resumen", "summary"),
+    )
+    lines = [
+        f"- {label}: {client[key]}"
+        for label, key in labels
+        if client.get(key) not in (None, "")
+    ]
+    return ["Hechos del cliente:"] + lines if lines else []
+
+
+def _normalize_verdict(value):
+    text = str(value or "").strip().lower()
+    if text in VERDICTS:
+        return text
+    return VERDICT_ALIASES.get(text, "")
+
+
+def _sanitize_history(bubble):
+    text = bubble
+    for _, pattern, _ in reading_guard.BANNED:
+        text = pattern.sub("", text)
+    return " ".join(text.split()).strip()
+
+
+def build_messages(question, cards, kind, prompt, history=(), catalog=None, client=None):
     """Return the system prompt plus one user turn carrying history and cards."""
     if cards and catalog is None:
         catalog = deck.load()
     lines = []
+    if client:
+        facts = _client_lines(client)
+        if facts:
+            lines += facts + [""]
     time_block = question == TIME_QUESTION
     if history:
         lines.append("Historia de esta sesión:")
@@ -73,7 +137,9 @@ def build_messages(question, cards, kind, prompt, history=(), catalog=None):
             )
             lines.append(f"- Pregunta anterior: {previous}")
             for bubble in item["bubbles"]:
-                lines.append(f"  Respuesta anterior: {bubble}")
+                clean = _sanitize_history(bubble)
+                if clean:
+                    lines.append(f"  Respuesta anterior: {clean}")
         lines.append("")
     if time_block:
         lines.append(
@@ -173,8 +239,8 @@ def _parse(text, kind):
         raw = data["burbujas"]
         bubbles = [str(bubble).strip() for bubble in raw if str(bubble).strip()]
         verdict = ""
-        if kind == "binary" and data.get("veredicto") in VERDICTS:
-            verdict = data["veredicto"]
+        if kind == "binary":
+            verdict = _normalize_verdict(data.get("veredicto"))
         return Reading(bubbles, verdict)
     bubbles = _quoted(body)
     if bubbles is None:
@@ -195,15 +261,45 @@ def read(
     model=None,
     trace=None,
     catalog=None,
+    client=None,
+    retry=True,
 ):
     """Ask the model for a reading; the caller supplies prompt and completion."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind: {kind}")
-    messages = build_messages(question, cards, kind, prompt, history, catalog=catalog)
+    messages = build_messages(
+        question, cards, kind, prompt, history, catalog=catalog, client=client
+    )
     if complete is not None:
         text = complete(messages)
     else:
         text = llm.complete(messages, model=model)
+    result = _parse(text, kind)
+    if complete is None and retry:
+        issues = reading_guard.check(
+            result.bubbles, cards, kind, result.verdict, catalog
+        )
+        if any(issue.code in RETRY_CODES for issue in issues):
+            retry_messages = messages + [
+                {"role": "system", "content": RETRY_PROMPT}
+            ]
+            try:
+                retry_text = llm.complete(retry_messages, model=model)
+                retry_result = _parse(retry_text, kind)
+            except llm.LlmError:
+                retry_result = None
+            if retry_result is not None:
+                retry_issues = reading_guard.check(
+                    retry_result.bubbles,
+                    cards,
+                    kind,
+                    retry_result.verdict,
+                    catalog,
+                )
+                if len(retry_issues) < len(issues):
+                    result, text, issues = retry_result, retry_text, retry_issues
+        if trace is not None:
+            trace["issues"] = [issue.code for issue in issues]
     if trace is not None:
         trace.update({"messages": messages, "raw": text, "model": model})
-    return _parse(text, kind)
+    return result

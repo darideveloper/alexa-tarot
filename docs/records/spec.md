@@ -88,6 +88,28 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - #16412 absorbe la plataforma de prompts; #16503 (calidad del motor), #16524 (mazo) y
   `reading-eval` siguen siendo tarjetas aparte.
 
+## Decisions taken on 2026-12-09
+
+- La lectora es una voz, no una plantilla: carta → significado → acción, sin etiquetas, sin
+  «no es X, es Y», sin cierre aforístico. La acción lleva verbo, objeto y momento; el último
+  bubble cierra con la acción. ADR `0010-reading-voice.md`.
+- «Si nada cambia» queda solo como idea en la última posición del amor, con palabras propias;
+  nunca la frase literal. La persona conserva 1–3 frases para la venta; la lectura usa el
+  formato del producto.
+- `reading.examples` guarda 3 lecturas buenas y 2 anti-ejemplos. `reading.read` recibe los
+  hechos del cliente, sanea el historial, normaliza alias de veredicto y reintenta una vez si
+  el guard detecta copia, «no es X, es Y», largo, consejo profesional, terceros o cobertura.
+- El sí/no queda en 70–100 palabras y 3–4 burbujas; preguntas 80–120 y 2–3; narrativa 350–450
+  y 5–6. En preguntas financieras, legales o médicas solo se da la tendencia de la carta y se
+  deriva a un profesional.
+- El mazo es solo Marsella Lequart. Las 78 cartas se reescribieron: sin «no es X, es Y»,
+  `other_*` sin estados internos, cierre con acción, 15–50 palabras. II/V usan los nombres
+  Lequart «Junon (La Papisa)» y «Júpiter (El Papa)»; XVI conserva «La Torre» con «La Maison
+  Dieu» como traducción asumida. ADR `0011-deck-choice.md`.
+- `reading_eval` es la puerta de calidad; `reading_guard` marca los códigos. El eval real de
+  p7 bajó de 48 a 15 issues (deck_copy 7, length 6, no_es 2); el A/B ciego dio 9/10 (90 %) a
+  la lectora nueva. Esos tres códigos quedan como follow-up, no como bloqueo de p7.
+
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction

@@ -78,7 +78,7 @@ Mismo ritual con más margen. Su función en la escalera es hacer que las tres p
 
 El que más convierte en tráfico frío y el más delicado. El error a evitar son tres "sí"/"no" secos: eso genera reembolsos y reseñas de "me cobró por tres palabras".
 
-- **Mecánica:** 1 carta por pregunta, y la respuesta siempre tiene cuatro partes: **veredicto → carta y porqué → condición → acción concreta**.
+- **Mecánica:** 1 carta por pregunta; la respuesta va en 70–100 palabras y 3–4 burbujas: **veredicto → carta y porqué → qué condición lo cambia → una acción concreta con verbo, objeto y momento**.
 - **Veredictos posibles (nunca dos):** sí · no por ahora · todavía no · depende de ti.
 - **Largo:** 40-70 palabras. El cliente compró claridad, no profundidad.
 - **Reglas:** un tema por pregunta; si repite el mismo tres veces, la segunda y la tercera se reconducen; **nunca un "no" sin camino**; nada de salud, embarazo, terceros ni "¿está vivo?"; si hay crisis emocional se para y se deriva.
@@ -95,12 +95,12 @@ No vende preguntas, vende **una historia**. Es el producto con más margen, más
 | El vínculo | lo que hay entre ustedes |
 | Lo que no estás viendo | el punto ciego |
 | El consejo | qué hacer |
-| Hacia dónde va | si nada cambia |
+| Hacia dónde va | la tendencia actual, no un destino |
 
 - **Intake largo:** si tiene pareja, si es un ex, si es alguien que no sabe que le gusta, si es a distancia, y una pregunta concreta. Sin contexto sale genérica y se nota.
 - **Datos de terceros:** nombre de pila y, si lo sabe, fecha de nacimiento. Nunca apellidos ni fotos: no hace falta para leer y sí para tener un problema de privacidad.
 - **Entrega:** 5-6 burbujas, 350-450 palabras. El único producto donde el largo se justifica.
-- **Reglas duras:** la última carta se enuncia **condicional** ("si nada cambia, esto es hacia donde camina"), nunca como destino; nada de garantizar reconciliaciones ni fechas; nada de instrucciones para contactar, insistir o vigilar; ante violencia, amenazas, un menor o una crisis se corta y se deriva, sin excepción; si el cliente insiste con "¿pero me va a volver?", la respuesta se sostiene.
+- **Reglas duras:** la última carta describe la **tendencia actual**, nunca un destino; el lector lo dice con sus palabras, sin la frase hecha «si nada cambia»; nada de garantizar reconciliaciones ni fechas; nada de instrucciones para contactar, insistir o vigilar; ante violencia, amenazas, un menor o una crisis se corta y se deriva, sin excepción; si el cliente insiste con "¿pero me va a volver?", la respuesta se sostiene.
 
 ### 2.6 Muestra gratis
 
