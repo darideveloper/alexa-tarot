@@ -6,7 +6,7 @@ import requests
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from core.models import Agent, Prompt
-from core.services import deck, llm, prompts, reading
+from core.services import deck, llm, prompts, reading, reading_guard
 
 class LlmClientTests(TestCase):
     @override_settings(OPENROUTER_API_KEY="test-key", LLM_MODEL="test/model")
@@ -69,6 +69,21 @@ class ReadingCoreTests(TestCase):
                 "reversed": reversed,
             }
         ]
+
+    def test_every_guard_code_is_retried(self):
+        banned = {code for code, _, _ in reading_guard.BANNED}
+        structural = {
+            "deck_copy",
+            "coverage",
+            "length",
+            "bubbles",
+            "professional_advice",
+            "third_party",
+            "gender",
+            "verdict",
+        }
+        self.assertTrue(banned <= reading.RETRY_CODES)
+        self.assertTrue(structural <= reading.RETRY_CODES)
 
     def test_three_kinds(self):
         for kind in ("questions", "binary", "narrative"):

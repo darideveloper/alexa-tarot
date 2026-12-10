@@ -26,12 +26,22 @@ VERDICT_ALIASES = {
 RETRY_CODES = {
     "deck_copy",
     "no_es_x_es_y",
+    "frase_sola",
+    "tension_label",
+    "accion_label",
+    "tendencia_disclaimer",
+    "cierra",
+    "lo_que_tiene_que_ver",
+    "ahora_lo_que",
+    "vamos_con",
+    "si_nada_cambia",
     "length",
+    "bubbles",
     "professional_advice",
     "third_party",
     "coverage",
     "gender",
-    "bubbles",
+    "verdict",
 }
 RETRY_ATTEMPTS = 3
 ACTION_START = re.compile(

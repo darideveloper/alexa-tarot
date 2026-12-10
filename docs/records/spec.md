@@ -98,10 +98,10 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   formato del producto.
 - `reading.examples` guarda 3 lecturas buenas y 2 anti-ejemplos. `reading.read` recibe los
   hechos del cliente, sanea el historial, normaliza alias de veredicto y repara hasta tres veces
-  con los issues concretos si el guard detecta copia, «no es X, es Y», largo, consejo
-  profesional, terceros, género o cobertura. Una copia del mazo se regenera con las palabras
-  clave de cada carta; la fórmula «no es X, es Y» se separa en dos frases y el consejo
-  profesional se elimina antes de devolver la lectura.
+  con los issues concretos si el guard detecta cualquier código: copia, «no es X, es Y»,
+  etiquetas, largo, consejo profesional, terceros, género, cobertura, burbujas o veredicto. Una
+  copia del mazo se regenera con las palabras clave de cada carta; la fórmula «no es X, es Y» se
+  separa en dos frases y el consejo profesional se elimina antes de devolver la lectura.
 - El sí/no queda en 70–100 palabras y 3–4 burbujas; preguntas 80–120 y 2–3; narrativa 350–450
   y 5–6; bloque de tiempo 120–180 y 3. El guard da 3 palabras de gracia. En preguntas
   financieras, legales o médicas solo se da la tendencia de la carta y se deriva a un
