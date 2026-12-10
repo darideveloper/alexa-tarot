@@ -76,7 +76,12 @@ class Command(BaseCommand):
                     continue
 
                 issues = reading_guard.check(
-                    result.bubbles, cards, kind, result.verdict, catalog
+                    result.bubbles,
+                    cards,
+                    kind,
+                    result.verdict,
+                    catalog,
+                    block="time" if step.get("time") else None,
                 )
                 total += 1
                 issue_total += len(issues)

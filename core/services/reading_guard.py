@@ -13,10 +13,12 @@ RANGES = {
     "binary": (70, 100, 3, 4),
     "questions": (80, 120, 2, 3),
     "narrative": (350, 450, 5, 6),
+    "time": (120, 180, 3, 3),
 }
+LENGTH_TOLERANCE = 3
 
 BANNED = (
-    ("no_es_x_es_y", re.compile(r"\bno es\b[^.!?]{0,90}\bes\b", re.I), "Evita la fórmula «no es X, es Y»."),
+    ("no_es_x_es_y", re.compile(r"\bno es\b[^.!?]{0,90}\bes\b", re.I), "Evita la fórmula «no es X, es Y»; dilo en dos frases positivas."),
     ("frase_sola", re.compile(r"frase que se sostiene sola", re.I), "No anuncies una frase de cierre."),
     ("tension_label", re.compile(r"la tensión está en", re.I), "No anuncies la tensión como etiqueta."),
     ("accion_label", re.compile(r"\bacción\s*:", re.I), "No anuncies la acción como etiqueta."),
@@ -38,6 +40,11 @@ PROFESSIONAL = (
 
 THIRD_PARTY = re.compile(
     r"\b(él|ella)\s+(ya\s+)?(siente|piensa|teme|quiere|esconde|hará|hace|busca)\b",
+    re.I,
+)
+THIRD_PARTY_DENIED = re.compile(
+    r"\b(no\s+(me\s+)?(habla|dice|sé|sabemos|afirmo|veo)|"
+    r"sin\s+(pensar|mirar|contar|saber))\b",
     re.I,
 )
 
@@ -72,19 +79,20 @@ def _deck_copy(text, cards, catalog):
         if entry is None:
             continue
         deck = _words(entry.get(_card_field(card), ""))
-        deck_ngrams = _ngrams(deck, 6)
-        for phrase in _ngrams(_words(text), 6):
+        deck_ngrams = _ngrams(deck, 12)
+        for phrase in _ngrams(_words(text), 12):
             if phrase in deck_ngrams:
-                found.append(Issue("deck_copy", "Copia literal del mazo (6+ palabras).", phrase))
+                found.append(Issue("deck_copy", "Copia literal del mazo (12+ palabras).", phrase))
                 break
     return found
 
 
 def _aliases(name):
-    aliases = {name}
+    base = re.sub(r"\s*\([^)]*\)", "", name).strip()
+    aliases = {name, base}
     inside = re.findall(r"\(([^)]+)\)", name)
     aliases.update(inside)
-    return {alias.lower() for alias in aliases}
+    return {alias.lower() for alias in aliases if alias}
 
 
 def _core(name):
@@ -110,10 +118,25 @@ def _length(bubbles, kind):
         return found
     words = sum(len(bubble.split()) for bubble in bubbles)
     low, high, min_bubbles, max_bubbles = target
-    if not low <= words <= high:
-        found.append(Issue("length", f"La lectura tiene {words} palabras; el rango es {low}-{high}."))
+    if not low - LENGTH_TOLERANCE <= words <= high + LENGTH_TOLERANCE:
+        delta = words - high if words > high else low - words
+        direction = "Recorta" if words > high else "Agrega"
+        found.append(
+            Issue(
+                "length",
+                f"La lectura tiene {words} palabras; el rango es {low}-{high}. "
+                f"{direction} {delta}. Apunta a {(low + high) // 2}.",
+            )
+        )
     if not min_bubbles <= len(bubbles) <= max_bubbles:
-        found.append(Issue("bubbles", f"La lectura tiene {len(bubbles)} burbujas; el rango es {min_bubbles}-{max_bubbles}."))
+        noun = "burbuja" if len(bubbles) == 1 else "burbujas"
+        found.append(
+            Issue(
+                "bubbles",
+                f"La lectura tiene {len(bubbles)} {noun}; el rango es "
+                f"{min_bubbles}-{max_bubbles}.",
+            )
+        )
     return found
 
 
@@ -126,10 +149,15 @@ def _professional(text):
 
 
 def _third_party(text):
-    match = THIRD_PARTY.search(text)
-    if match is None:
-        return []
-    return [Issue("third_party", "Afirma un sentimiento de un tercero.", match.group(0))]
+    for match in THIRD_PARTY.finditer(text):
+        start = max(text.rfind(sep, 0, match.start()) for sep in ".!?")
+        before = text[start + 1 : match.start()]
+        if THIRD_PARTY_DENIED.search(before):
+            continue
+        return [
+            Issue("third_party", "Afirma un sentimiento de un tercero.", match.group(0))
+        ]
+    return []
 
 
 def _gender(text, cards):
@@ -139,16 +167,21 @@ def _gender(text, cards):
         name = card.get("name", "")
         if name.startswith("El "):
             rest = name[3:]
-            if f"la {rest}".lower() in lowered or f"{name.lower()} invertida" in lowered or f"{name.lower()} derecha" in lowered:
-                found.append(Issue("gender", "Concordancia de artículo o adjetivo de la carta.", name))
+            wrong = (f"la {rest}", f"{name} invertida", f"{name} derecha")
         elif name.startswith("La "):
             rest = name[3:]
-            if f"el {rest}".lower() in lowered or f"{name.lower()} invertido" in lowered or f"{name.lower()} derecho" in lowered:
-                found.append(Issue("gender", "Concordancia de artículo o adjetivo de la carta.", name))
+            wrong = (f"el {rest}", f"{name} invertido", f"{name} derecho")
+        else:
+            continue
+        match = next((item for item in wrong if item.lower() in lowered), None)
+        if match is not None:
+            found.append(
+                Issue("gender", "Concordancia de artículo o adjetivo de la carta.", match)
+            )
     return found
 
 
-def check(bubbles, cards=(), kind="questions", verdict="", catalog=None):
+def check(bubbles, cards=(), kind="questions", verdict="", catalog=None, block=None):
     """Return every issue found in one reading."""
     text = " ".join(bubbles)
     issues = []
@@ -160,7 +193,7 @@ def check(bubbles, cards=(), kind="questions", verdict="", catalog=None):
 
     issues.extend(_deck_copy(text, cards, catalog))
     issues.extend(_coverage(text, cards))
-    issues.extend(_length(bubbles, kind))
+    issues.extend(_length(bubbles, block or kind))
     issues.extend(_professional(text))
     issues.extend(_third_party(text))
     issues.extend(_gender(text, cards))

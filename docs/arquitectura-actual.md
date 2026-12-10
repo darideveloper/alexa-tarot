@@ -242,7 +242,7 @@ flowchart LR
 | Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
 | Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
-| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces, tiempo y `reading.examples` (3 lecturas buenas + 2 anti). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval` corre el baseline/real; `reading.read` recibe los hechos del cliente, sanea el historial, normaliza el veredicto y reintenta una vez si el guard encuentra copia, «no es X, es Y», largo, consejo profesional, terceros o cobertura. |
+| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces, tiempo y `reading.examples` (3 lecturas buenas + 2 anti). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval` corre el baseline/real; `reading.read` recibe los hechos del cliente, sanea el historial, normaliza el veredicto y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
 | Modelo | `Agent.model`, no `settings.LLM_MODEL` |
 | Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
@@ -457,8 +457,8 @@ sequenceDiagram
 | Contexto | Prompt de sistema + `reading.examples` + un turno de usuario con los hechos del cliente, historia saneada, pregunta, cartas y significados |
 | Catálogo | `build_messages` recibe el catálogo ya cargado; `lab._read` y `chat` hacen un solo `deck.load()` por sesión |
 | Voz | "La otra persona" en tercera persona; "Hacia dónde va" como tendencia, no destino, sin la frase «si nada cambia» |
-| Formato | Tres contratos: `questions` (80–120 palabras, 2–3 burbujas), `binary` (70–100 palabras, 3–4 burbujas + veredicto), `narrative` (350–450 palabras, 5–6 burbujas) |
-| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas, largo, límites, terceros, género y cobertura; `reading.read` reintenta una vez y `reading_eval` corre el baseline/real |
+| Formato | Cuatro contratos: `questions` (80–120 palabras, 2–3 burbujas), `binary` (70–100 palabras, 3–4 burbujas + veredicto), `narrative` (350–450 palabras, 5–6 burbujas), `time` (120–180 palabras, 3 burbujas); el guard da 3 palabras de gracia |
+| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas, largo, límites, terceros, género y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval` corre el baseline/real |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
 | Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
 | Testabilidad | `reading.read` recibe `complete` inyectado; la suite usa `--fake` y nunca toca la red |

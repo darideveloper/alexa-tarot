@@ -61,7 +61,7 @@ Precios: escalera de ejemplo, editable en el dashboard. La relación importa má
 
 Fija el precio de referencia de toda la escalera. Vende foco, no volumen: una preocupación principal y dos dudas alrededor.
 
-- **Reparto de cartas:** 3 cartas de tiempo (pasado/presente/futuro) que se leen como bloque propio, y 1 carta por cada una de las tres preguntas. Total 6.
+- **Reparto de cartas:** 3 cartas de tiempo (pasado/presente/futuro) que se leen como bloque propio (120-180 palabras, 3 burbujas), y 1 carta por cada una de las tres preguntas. Total 6.
 - **Apertura:** el bot pide que diga **cuál de las tres le pesa más**. Ya no cambia el reparto: ordena la entrega y da contexto a la lectura.
 - **Entrega:** 80-120 palabras por pregunta, en 2-3 burbujas. Sin numerar ("Pregunta 1 de 3" es un formulario, no una persona).
 - **Reglas:** una pregunta = un tema (si manda dos, se parte); si la "pregunta libre" es un sí/no disfrazado, se contesta con la carta y se reencuadra a qué puede hacer; la cuarta pregunta del día es otra consulta y ahí hay upsell, no error.
@@ -70,7 +70,7 @@ Fija el precio de referencia de toda la escalera. Vende foco, no volumen: una pr
 
 Mismo ritual con más margen. Su función en la escalera es hacer que las tres parezcan baratas.
 
-- **Reparto:** 3 cartas de tiempo (pasado/presente/futuro) + 1 carta por cada una de las cinco preguntas = 8.
+- **Reparto:** 3 cartas de tiempo (pasado/presente/futuro, 120-180 palabras y 3 burbujas) + 1 carta por cada una de las cinco preguntas = 8.
 - **Coherencia:** cada respuesta recibe las preguntas y respuestas anteriores **de esa misma sesión**. Sin esto son cinco lecturas sueltas, no una consulta. Es la única adición técnica real del producto.
 - **Reglas:** si las cinco giran sobre lo mismo, la quinta se convierte en "qué hago con esto"; si son cinco temas distintos, el bot propone empezar por la que más pesa.
 
@@ -80,7 +80,7 @@ El que más convierte en tráfico frío y el más delicado. El error a evitar so
 
 - **Mecánica:** 1 carta por pregunta; la respuesta va en 70–100 palabras y 3–4 burbujas: **veredicto → carta y porqué → qué condición lo cambia → una acción concreta con verbo, objeto y momento**.
 - **Veredictos posibles (nunca dos):** sí · no por ahora · todavía no · depende de ti.
-- **Largo:** 40-70 palabras. El cliente compró claridad, no profundidad.
+- **Largo:** 70-100 palabras. El cliente compró claridad, no profundidad.
 - **Reglas:** un tema por pregunta; si repite el mismo tres veces, la segunda y la tercera se reconducen; **nunca un "no" sin camino**; nada de salud, embarazo, terceros ni "¿está vivo?"; si hay crisis emocional se para y se deriva.
 - **Por qué una carta:** tres cartas por pregunta convierten el producto barato en el más caro de producir y el más lento, y el cliente pagó por otra cosa.
 
@@ -466,9 +466,10 @@ Salida según `Product.kind`:
 
 | Tipo | Salida | Largo |
 |---|---|---|
-| `questions` | `{"burbujas": ["...", "..."]}` | 80-120 palabras por pregunta |
-| `binary` | `{"veredicto": "si\|no_por_ahora\|todavia_no\|depende_de_ti", "burbujas": [...]}` | 40-70 palabras |
+| `questions` | `{"burbujas": ["...", "..."]}` | 80-120 palabras por pregunta, 2-3 burbujas |
+| `binary` | `{"veredicto": "si\|no_por_ahora\|todavia_no\|depende_de_ti", "burbujas": [...]}` | 70-100 palabras, 3-4 burbujas |
 | `narrative` | `{"burbujas": ["...", ...]}` | 350-450 palabras, 5-6 burbujas |
+| `time` (bloque) | igual que `questions` | 120-180 palabras, 3 burbujas |
 
 - Si el JSON falla, se parte el texto por párrafos y se recorta. Nunca se rompe una entrega pagada por un formato.
 - En `binary`, el veredicto se guarda en `Reading.verdict`: permite auditar que no se contradice y que no se repite el mismo en las tres.

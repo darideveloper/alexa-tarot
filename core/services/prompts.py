@@ -45,7 +45,7 @@ PROMPT_RULES = {
     "agent.reading": PromptRule(
         name="Prompt de lectura",
         kind="reading",
-        max_words=200,
+        max_words=220,
         required=(
             "cercana",
             "verbo, objeto y momento",
@@ -88,12 +88,12 @@ PROMPT_RULES = {
         name="Instrucciones · Preguntas",
         kind="instruccion",
         max_words=60,
-        required=("80-120", "2-3", "acción"),
+        required=("80-120", "2-3", "acción", "firma/no firmes"),
     ),
     "reading.instructions.narrative": PromptRule(
         name="Instrucciones · Narrativa",
         kind="instruccion",
-        max_words=40,
+        max_words=45,
         required=("350-450", "5-6", "cada posición"),
     ),
     "reading.instructions.time": PromptRule(
@@ -128,7 +128,8 @@ DEFAULTS = {
         'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
         '"burbujas": ["...", "..."]}. Responde en 3-4 burbujas: veredicto, carta y '
         "porqué, qué condición lo cambia y una acción concreta. 70-100 palabras, sin "
-        "markdown. Usa exactamente uno de los cuatro veredictos; no inventes "
+        "markdown. Máximo 25 palabras por burbuja. Usa exactamente uno de los cuatro "
+        "veredictos; no inventes "
         "variantes. El veredicto parte de la tendencia de la carta (reversed_lean si "
         "está invertida); la tendencia es favorable a lo que el cliente desea. Si la "
         "pregunta está en negativo, invierte la redacción, no la tendencia. Si pide "
@@ -139,14 +140,17 @@ DEFAULTS = {
     ),
     "reading.instructions.questions": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 80-120 palabras por '
-        "pregunta, en 2-3 burbujas, sin markdown. Cubre la carta, la pregunta y una "
-        "acción concreta; termina en la acción. Cumple el rango: ni más ni menos."
+        "pregunta, en 2-3 burbujas, sin markdown. Máximo 40 palabras por burbuja. "
+        "Cubre la carta, la pregunta y una "
+        "acción concreta; termina en la acción. Si es financiera, legal o médica, da "
+        "la tendencia sin decir «firma/no firmes», «demanda/no demandes», «toma/no "
+        "tomes». Cumple el rango: ni más ni menos."
     ),
     "reading.instructions.narrative": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 350-450 palabras, en '
-        "5-6 burbujas, sin markdown. Cubre cada posición en orden, una burbuja por "
-        "posición; nombra cada carta una vez. Termina en la acción. Cumple el rango: "
-        "desarrolla cada posición."
+        "5-6 burbujas, sin markdown. Máximo 75 palabras por burbuja. Cubre cada "
+        "posición en orden, una burbuja por posición; nombra cada carta una vez. "
+        "Termina en la acción. Cumple el rango: desarrolla cada posición."
     ),
     "reading.instructions.time": (
         "Explica qué dicen las cartas sobre el pasado, el presente y el futuro, "

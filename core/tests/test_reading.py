@@ -84,6 +84,39 @@ class ReadingCoreTests(TestCase):
             self.assertEqual(got.bubbles, ["una", "dos"])
             self.assertEqual(bool(got.verdict), kind == "binary")
 
+    def test_no_es_formula_is_split(self):
+        got = reading.read(
+            "¿qué hago?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            complete=lambda messages: (
+                '{"burbujas": ["No es que no haya amor, es que el lugar ya no te da '
+                'orgullo."]}'
+            ),
+            retry=False,
+        )
+        self.assertEqual(
+            got.bubbles,
+            ["No es que no haya amor. Es que el lugar ya no te da orgullo."],
+        )
+
+    def test_read_drops_professional_advice(self):
+        got = reading.read(
+            "¿qué hago?",
+            self.cards(),
+            "questions",
+            prompt=self.PROMPT,
+            complete=lambda messages: (
+                '{"burbujas": ["Veo luz en la carta. No firmes nada hasta leerlo. '
+                'Esta semana, siéntate con tu hermano."]}'
+            ),
+            retry=False,
+        )
+        self.assertEqual(
+            got.bubbles, ["Veo luz en la carta. Esta semana, siéntate con tu hermano."]
+        )
+
     def test_history_reaches_the_prompt(self):
         seen = {}
 
@@ -471,13 +504,16 @@ class ReadingPromptTests(TestCase):
                 ),
                 "other_meaning": "Llega con niebla.",
                 "other_reversed_meaning": "Llega con la niebla espesa.",
+                "keywords": ["confusión", "refugio"],
+                "reversed_keywords": ["confusión", "refugio"],
                 "lean": "no",
                 "reversed_lean": "no",
             }
         }
         complete.side_effect = [
-            '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no decidir. Después escribe."]}',
+            '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no tener que decidir. Después escribe."]}',
             '{"burbujas": ["Hay niebla y conviene mirar los datos antes de decidir. Hoy escribe una pregunta concreta."]}',
+            '{"veredicto": "no_por_ahora", "burbujas": ["Hay niebla en La Luna y conviene mirar los datos antes de decidir. A mí me suena a que el miedo está agrandando las sombras y te frena.", "Hoy mismo, siéntate con tu estado de cuenta y escribe cuánto debes, cuánto entra y cuánto sale. No decidas hasta tener esos números.", "Con el número en la mano, la conversación cambia y puedes elegir el siguiente paso con más calma. Esta semana, da solo ese paso."]}',
         ]
         got = reading.read(
             "¿qué hago?",
@@ -493,8 +529,13 @@ class ReadingPromptTests(TestCase):
             prompt="eres tarotista",
             catalog=catalog,
         )
-        self.assertEqual(complete.call_count, 2)
+        self.assertEqual(complete.call_count, 3)
         self.assertIn("Hay niebla", got.bubbles[0])
+        retry = complete.call_args_list[1].args[0]
+        self.assertNotIn("assistant", [message["role"] for message in retry])
+        self.assertIn("Claves: confusión, refugio.", retry[1]["content"])
+        self.assertIn("no copies frases del mazo", retry[-1]["content"])
+        self.assertIn("Copia literal", retry[-1]["content"])
 
     @patch("core.management.commands.chat.reading.read")
     def test_chat_uses_the_agent_prompt_and_model(self, read):
@@ -525,6 +566,35 @@ class ReadingCatalogTests(TestCase):
             reading.build_messages(
                 "q", self.CARDS, "questions", prompt="P", catalog=catalog
             )
+
+    def test_build_messages_hides_the_deck_action(self):
+        catalog = {
+            "mayor-18-luna": {
+                "meaning": "La carta muestra niebla. Hoy, escribe una pregunta.",
+                "reversed_meaning": "La carta muestra niebla. Hoy, escribe una pregunta.",
+                "other_meaning": "Llega con niebla.",
+                "other_reversed_meaning": "Llega con niebla.",
+                "lean": "no",
+                "reversed_lean": "no",
+            }
+        }
+        messages = reading.build_messages(
+            "q",
+            [
+                {
+                    "id": "mayor-18-luna",
+                    "name": "La Luna",
+                    "position": "respuesta",
+                    "reversed": False,
+                }
+            ],
+            "questions",
+            prompt="P",
+            catalog=catalog,
+        )
+        text = messages[1]["content"]
+        self.assertIn("La carta muestra niebla.", text)
+        self.assertNotIn("Hoy, escribe", text)
 
     def test_read_without_cards_does_not_touch_the_deck(self):
         with self.assertNumQueries(1):

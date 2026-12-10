@@ -97,18 +97,22 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   nunca la frase literal. La persona conserva 1–3 frases para la venta; la lectura usa el
   formato del producto.
 - `reading.examples` guarda 3 lecturas buenas y 2 anti-ejemplos. `reading.read` recibe los
-  hechos del cliente, sanea el historial, normaliza alias de veredicto y reintenta una vez si
-  el guard detecta copia, «no es X, es Y», largo, consejo profesional, terceros o cobertura.
+  hechos del cliente, sanea el historial, normaliza alias de veredicto y repara hasta tres veces
+  con los issues concretos si el guard detecta copia, «no es X, es Y», largo, consejo
+  profesional, terceros, género o cobertura. Una copia del mazo se regenera con las palabras
+  clave de cada carta; la fórmula «no es X, es Y» se separa en dos frases y el consejo
+  profesional se elimina antes de devolver la lectura.
 - El sí/no queda en 70–100 palabras y 3–4 burbujas; preguntas 80–120 y 2–3; narrativa 350–450
-  y 5–6. En preguntas financieras, legales o médicas solo se da la tendencia de la carta y se
-  deriva a un profesional.
+  y 5–6; bloque de tiempo 120–180 y 3. El guard da 3 palabras de gracia. En preguntas
+  financieras, legales o médicas solo se da la tendencia de la carta y se deriva a un
+  profesional.
 - El mazo es solo Marsella Lequart. Las 78 cartas se reescribieron: sin «no es X, es Y»,
   `other_*` sin estados internos, cierre con acción, 15–50 palabras. II/V usan los nombres
   Lequart «Junon (La Papisa)» y «Júpiter (El Papa)»; XVI conserva «La Torre» con «La Maison
   Dieu» como traducción asumida. ADR `0011-deck-choice.md`.
 - `reading_eval` es la puerta de calidad; `reading_guard` marca los códigos. El eval real de
-  p7 bajó de 48 a 15 issues (deck_copy 7, length 6, no_es 2); el A/B ciego dio 9/10 (90 %) a
-  la lectora nueva. Esos tres códigos quedan como follow-up, no como bloqueo de p7.
+  p8 cerró los tres códigos de p7 con 11 lecturas y 0 issues; el A/B ciego dio 9/10 (90 %) a
+  la lectora nueva.
 
 ## Rules every card inherits
 

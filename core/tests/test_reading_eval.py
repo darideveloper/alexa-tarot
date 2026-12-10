@@ -58,9 +58,12 @@ class ReadingEvalTests(TestCase):
                 ],
             }
         )
-        for code in ("no_es_x_es_y", "professional_advice", "si_nada_cambia", "verdict"):
+        for code in ("si_nada_cambia", "verdict", "bubbles"):
             with self.subTest(code=code):
                 self.assertIn(code, text)
+        # The engine sanitizes these two before the guard sees the bubbles.
+        self.assertNotIn("no_es_x_es_y", text)
+        self.assertNotIn("professional_advice", text)
 
     def test_fake_eval_marks_a_clean_reading_as_ok(self):
         text = self._run({"veredicto": "no_por_ahora", "burbujas": CLEAN})

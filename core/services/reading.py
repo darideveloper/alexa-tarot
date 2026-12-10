@@ -30,13 +30,58 @@ RETRY_CODES = {
     "professional_advice",
     "third_party",
     "coverage",
+    "gender",
+    "bubbles",
 }
-RETRY_PROMPT = (
-    "Reescribe la lectura: no copies frases del mazo, parafrasea con tus palabras, "
-    "no uses la fórmula «no es X, es Y» y cumple el rango de palabras del producto. "
-    "Respeta los límites de la persona: no des consejo financiero, legal ni médico; "
-    "no leas sentimientos de terceros. Cubre cada posición de la tirada."
+RETRY_ATTEMPTS = 3
+ACTION_START = re.compile(
+    r"(?<=[.!?])\s+(?=(?:hoy|esta semana|antes de)\b)", re.I
 )
+
+
+def _prompt_meaning(text):
+    """Drop the deck's example action: the reader writes its own."""
+    return ACTION_START.split((text or "").strip())[0]
+
+
+def _length_gap(bubbles, kind, block):
+    target = reading_guard.RANGES.get(block or kind)
+    if target is None:
+        return 0
+    words = sum(len(bubble.split()) for bubble in bubbles)
+    low, high = target[0], target[1]
+    return low - words if words < low else max(0, words - high)
+
+
+def _rank(issues, bubbles, kind, block):
+    weights = {"professional_advice": 5, "third_party": 4, "coverage": 3}
+    hard = sum(weights.get(issue.code, 0) for issue in issues)
+    soft = sum(
+        1 for issue in issues if issue.code not in weights and issue.code != "length"
+    )
+    return (hard, soft, _length_gap(bubbles, kind, block))
+
+
+def _repair_prompt(issues, fresh=False):
+    lines = [
+        (
+            "Escribe de nuevo la lectura completa con las palabras clave de cada "
+            "carta y tu voz; no copies frases del mazo."
+            if fresh
+            else "Corrige tu lectura anterior. Devuelve el JSON completo con estos arreglos:"
+        )
+    ]
+    for issue in issues:
+        line = f"- {issue.message}"
+        if issue.evidence:
+            line += f" Texto: «{issue.evidence}»."
+        lines.append(line)
+    lines.append(
+        "Parafrasea cada frase señalada: no la repitas ni la cambies solo de lugar. "
+        "Mantén el mismo número de burbujas. No agregues secciones nuevas: "
+        "si faltan palabras, desarrolla lo que ya está; si sobran, recorta."
+    )
+    return "\n".join(lines)
 ZERO_WIDTH = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060"))
 STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 DEFAULT_PROMPT = (
@@ -117,7 +162,9 @@ def _sanitize_history(bubble):
     return " ".join(text.split()).strip()
 
 
-def build_messages(question, cards, kind, prompt, history=(), catalog=None, client=None):
+def build_messages(
+    question, cards, kind, prompt, history=(), catalog=None, client=None, compact=False
+):
     """Return the system prompt plus one user turn carrying history and cards."""
     if cards and catalog is None:
         catalog = deck.load()
@@ -156,7 +203,16 @@ def build_messages(question, cards, kind, prompt, history=(), catalog=None, clie
             field = "other_reversed_meaning" if card["reversed"] else "other_meaning"
         else:
             field = "reversed_meaning" if card["reversed"] else "meaning"
-        text = meaning[field]
+        if compact:
+            key = "reversed_keywords" if card["reversed"] else "keywords"
+            keywords = meaning.get(key) or []
+            text = (
+                "Claves: " + ", ".join(keywords) + "."
+                if keywords
+                else _prompt_meaning(meaning[field])
+            )
+        else:
+            text = _prompt_meaning(meaning[field])
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
         lines.append(
@@ -230,6 +286,34 @@ def _quoted(body):
     return bubbles
 
 
+NO_ES_SPLIT = re.compile(r"\b(no es)\b([^.!?]{0,90}),\s*es\b", re.I)
+
+
+def _split_no_es(text):
+    """Turn «no es X, es Y» into two sentences so the formula disappears."""
+    return NO_ES_SPLIT.sub(lambda match: f"{match.group(1)}{match.group(2)}. Es", text)
+
+
+def _drop_professional(text):
+    """Remove a sentence that gives financial, legal or medical advice."""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    kept = [
+        sentence
+        for sentence in sentences
+        if not any(pattern.search(sentence) for pattern in reading_guard.PROFESSIONAL)
+    ]
+    return " ".join(kept).strip()
+
+
+def _soften(result):
+    result.bubbles = [
+        clean
+        for bubble in result.bubbles
+        if (clean := _split_no_es(_drop_professional(bubble))).strip()
+    ]
+    return result
+
+
 def _parse(text, kind):
     body = _body(text)
     data = _load(body)
@@ -270,34 +354,54 @@ def read(
     messages = build_messages(
         question, cards, kind, prompt, history, catalog=catalog, client=client
     )
+    time_block = question == TIME_QUESTION
     if complete is not None:
         text = complete(messages)
     else:
         text = llm.complete(messages, model=model)
-    result = _parse(text, kind)
+    result = _soften(_parse(text, kind))
     if complete is None and retry:
+        block = "time" if time_block else None
         issues = reading_guard.check(
-            result.bubbles, cards, kind, result.verdict, catalog
+            result.bubbles, cards, kind, result.verdict, catalog, block=block
         )
-        if any(issue.code in RETRY_CODES for issue in issues):
-            retry_messages = messages + [
-                {"role": "system", "content": RETRY_PROMPT}
-            ]
-            try:
-                retry_text = llm.complete(retry_messages, model=model)
-                retry_result = _parse(retry_text, kind)
-            except llm.LlmError:
-                retry_result = None
-            if retry_result is not None:
-                retry_issues = reading_guard.check(
-                    retry_result.bubbles,
+        for _ in range(RETRY_ATTEMPTS):
+            if not any(issue.code in RETRY_CODES for issue in issues):
+                break
+            fresh = any(issue.code == "deck_copy" for issue in issues)
+            if fresh:
+                retry_messages = build_messages(
+                    question,
                     cards,
                     kind,
-                    retry_result.verdict,
-                    catalog,
-                )
-                if len(retry_issues) < len(issues):
-                    result, text, issues = retry_result, retry_text, retry_issues
+                    prompt,
+                    history,
+                    catalog=catalog,
+                    client=client,
+                    compact=True,
+                ) + [{"role": "user", "content": _repair_prompt(issues, fresh=True)}]
+            else:
+                retry_messages = messages + [
+                    {"role": "assistant", "content": text},
+                    {"role": "user", "content": _repair_prompt(issues)},
+                ]
+            try:
+                retry_text = llm.complete(retry_messages, model=model)
+                retry_result = _soften(_parse(retry_text, kind))
+            except llm.LlmError:
+                break
+            retry_issues = reading_guard.check(
+                retry_result.bubbles,
+                cards,
+                kind,
+                retry_result.verdict,
+                catalog,
+                block=block,
+            )
+            if _rank(retry_issues, retry_result.bubbles, kind, block) < _rank(
+                issues, result.bubbles, kind, block
+            ):
+                result, text, issues = retry_result, retry_text, retry_issues
         if trace is not None:
             trace["issues"] = [issue.code for issue in issues]
     if trace is not None:

@@ -55,6 +55,22 @@ class ReadingGuardTests(TestCase):
         found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
         self.assertIn("deck_copy", codes(found))
 
+    def test_short_overlap_is_not_deck_copy(self):
+        text = "La confusión se volvió refugio prefieres callar."
+        found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
+        self.assertNotIn("deck_copy", codes(found))
+
+    def test_eight_word_overlap_is_not_deck_copy(self):
+        text = "La confusión se volvió refugio prefieres no saber."
+        found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
+        self.assertNotIn("deck_copy", codes(found))
+
+    def test_length_has_a_three_word_grace(self):
+        found = reading_guard.check(["palabra " * 122], [CARD], "questions")
+        self.assertNotIn("length", codes(found))
+        found = reading_guard.check(["palabra " * 124], [CARD], "questions")
+        self.assertIn("length", codes(found))
+
     def test_missing_position_is_flagged(self):
         cards = [
             {**CARD, "name": "El Seis de Bastos", "position": "Tú en la relación"},
@@ -72,6 +88,22 @@ class ReadingGuardTests(TestCase):
         found = reading_guard.check(["No por ahora."], [CARD], "binary", "no_por_ahora")
         self.assertIn("length", codes(found))
 
+    def test_parenthetical_alias_is_covered(self):
+        cards = [{**CARD, "name": "El Arcano sin Nombre (La Muerte)"}]
+        found = reading_guard.check(
+            ["El Arcano sin Nombre invertido habla de un cierre que quedó a medias."],
+            cards,
+            "questions",
+        )
+        self.assertNotIn("coverage", codes(found))
+
+    def test_time_block_has_its_own_range(self):
+        bubbles = ["palabra " * 50] * 3
+        found = reading_guard.check(bubbles, [CARD], "questions")
+        self.assertIn("length", codes(found))
+        found = reading_guard.check(bubbles, [CARD], "questions", block="time")
+        self.assertNotIn("length", codes(found))
+
     def test_professional_advice_is_flagged(self):
         text = "No firmes nada mientras sigas en esta bruma. La deuda no se ve."
         found = reading_guard.check([text], [CARD], "binary", "no_por_ahora")
@@ -82,6 +114,16 @@ class ReadingGuardTests(TestCase):
         found = reading_guard.check([text], [CARD], "questions")
         self.assertIn("third_party", codes(found))
 
+    def test_denied_third_party_feeling_is_not_flagged(self):
+        text = "La carta no me habla de lo que él siente, solo de cómo llega."
+        found = reading_guard.check([text], [CARD], "questions")
+        self.assertNotIn("third_party", codes(found))
+
+    def test_third_party_inside_a_boundary_instruction_is_not_flagged(self):
+        text = "Pregúntate qué quieres tú, sin pensar en lo que él quiere."
+        found = reading_guard.check([text], [CARD], "questions")
+        self.assertNotIn("third_party", codes(found))
+
     def test_card_gender_is_flagged(self):
         card = {**CARD, "name": "El Ocho de Copas"}
         found = reading_guard.check(
@@ -90,6 +132,8 @@ class ReadingGuardTests(TestCase):
             "questions",
         )
         self.assertIn("gender", codes(found))
+        issue = next(issue for issue in found if issue.code == "gender")
+        self.assertIn("Ocho de Copas", issue.evidence)
 
     def test_invalid_verdict_is_flagged(self):
         found = reading_guard.check(
