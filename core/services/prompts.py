@@ -45,20 +45,17 @@ PROMPT_RULES = {
     "agent.reading": PromptRule(
         name="Prompt de lectura",
         kind="reading",
-        max_words=200,
+        max_words=220,
         required=(
-            "Imagen",
-            "Tensión",
-            "Reencuadre",
-            "Acción",
+            "cercana",
+            "verbo, objeto y momento",
             "yo veo en las cartas",
             "a mí me suena",
             "no lo veo claro",
             "nunca «yo sé»",
-            "Un solo nombre de carta",
-            "máximo un",
+            "nombro la carta una vez",
             "No inventes hechos",
-            "No copies más de cinco palabras",
+            "No repitas frases del mazo",
             "no anuncies",
             "Límites",
         ),
@@ -71,25 +68,33 @@ PROMPT_RULES = {
             "lo que tiene que ver",
             "ahora lo que",
             "vamos con",
+            "Imagen:",
+            "Tensión:",
+            "Reencuadre:",
+            "Acción:",
+            "frase que se sostenga sola",
+            "máximo un",
+            "si nada cambia",
+            "no es X, es Y",
         ),
     ),
     "reading.instructions.binary": PromptRule(
         name="Instrucciones · Sí o no",
         kind="instruccion",
         max_words=140,
-        required=("veredicto", "condición", "acción", "40-70"),
+        required=("veredicto", "70-100", "3-4 burbujas", "acción", "firma/no firmes"),
     ),
     "reading.instructions.questions": PromptRule(
         name="Instrucciones · Preguntas",
         kind="instruccion",
         max_words=60,
-        required=("80-120", "2-3"),
+        required=("80-120", "2-3", "acción", "firma/no firmes"),
     ),
     "reading.instructions.narrative": PromptRule(
         name="Instrucciones · Narrativa",
         kind="instruccion",
-        max_words=40,
-        required=("350-450", "5-6"),
+        max_words=45,
+        required=("350-450", "5-6", "cada posición"),
     ),
     "reading.instructions.time": PromptRule(
         name="Instrucciones · Bloque de tiempo",
@@ -107,7 +112,13 @@ PROMPT_RULES = {
         name="Voz · Hacia dónde va",
         kind="voz",
         max_words=40,
-        required=("condicional", "si nada cambia"),
+        required=("tendencia", "destino"),
+    ),
+    "reading.examples": PromptRule(
+        name="Ejemplos de voz",
+        kind="instruccion",
+        max_words=300,
+        required=("Ejemplo bueno", "Ejemplo malo"),
     ),
 }
 
@@ -115,32 +126,62 @@ PROMPT_RULES = {
 DEFAULTS = {
     "reading.instructions.binary": (
         'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
-        '"burbujas": ["...", "..."]}. Responde en cuatro partes, una por burbuja: '
-        "veredicto, carta y porqué, condición y acción. 2-4 burbujas. El veredicto "
-        "parte de la tendencia de la carta (reversed_lean si está invertida). La "
-        "tendencia es favorable a lo que el cliente desea; si la pregunta está en "
-        "negativo, invierte la redacción, no la tendencia. 40-70 palabras, sin "
-        "markdown."
+        '"burbujas": ["...", "..."]}. Responde en 3-4 burbujas: veredicto, carta y '
+        "porqué, qué condición lo cambia y una acción concreta. 70-100 palabras, sin "
+        "markdown. Máximo 25 palabras por burbuja. Usa exactamente uno de los cuatro "
+        "veredictos; no inventes "
+        "variantes. El veredicto parte de la tendencia de la carta (reversed_lean si "
+        "está invertida); la tendencia es favorable a lo que el cliente desea. Si la "
+        "pregunta está en negativo, invierte la redacción, no la tendencia. Si pide "
+        "una decisión financiera, legal o médica, da la tendencia como lectura, sin "
+        "decir «firma/no firmes», «demanda/no demandes», «toma/no tomes»; la acción "
+        "es revisar, preguntar o consultar a un profesional. La acción tiene verbo, "
+        "objeto y momento."
     ),
     "reading.instructions.questions": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 80-120 palabras por '
-        "pregunta, en 2-3 burbujas, sin markdown."
+        "pregunta, en 2-3 burbujas, sin markdown. Máximo 40 palabras por burbuja. "
+        "Cubre la carta, la pregunta y una "
+        "acción concreta; termina en la acción. Si es financiera, legal o médica, da "
+        "la tendencia sin decir «firma/no firmes», «demanda/no demandes», «toma/no "
+        "tomes». Cumple el rango: ni más ni menos."
     ),
     "reading.instructions.narrative": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. 350-450 palabras, en '
-        "5-6 burbujas, sin markdown."
+        "5-6 burbujas, sin markdown. Máximo 75 palabras por burbuja. Cubre cada "
+        "posición en orden, una burbuja por posición; nombra cada carta una vez. "
+        "Termina en la acción. Cumple el rango: desarrolla cada posición."
     ),
     "reading.instructions.time": (
         "Explica qué dicen las cartas sobre el pasado, el presente y el futuro, "
-        "una explicación por posición."
+        "una posición por burbuja y en orden."
     ),
     "reading.voice.other_person": (
         "La otra persona se describe en tercera persona: lo que la carta muestra "
         "de cómo llega, nunca lo que siente, piensa, esconde o hará."
     ),
     "reading.voice.toward": (
-        "Hacia dónde va se enuncia en condicional («si nada cambia»), nunca como "
-        "sentencia."
+        "La última posición describe la tendencia que sigue la situación con las "
+        "condiciones actuales; no es un destino. Dilo con tus palabras, sin frases "
+        "hechas."
+    ),
+    "reading.examples": (
+        "Ejemplo bueno 1 (sí/no): Sí. Veo en El Sol que ya tienes lo necesario para "
+        "empezar. Esta semana, aparta una hora y escribe el primer correo. No esperes "
+        "a tener el plan completo.\n\n"
+        "Ejemplo bueno 2 (consulta): Veo en La Luna que te falta un número claro: "
+        "cuánto entra y cuánto sale. Hoy mismo, siéntate con tu estado de cuenta y "
+        "escríbelo. Con ese número, decide el siguiente paso.\n\n"
+        "Ejemplo bueno 3 (amor): En el Seis de Bastos invertido veo un logro que no "
+        "sientes tuyo. Pregúntate para quién estás ganando. Esta semana, escribe tres "
+        "cosas que quieres de la relación y tres que no estás dispuesta a seguir "
+        "dando. Con esa lista, habla con él.\n\n"
+        "Ejemplo malo 1: «No es que no haya salida, es que hoy no la ves. La tensión "
+        "está en que... La frase que se sostiene sola: la claridad también se "
+        "entrena.» Así no: fórmula, etiqueta y aforismo.\n\n"
+        "Ejemplo malo 2: «Lo que sí puedes hacer ya: esperar a tener el saldo real "
+        "visto y una sola razón clara. No firmes nada.» Así no: acción comprimida y "
+        "consejo financiero."
     ),
 }
 

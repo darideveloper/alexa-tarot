@@ -88,6 +88,32 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - #16412 absorbe la plataforma de prompts; #16503 (calidad del motor), #16524 (mazo) y
   `reading-eval` siguen siendo tarjetas aparte.
 
+## Decisions taken on 2026-12-09
+
+- La lectora es una voz, no una plantilla: carta → significado → acción, sin etiquetas, sin
+  «no es X, es Y», sin cierre aforístico. La acción lleva verbo, objeto y momento; el último
+  bubble cierra con la acción. ADR `0010-reading-voice.md`.
+- «Si nada cambia» queda solo como idea en la última posición del amor, con palabras propias;
+  nunca la frase literal. La persona conserva 1–3 frases para la venta; la lectura usa el
+  formato del producto.
+- `reading.examples` guarda 3 lecturas buenas y 2 anti-ejemplos. `reading.read` recibe los
+  hechos del cliente, sanea el historial, normaliza alias de veredicto y repara hasta tres veces
+  con los issues concretos si el guard detecta cualquier código: copia, «no es X, es Y»,
+  etiquetas, largo, consejo profesional, terceros, género, cobertura, burbujas o veredicto. Una
+  copia del mazo se regenera con las palabras clave de cada carta; la fórmula «no es X, es Y» se
+  separa en dos frases y el consejo profesional se elimina antes de devolver la lectura.
+- El sí/no queda en 70–100 palabras y 3–4 burbujas; preguntas 80–120 y 2–3; narrativa 350–450
+  y 5–6; bloque de tiempo 120–180 y 3. El guard da 3 palabras de gracia. En preguntas
+  financieras, legales o médicas solo se da la tendencia de la carta y se deriva a un
+  profesional.
+- El mazo es solo Marsella Lequart. Las 78 cartas se reescribieron: sin «no es X, es Y»,
+  `other_*` sin estados internos, cierre con acción, 15–50 palabras. II/V usan los nombres
+  Lequart «Junon (La Papisa)» y «Júpiter (El Papa)»; XVI conserva «La Torre» con «La Maison
+  Dieu» como traducción asumida. ADR `0011-deck-choice.md`.
+- `reading_eval` es la puerta de calidad; `reading_guard` marca los códigos. El eval real de
+  p8 cerró los tres códigos de p7 con 11 lecturas y 0 issues; el A/B ciego dio 9/10 (90 %) a
+  la lectora nueva.
+
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction

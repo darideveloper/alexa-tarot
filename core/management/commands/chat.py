@@ -29,6 +29,10 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--fake", action="store_true", help="Use a fake model reply.")
+        parser.add_argument("--name", default="", help="Nombre del cliente.")
+        parser.add_argument("--product", default="", help="Producto comprado.")
+        parser.add_argument("--situation", default="", help="Situación del cliente.")
+        parser.add_argument("--summary", default="", help="Resumen de la conversación.")
 
     def handle(self, *args, **options):
         spreads = list(Spread.objects.filter(active=True))
@@ -45,6 +49,16 @@ class Command(BaseCommand):
         agent = Agent.objects.filter(active=True).order_by("id").first()
         prompt = reading.system_prompt(agent)
         catalog = deck.load()
+        client = {
+            key: value.strip()
+            for key, value in (
+                ("name", options["name"]),
+                ("product", options["product"]),
+                ("situation", options["situation"]),
+                ("summary", options["summary"]),
+            )
+            if value.strip()
+        } or None
 
         history = []
         used = set()
@@ -77,6 +91,7 @@ class Command(BaseCommand):
                     complete=complete,
                     model=agent.model if agent else None,
                     catalog=catalog,
+                    client=client,
                 )
             except llm.LlmError:
                 self.stdout.write(

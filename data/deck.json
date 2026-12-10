@@ -3,194 +3,314 @@
     "name": "El Loco",
     "arcana": "mayor",
     "number": 0,
-    "keywords": ["comienzo", "libertad", "fe"],
-    "meaning": "Estás en el borde de algo nuevo y todavía no tienes el mapa. La carta no te pide que lo tengas: te pide que des el primer paso con lo que traes. El riesgo está, pero quedarte quieto también cuesta.",
+    "keywords": [
+      "comienzo",
+      "libertad",
+      "fe"
+    ],
+    "meaning": "La carta muestra un borde: algo nuevo empieza y todavía no tienes el mapa. El primer paso se da con lo que traes. Esta semana, elige un paso pequeño y dale una fecha.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["imprudencia", "miedo", "dispersión"],
-    "reversed_meaning": "O te estás lanzando sin mirar, o el miedo te tiene parado antes de empezar. Ninguna de las dos es libertad. Antes de saltar, mira qué estás evitando y qué estás apurando.",
-    "other_meaning": "Llega desde un borde: con algo que empieza y sin mapa. Su energía es de salto y de prueba. Se acerca sin prometer estructura.",
-    "other_reversed_meaning": "Llega desde el borde pero sin decidirse: o se lanza sin mirar o se queda quieto. Su energía es de tanteo y de fuga. El vínculo pide un paso concreto, no otro amague."
+    "reversed_keywords": [
+      "imprudencia",
+      "miedo",
+      "dispersión"
+    ],
+    "reversed_meaning": "La carta invertida muestra dos extremos: lanzarte sin mirar o quedarte parado por miedo. Antes de saltar, mira qué estás evitando y qué estás apurando. Hoy, escribe una cosa y la otra.",
+    "other_meaning": "Llega desde un borde: con algo que empieza y sin mapa. Su energía es de salto y prueba. Se acerca sin prometer estructura.",
+    "other_reversed_meaning": "Llega desde el borde sin decidirse: se lanza sin mirar o se queda quieto. Su energía es de tanteo y fuga. El vínculo pide un paso concreto."
   },
   "mayor-01-bateleur": {
     "name": "El Bateleur",
     "arcana": "mayor",
     "number": 1,
-    "keywords": ["voluntad", "iniciativa", "recursos"],
-    "meaning": "Tienes más herramientas de las que crees: lo que sabes, a quién conoces, lo que ya hiciste antes. Esta carta habla de empezar a usarlas a favor y no de esperar a tener todo perfecto.",
+    "keywords": [
+      "voluntad",
+      "iniciativa",
+      "recursos"
+    ],
+    "meaning": "La carta muestra recursos: lo que sabes, a quién conoces y lo que ya hiciste. Hay con qué empezar sin esperar a tener todo perfecto. Esta semana, pon a trabajar una herramienta que ya tienes.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["dispersión", "promesas vacías", "bloqueo"],
-    "reversed_meaning": "Algo se está usando mal: talento disperso, promesas que no se sostienen o una parte de la historia que no tienes. Revisa qué estás cediendo tú en esa negociación y qué necesitas poner por escrito.",
-    "other_meaning": "Llega con recursos: sabe moverse, conoce gente y tiene con qué. Su energía es de iniciativa y de mostrar lo que trae. Se acerca con una propuesta.",
+    "reversed_keywords": [
+      "dispersión",
+      "promesas vacías",
+      "bloqueo"
+    ],
+    "reversed_meaning": "La carta invertida muestra recursos mal usados: talento disperso, promesas que no se sostienen o una parte de la historia que falta. Revisa qué estás cediendo en esa negociación. Hoy, escribe qué necesitas poner por escrito.",
+    "other_meaning": "Llega con recursos: se mueve, conoce gente y tiene con qué. Su energía es de iniciativa y muestra. Se acerca con una propuesta.",
     "other_reversed_meaning": "Llega con recursos mal usados: promete más de lo que sostiene o dispersa lo que tiene. Su energía es de vértigo. El vínculo pide hechos, no promesas."
   },
   "mayor-02-papisa": {
-    "name": "La Papisa",
+    "name": "Junon (La Papisa)",
     "arcana": "mayor",
     "number": 2,
-    "keywords": ["intuición", "silencio", "secreto"],
-    "meaning": "La respuesta ya está en ti, pero no va a salir con prisa ni a gritos. Es momento de escuchar más de lo que hablas y de confiar en lo que intuyes aunque no puedas explicarlo todavía.",
+    "keywords": [
+      "intuición",
+      "silencio",
+      "secreto"
+    ],
+    "meaning": "La carta muestra una respuesta que ya está en ti, pero no sale con prisa ni a gritos. Escuchar ayuda más que hablar. Esta semana, aparta un rato de silencio y escribe lo que intuyes sin explicarlo.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["ruido", "desconexión", "información oculta"],
-    "reversed_meaning": "Hay ruido tapando tu propia voz, o información que todavía no tienes. No tomes la decisión hasta que aparezca el dato que falta; mientras, escucha qué se repite en tu cabeza.",
-    "other_meaning": "Llega en silencio: observa, escucha y no muestra todo de golpe. Su energía es de reserva y de intuición. Se acerca despacio y pide tiempo.",
-    "other_reversed_meaning": "Llega con ruido o con una parte guardada: se muestra esquiva o dispersa. Su energía es de desconexión. El vínculo pide paciencia y datos, no adivinar."
+    "reversed_keywords": [
+      "ruido",
+      "desconexión",
+      "información oculta"
+    ],
+    "reversed_meaning": "La carta invertida muestra ruido tapando tu propia voz, o información que todavía no tienes. No conviene decidir hasta que aparezca el dato. Hoy, escribe qué dato falta y dónde lo vas a buscar.",
+    "other_meaning": "Llega en silencio: observa, escucha y muestra poco de golpe. Su energía es de reserva e intuición. Se acerca despacio y pide tiempo.",
+    "other_reversed_meaning": "Llega con ruido o con una parte guardada: se muestra esquiva o dispersa. Su energía es de desconexión. El vínculo pide paciencia y datos."
   },
   "mayor-03-emperatriz": {
     "name": "La Emperatriz",
     "arcana": "mayor",
     "number": 3,
-    "keywords": ["abundancia", "cuidado", "creatividad"],
-    "meaning": "Lo que cuidas crece. Esta carta habla de nutrir un proyecto, una relación o tu propio cuerpo con paciencia. No es el momento de exigir resultados, sino de sostener lo que ya sembraste.",
+    "keywords": [
+      "abundancia",
+      "cuidado",
+      "creatividad"
+    ],
+    "meaning": "La carta muestra algo que crece si lo cuidas: un proyecto, una relación o tu cuerpo. Pide presencia y paciencia, no resultados rápidos. Esta semana, aparta un rato para atender lo que ya sembraste.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["dependencia", "descuido", "asfixia"],
-    "reversed_meaning": "Estás dando tanto que te quedaste sin nada, o cuidas para no soltar. Cuidar no es cargar con todo ni sujetar a nadie. Vuelve a poner un límite.",
-    "other_meaning": "Llega con abundancia: cuida, nutre y hace lugar. Su energía es de sostén y de creatividad. Se acerca con generosidad.",
-    "other_reversed_meaning": "Llega desde el exceso de cuidado: da tanto que no deja respirar, o se descuida. Su energía es de asfixia o de vacío. El vínculo pide límites claros."
+    "reversed_keywords": [
+      "dependencia",
+      "descuido",
+      "asfixia"
+    ],
+    "reversed_meaning": "La carta invertida habla de dar de más o de cuidar para no soltar. Puede ser que estés sosteniendo todo y te hayas quedado sin espacio. Hoy, escribe qué vas a dejar de cargar y qué límite vas a poner.",
+    "other_meaning": "Llega con abundancia: ofrece, sostiene y hace lugar. Su energía es de cuidado y creatividad. Se acerca con generosidad.",
+    "other_reversed_meaning": "Llega desde el exceso de cuidado: ocupa todo el espacio o se descuida. Su energía es de asfixia o vacío. El vínculo pide límites claros."
   },
   "mayor-04-emperador": {
     "name": "El Emperador",
     "arcana": "mayor",
     "number": 4,
-    "keywords": ["estructura", "autoridad", "límites"],
-    "meaning": "Necesitas orden, reglas claras y alguien que sostenga la estructura. Puede ser un jefe, una institución o tú mismo poniendo límites. Sin estructura, lo demás se desarma.",
+    "keywords": [
+      "estructura",
+      "autoridad",
+      "límites"
+    ],
+    "meaning": "La carta muestra la necesidad de orden, reglas claras y una estructura que sostenga. Puede ser un jefe, una institución o tú poniendo límites. Esta semana, escribe una regla que necesites y hazla cumplir.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["rigidez", "control", "abandono"],
-    "reversed_meaning": "El control se volvió rigidez, o la autoridad se ausentó y cada quien hace lo que quiere. Pregúntate si estás mandando por miedo o por responsabilidad.",
-    "other_meaning": "Llega con estructura: pone orden, reglas y límites. Su energía es de sostén y de autoridad. Se acerca con un plan.",
-    "other_reversed_meaning": "Llega con rigidez o con ausencia de autoridad: controla de más o se desentiende. Su energía es de marco que aprieta o que falta. El vínculo pide acuerdos."
+    "reversed_keywords": [
+      "rigidez",
+      "control",
+      "abandono"
+    ],
+    "reversed_meaning": "La carta invertida muestra un control que se volvió rigidez, o una autoridad ausente donde cada quien hace lo que quiere. Pregúntate si mandas por miedo o por responsabilidad. Hoy, escribe una norma que vas a aflojar.",
+    "other_meaning": "Llega con estructura: pone orden, reglas y límites. Su energía es de sostén y autoridad. Se acerca con un plan.",
+    "other_reversed_meaning": "Llega con rigidez o ausencia de autoridad: controla de más o se desentiende. Su energía es de marco que aprieta o falta. El vínculo pide acuerdos."
   },
   "mayor-05-papa": {
-    "name": "El Papa",
+    "name": "Júpiter (El Papa)",
     "arcana": "mayor",
     "number": 5,
-    "keywords": ["tradición", "enseñanza", "permiso"],
-    "meaning": "Hay una norma, una costumbre o una persona con experiencia que te marca el camino. No todo lo viejo está equivocado: revisa qué tradición te sostiene antes de romperla.",
+    "keywords": [
+      "tradición",
+      "enseñanza",
+      "permiso"
+    ],
+    "meaning": "La carta muestra una norma, una costumbre o una persona con experiencia que marca el camino. Revisa qué tradición te sostiene. Esta semana, habla con alguien que sepa del tema y escucha su consejo.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["rebeldía", "dogmatismo", "hipocresía"],
-    "reversed_meaning": "La regla dejó de servirte, o se volvió una forma de control. Cuidado con cambiar todo por rebeldía y con quedarte por miedo a decepcionar. Revisa qué norma te sostiene y cuál solo te frena.",
-    "other_meaning": "Llega desde la tradición: trae una norma, una costumbre o una enseñanza. Su energía es de permiso y de pertenencia. Se acerca con un marco.",
+    "reversed_keywords": [
+      "rebeldía",
+      "dogmatismo",
+      "hipocresía"
+    ],
+    "reversed_meaning": "La carta invertida muestra una regla que dejó de servir o se volvió control. Cuidado con cambiar todo por rebeldía o quedarte por miedo a decepcionar. Hoy, escribe qué norma te sostiene y cuál te frena.",
+    "other_meaning": "Llega desde la tradición: trae una norma, una costumbre o una enseñanza. Su energía es de permiso y pertenencia. Se acerca con un marco.",
     "other_reversed_meaning": "Llega con la regla torcida: dogmatismo, rebeldía o hipocresía. Su energía es de norma que no sostiene. El vínculo pide revisar qué se acepta."
   },
   "mayor-06-enamorado": {
     "name": "El Enamorado",
     "arcana": "mayor",
     "number": 6,
-    "keywords": ["elección", "vínculo", "valores"],
-    "meaning": "Hay una decisión de fondo, no solo de pareja: entre dos caminos que te definen. Elige lo que va contigo, no lo que se ve mejor. Lo que decidas ahora habla de tus valores.",
+    "keywords": [
+      "elección",
+      "vínculo",
+      "valores"
+    ],
+    "meaning": "La carta muestra una decisión de fondo entre dos caminos que te definen. Elige lo que va contigo. Esta semana, escribe qué valor pesa más y qué decisión lo refleja.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["indecisión", "desequilibrio", "traición"],
-    "reversed_meaning": "La elección se está evitando, o estás cediendo de más para no perder a alguien. Un vínculo que te obliga a traicionarte no es un vínculo.",
-    "other_meaning": "Llega con una elección: hay algo que define y no es solo deseo. Su energía es de vínculo y de valores. Se acerca con una decisión en la mano.",
+    "reversed_keywords": [
+      "indecisión",
+      "desequilibrio",
+      "traición"
+    ],
+    "reversed_meaning": "La carta invertida muestra una elección que se evita, o una cesión de más para no perder a alguien. Un vínculo que te obliga a traicionarte cobra caro. Hoy, escribe qué estás cediendo y qué no vas a ceder.",
+    "other_meaning": "Llega con una elección: hay algo que define y pesa. Su energía es de vínculo y valores. Se acerca con una decisión en la mano.",
     "other_reversed_meaning": "Llega con la elección evitada: se queda en el medio o cede de más. Su energía es de indecisión. El vínculo pide nombrar lo que se elige."
   },
   "mayor-07-carro": {
     "name": "El Carro",
     "arcana": "mayor",
     "number": 7,
-    "keywords": ["avance", "voluntad", "dirección"],
-    "meaning": "Tienes el impulso y los medios para avanzar, pero necesitas tomar el volante. Sin dirección, la energía se gasta. Define a dónde vas y qué estás dispuesto a soltar por el camino.",
+    "keywords": [
+      "avance",
+      "voluntad",
+      "dirección"
+    ],
+    "meaning": "La carta muestra impulso y medios para avanzar. Necesitas tomar el volante y definir la dirección. Esta semana, escribe a dónde vas y qué vas a soltar por el camino.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["dispersión", "freno", "choque"],
-    "reversed_meaning": "Vas rápido hacia ningún lado, o algo te está frenando y no lo nombras. Antes de acelerar, revisa qué estás cargando de más.",
-    "other_meaning": "Llega con impulso y dirección: toma el volante y avanza. Su energía es de empuje y de conquista. Se acerca con decisión.",
-    "other_reversed_meaning": "Llega con impulso sin rumbo: acelera de más o frena de golpe. Su energía es de choque o de dispersión. El vínculo pide un destino claro."
+    "reversed_keywords": [
+      "dispersión",
+      "freno",
+      "choque"
+    ],
+    "reversed_meaning": "La carta invertida muestra velocidad sin rumbo, o un freno que no nombras. Antes de acelerar, revisa qué estás cargando de más. Hoy, escribe una cosa que vas a dejar en el camino.",
+    "other_meaning": "Llega con impulso y dirección: toma el volante y avanza. Su energía es de empuje y conquista. Se acerca con decisión.",
+    "other_reversed_meaning": "Llega con impulso sin rumbo: acelera de más o frena de golpe. Su energía es de choque o dispersión. El vínculo pide un destino claro."
   },
   "mayor-08-justicia": {
     "name": "La Justicia",
     "arcana": "mayor",
     "number": 8,
-    "keywords": ["verdad", "equilibrio", "consecuencia"],
-    "meaning": "Lo que hagas va a tener consecuencia, y no hay atajo. Esta carta pide honestidad, papeles en orden y decisiones parejas. Lo justo no siempre es lo que quieres, pero te deja tranquilo.",
+    "keywords": [
+      "verdad",
+      "equilibrio",
+      "consecuencia"
+    ],
+    "meaning": "La carta muestra consecuencias: lo que hagas tiene un efecto. Pide honestidad, papeles en orden y decisiones parejas. Esta semana, revisa un acuerdo o un documento y ponlo en orden.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["injusticia", "sesgo", "evasión"],
-    "reversed_meaning": "Algo está desequilibrado y falta información para cerrar. No firmes ni cierres nada hasta revisar los términos; lo que no está claro se cobra después.",
-    "other_meaning": "Llega con la balanza: mide, pesa y pide cuentas. Su energía es de verdad y de consecuencia. Se acerca con términos claros.",
-    "other_reversed_meaning": "Llega con la balanza torcida: algo no cuadra y falta información. Su energía es de injusticia o de evasión. El vínculo pide números y palabras claras."
+    "reversed_keywords": [
+      "injusticia",
+      "sesgo",
+      "evasión"
+    ],
+    "reversed_meaning": "La carta invertida muestra un desequilibrio o información que falta para cerrar. No conviene firmar ni cerrar hasta revisar los términos. Hoy, escribe qué dato falta y pídelo por escrito.",
+    "other_meaning": "Llega con la balanza: mide, pesa y pide cuentas. Su energía es de verdad y consecuencia. Se acerca con términos claros.",
+    "other_reversed_meaning": "Llega con la balanza torcida: algo no cuadra y falta información. Su energía es de injusticia o evasión. El vínculo pide números y palabras claras."
   },
   "mayor-09-ermitano": {
     "name": "El Ermitaño",
     "arcana": "mayor",
     "number": 9,
-    "keywords": ["introspección", "pausa", "verdad propia"],
-    "meaning": "Necesitas un tiempo a solas para ver claro; no es huir, es bajar el ruido. La respuesta no está en lo que opinen los demás esta vez. Date espacio y vuelve con algo que sea tuyo.",
+    "keywords": [
+      "introspección",
+      "pausa",
+      "verdad propia"
+    ],
+    "meaning": "La carta muestra la necesidad de un tiempo a solas para ver claro. Bajar el ruido te ayuda a escuchar lo tuyo. Esta semana, aparta dos horas sin gente y escribe qué respuesta necesitas.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["aislamiento", "evasión", "soledad"],
-    "reversed_meaning": "Te estás aislando para no enfrentar algo, o llevas tanto tiempo solo que ya no distingues la pausa del abandono. Pide compañía si la necesitas.",
-    "other_meaning": "Llega desde la pausa: necesita distancia para ver claro. Su energía es de introspección. Se acerca despacio y con su propio ritmo.",
+    "reversed_keywords": [
+      "aislamiento",
+      "evasión",
+      "soledad"
+    ],
+    "reversed_meaning": "La carta invertida muestra aislamiento: apartarse de más o perderse en el propio mundo. Puede ser que la pausa se haya vuelto abandono. Hoy, escribe a una persona de confianza y pide compañía sin invadir.",
+    "other_meaning": "Llega desde la pausa: toma distancia para ver claro. Su energía es de introspección. Se acerca despacio y con su propio ritmo.",
     "other_reversed_meaning": "Llega desde el aislamiento: se aparta de más o se pierde en su mundo. Su energía es de evasión. El vínculo pide compañía sin invadir."
   },
   "mayor-10-rueda": {
     "name": "La Rueda de la Fortuna",
     "arcana": "mayor",
     "number": 10,
-    "keywords": ["cambio", "ciclo", "oportunidad"],
-    "meaning": "Algo se mueve aunque tú no lo controles. La rueda trae un cambio que puede jugar a tu favor si dejas de aferrarte a cómo estaban las cosas. Aprovecha la vuelta.",
+    "keywords": [
+      "cambio",
+      "ciclo",
+      "oportunidad"
+    ],
+    "meaning": "La carta muestra un cambio que no controlas. La rueda gira y puede jugar a tu favor si sueltas cómo estaban las cosas. Esta semana, escribe qué vas a soltar y qué oportunidad vas a aprovechar.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["estancamiento", "mala racha", "resistencia"],
-    "reversed_meaning": "Sientes que todo se repite y nada avanza. La mala racha no es destino: es una posición en la rueda. Mira qué patrón tuyo la está sosteniendo.",
-    "other_meaning": "Llega con el cambio: algo se mueve y no depende de nadie. Su energía es de ciclo y de oportunidad. Se acerca en una vuelta.",
-    "other_reversed_meaning": "Llega con la rueda trabada: repite lo mismo o se aferra a lo que ya fue. El vínculo pide soltar un patrón."
+    "reversed_keywords": [
+      "estancamiento",
+      "mala racha",
+      "resistencia"
+    ],
+    "reversed_meaning": "La carta invertida muestra un ciclo que se repite. Hay un patrón que sostiene la rueda trabada. Hoy, escribe qué situación se repite y qué decisión distinta puedes tomar esta semana.",
+    "other_meaning": "Llega con el cambio: algo se mueve y no depende de nadie. Su energía es de ciclo y oportunidad. Se acerca en una vuelta.",
+    "other_reversed_meaning": "Llega con la rueda trabada: repite lo mismo o se queda en lo que ya fue. Su energía es de estancamiento. El vínculo pide soltar un patrón."
   },
   "mayor-11-fuerza": {
     "name": "La Fuerza",
     "arcana": "mayor",
     "number": 11,
-    "keywords": ["coraje", "templanza", "dominio suave"],
-    "meaning": "La fuerza que necesitas no es gritar más fuerte: es sostener con calma lo que te altera. Tienes más aguante del que crees, y eso se nota en cómo respondes, no en cómo impones.",
+    "keywords": [
+      "coraje",
+      "templanza",
+      "dominio suave"
+    ],
+    "meaning": "La carta muestra una fuerza que se sostiene con calma, no con gritos. Hay más aguante del que crees y se nota en cómo respondes. Esta semana, elige una situación tensa y responde sin subir el tono.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["fuerza bruta", "inseguridad", "agotamiento"],
-    "reversed_meaning": "Estás peleando con lo que no se deja dominar a la fuerza, o dudando de ti hasta quedarte sin voz. Baja el tono y recupera el centro antes de seguir.",
-    "other_meaning": "Llega con dominio suave: sostiene sin imponer. Su energía es de coraje y de calma. Se acerca con temple.",
-    "other_reversed_meaning": "Llega con la fuerza torcida: impone, se desborda o se queda sin voz. El vínculo pide bajar el tono."
+    "reversed_keywords": [
+      "fuerza bruta",
+      "inseguridad",
+      "agotamiento"
+    ],
+    "reversed_meaning": "La carta invertida muestra una pelea con lo que no se deja dominar, o una duda que te deja sin voz. Baja el tono y recupera el centro. Hoy, escribe qué situación te está quitando la calma y qué harás distinto.",
+    "other_meaning": "Llega con dominio suave: sostiene sin imponer. Su energía es de coraje y calma. Se acerca con temple.",
+    "other_reversed_meaning": "Llega con la fuerza torcida: impone, se desborda o se queda sin voz. Su energía es de tensión. El vínculo pide bajar el tono."
   },
   "mayor-12-colgado": {
     "name": "El Colgado",
     "arcana": "mayor",
     "number": 12,
-    "keywords": ["pausa", "entrega", "otra perspectiva"],
-    "meaning": "No puedes forzar esto ahora. La carta te pide soltar el control y mirar desde otro ángulo; lo que parece detenido está madurando. La pausa es parte del movimiento.",
+    "keywords": [
+      "pausa",
+      "entrega",
+      "otra perspectiva"
+    ],
+    "meaning": "La carta muestra una pausa que no puedes forzar. Soltar el control y mirar desde otro ángulo ayuda. Esta semana, aparta un rato para ver el problema desde el lugar de otra persona.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["resistencia", "sacrificio inútil", "prisa"],
-    "reversed_meaning": "Estás sacrificando demasiado por algo que no va a cambiar, o te niegas a esperar y empujas de más. Revisa si el costo vale la pena.",
-    "other_meaning": "Llega en pausa: algo está detenido y pide otra mirada. Su energía es de entrega y de espera. Se acerca sin prisa.",
-    "other_reversed_meaning": "Llega con la pausa forzada: se sacrifica de más o empuja lo que no se mueve. El vínculo pide soltar el control."
+    "reversed_keywords": [
+      "resistencia",
+      "sacrificio inútil",
+      "prisa"
+    ],
+    "reversed_meaning": "La carta invertida muestra un sacrificio de más por algo que no cambia, o una prisa por empujar lo que no se mueve. Revisa si el costo vale la pena. Hoy, escribe qué estás sacrificando y qué vas a soltar.",
+    "other_meaning": "Llega en pausa: algo está detenido y pide otra mirada. Su energía es de entrega y pausa. Se acerca sin prisa.",
+    "other_reversed_meaning": "Llega con la pausa forzada: se sacrifica de más o empuja lo que no se mueve. Su energía es de resistencia. El vínculo pide soltar el control."
   },
   "mayor-13-muerte": {
     "name": "El Arcano sin Nombre (La Muerte)",
     "arcana": "mayor",
     "number": 13,
-    "keywords": ["cierre", "transformación", "final"],
-    "meaning": "Algo termina de verdad, y no es castigo: es el espacio que se abre. Un trabajo, una relación o una forma de verte a ti mismo ya no da para más. Déjalo ir para que lo siguiente entre.",
+    "keywords": [
+      "cierre",
+      "transformación",
+      "final"
+    ],
+    "meaning": "La carta muestra un cierre real: un trabajo, una relación o una forma de verte que ya no da para más. El espacio se abre cuando sueltas. Esta semana, escribe qué terminó y qué necesitas despedir.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["miedo al cambio", "aferramiento", "final lento"],
-    "reversed_meaning": "Sabes que algo terminó, pero te aferras y alargas la agonía. El miedo al vacío te está costando más que el cambio mismo.",
+    "reversed_keywords": [
+      "miedo al cambio",
+      "aferramiento",
+      "final lento"
+    ],
+    "reversed_meaning": "La carta invertida muestra un cierre a medias. Puede ser que sepas que algo terminó y sigas sosteniéndolo. Hoy, escribe qué estás alargando y ponle una fecha para soltarlo.",
     "other_meaning": "Llega un cierre: algo termina y abre espacio. Su energía es de transformación. Se acerca desde el final de una etapa.",
-    "other_reversed_meaning": "Llega con el cierre a medias: se aferra a lo que ya terminó. El vínculo pide despedir lo que toca."
+    "other_reversed_meaning": "Llega con el cierre a medias: sostiene lo que ya terminó. Su energía es de transición. El vínculo pide despedir lo que toca."
   },
   "mayor-14-templanza": {
     "name": "La Templanza",
     "arcana": "mayor",
     "number": 14,
-    "keywords": ["equilibrio", "mezcla", "paciencia"],
-    "meaning": "Se trata de mezclar sin romper: dos tiempos, dos personas, dos deseos que necesitan su medida. La calma aquí no es pasividad, es la forma más eficaz de avanzar.",
+    "keywords": [
+      "equilibrio",
+      "mezcla",
+      "paciencia"
+    ],
+    "meaning": "La carta muestra una mezcla que necesita medida: dos tiempos, dos personas o dos deseos. La calma ayuda a avanzar sin romper. Esta semana, elige una cosa que estés haciendo al extremo y bájale dos grados.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["exceso", "impaciencia", "desorden"],
-    "reversed_meaning": "Te fuiste a un extremo: todo o nada, ya o nunca. El exceso está desordenando lo que ya funcionaba. Regresa a la medida media.",
+    "reversed_keywords": [
+      "exceso",
+      "impaciencia",
+      "desorden"
+    ],
+    "reversed_meaning": "La carta invertida muestra un extremo: todo o nada, ya o nunca. El exceso está desordenando lo que ya funcionaba. Hoy, escribe qué estás haciendo al extremo y qué medida vas a probar.",
     "other_meaning": "Llega con medida: mezcla, ajusta y espera el punto. Su energía es de equilibrio. Se acerca con paciencia.",
     "other_reversed_meaning": "Llega desde el extremo: todo o nada, ya o nunca. Su energía es de exceso. El vínculo pide volver al medio."
   },
@@ -198,132 +318,212 @@
     "name": "El Diablo",
     "arcana": "mayor",
     "number": 15,
-    "keywords": ["deseo", "atadura", "sombra"],
-    "meaning": "Hay un deseo que te mueve y una atadura que no quieres ver: una persona, una costumbre, una deuda, un papel que te queda cómodo. La carta no juzga; te muestra la cadena.",
+    "keywords": [
+      "deseo",
+      "atadura",
+      "sombra"
+    ],
+    "meaning": "La carta muestra un deseo que mueve y una atadura que no quieres ver: una persona, una costumbre, una deuda o un papel cómodo. La cadena se nombra para poder soltarla. Esta semana, escribe qué te ata y qué ganas con quedarte.",
     "lean": "no",
     "reversed_lean": "depende",
-    "reversed_keywords": ["liberación", "negación", "dependencia"],
-    "reversed_meaning": "Estás empezando a soltar lo que te tenía atado, pero todavía lo niegas o lo justificas. La salida existe y no es gratis.",
-    "other_meaning": "Llega con deseo y atadura: hay algo que tira y algo que no se suelta. Su energía es de intensidad y de cadena. Se acerca con magnetismo.",
-    "other_reversed_meaning": "Llega con la cadena a medio soltar: se libera pero lo niega o lo justifica. El vínculo pide nombrar el costo."
+    "reversed_keywords": [
+      "liberación",
+      "negación",
+      "dependencia"
+    ],
+    "reversed_meaning": "La carta invertida muestra que empiezas a soltar lo que te tenía atado, pero todavía lo niegas o lo justificas. La salida existe y tiene un costo. Hoy, escribe qué costo estás dispuesto a pagar.",
+    "other_meaning": "Llega con deseo y atadura: hay algo que tira y algo que no se suelta. Su energía es de intensidad y cadena. Se acerca con magnetismo.",
+    "other_reversed_meaning": "Llega con la cadena a medio soltar: se libera pero lo niega o lo justifica. Su energía es de ambivalencia. El vínculo pide nombrar el costo."
   },
   "mayor-16-torre": {
     "name": "La Torre",
     "arcana": "mayor",
     "number": 16,
-    "keywords": ["ruptura", "verdad", "caída"],
-    "meaning": "Algo que parecía firme se cae, y cae para que veas lo que estaba mal construido. Duele, pero es más honesto que sostener una fachada. Después se reconstruye distinto.",
+    "keywords": [
+      "ruptura",
+      "verdad",
+      "caída"
+    ],
+    "meaning": "La carta muestra una caída de algo que parecía firme. Lo mal construido se ve y se puede reconstruir distinto. Esta semana, revisa qué fachada estás sosteniendo y qué necesitas aceptar.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["catástrofe evitada", "miedo", "resistencia"],
-    "reversed_meaning": "Estás sosteniendo con las manos una pared que ya se agrietó, o el golpe se está aplazando. Lo que no se cae a tiempo se cae más caro.",
-    "other_meaning": "Llega una caída: lo que parecía firme se rompe. Su energía es de derrumbe y de verdad. Se acerca desde la crisis.",
+    "reversed_keywords": [
+      "catástrofe evitada",
+      "miedo",
+      "resistencia"
+    ],
+    "reversed_meaning": "La carta invertida muestra una pared agrietada que sostienes con las manos, o un golpe que se aplaza. Lo que no se cae a tiempo se cae más caro. Hoy, escribe qué grieta estás tapando y qué vas a hacer.",
+    "other_meaning": "Llega una caída: lo que parecía firme se rompe. Su energía es de derrumbe y verdad. Se acerca desde la crisis.",
     "other_reversed_meaning": "Llega con la pared agrietada: sostiene lo que ya se cae. Su energía es de demora. El vínculo pide no tapar la grieta."
   },
   "mayor-17-estrella": {
     "name": "La Estrella",
     "arcana": "mayor",
     "number": 17,
-    "keywords": ["esperanza", "sanación", "guía"],
-    "meaning": "Después de la caída aparece una luz que no promete magia, sino dirección. Hay una posibilidad real de sanar o de empezar de nuevo, y depende de que sigas caminando sin exigir pruebas.",
+    "keywords": [
+      "esperanza",
+      "sanación",
+      "guía"
+    ],
+    "meaning": "La carta muestra una luz después de la caída: una dirección, no una promesa mágica. Hay una posibilidad real de sanar o empezar de nuevo. Esta semana, dale un paso pequeño a eso que quieres.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["desánimo", "desconfianza", "promesa rota"],
-    "reversed_meaning": "Perdiste la fe en algo y te cuesta creer que pueda mejorar. La desilusión no borra lo que ya avanzaste; no confundas una mala racha con el final.",
-    "other_meaning": "Llega con una luz: hay dirección después de la caída. Su energía es de esperanza y de sanación. Se acerca con fe.",
-    "other_reversed_meaning": "Llega con la fe perdida: lo que vino antes pesa más que lo que viene. El vínculo pide pruebas pequeñas."
+    "reversed_keywords": [
+      "desánimo",
+      "desconfianza",
+      "promesa rota"
+    ],
+    "reversed_meaning": "La carta invertida muestra una fe perdida y la dificultad de creer que algo puede mejorar. La desilusión no borra lo avanzado. Hoy, escribe una prueba pequeña de que sí puedes seguir.",
+    "other_meaning": "Llega con una luz: hay dirección después de la caída. Su energía es de esperanza y sanación. Se acerca con fe.",
+    "other_reversed_meaning": "Llega con la fe perdida: lo que vino antes pesa más que lo que viene. Su energía es de desaliento. El vínculo pide pruebas pequeñas."
   },
   "mayor-18-luna": {
     "name": "La Luna",
     "arcana": "mayor",
     "number": 18,
-    "keywords": ["intuición", "miedo", "confusión"],
-    "meaning": "No todo es lo que parece y tu miedo está ampliando las sombras. No tomes decisiones definitivas con esta niebla; observa, pregunta y espera a que amanezca.",
+    "keywords": [
+      "intuición",
+      "miedo",
+      "confusión"
+    ],
+    "meaning": "La carta muestra niebla: no todo se ve y el miedo agranda las sombras. No conviene decidir a ciegas. Esta semana, pregunta lo que falta y escribe qué es miedo y qué es dato.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["confusión", "evasión", "sospecha"],
-    "reversed_meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir. O el miedo te hace ver amenazas donde hay sombras. No tomes decisiones definitivas con esta niebla.",
-    "other_meaning": "Llega con niebla: no todo se ve y las sombras crecen. Su energía es de confusión y de intuición. Se acerca con cautela.",
-    "other_reversed_meaning": "Llega con la niebla espesa: se refugia en no saber o mira con recelo. Su energía es de evasión. El vínculo pide datos, no corazonadas."
+    "reversed_keywords": [
+      "confusión",
+      "evasión",
+      "sospecha"
+    ],
+    "reversed_meaning": "La carta invertida muestra la confusión como refugio: no mirar para no decidir. Puede ser que el miedo te haga ver amenazas donde hay sombras. Hoy, escribe una pregunta concreta y busca el dato que la responde.",
+    "other_meaning": "Llega con niebla: no todo se ve y las sombras crecen. Su energía es de confusión e intuición. Se acerca con cautela.",
+    "other_reversed_meaning": "Llega con la niebla espesa: evita los datos o mira con recelo. Su energía es de evasión. El vínculo pide información concreta."
   },
   "mayor-19-sol": {
     "name": "El Sol",
     "arcana": "mayor",
     "number": 19,
-    "keywords": ["claridad", "éxito", "alegría"],
-    "meaning": "Lo que estaba en penumbra se ilumina: un logro, una verdad que sale, un momento que se disfruta. Es una carta de sí, de avance visible. Aprovecha para mostrarte.",
+    "keywords": [
+      "claridad",
+      "éxito",
+      "alegría"
+    ],
+    "meaning": "La carta muestra luz: un logro, una verdad que sale o un momento que se disfruta. Hay avance visible. Esta semana, muestra lo que hiciste y deja que otros lo vean.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["orgullo", "retraso", "tristeza"],
-    "reversed_meaning": "El brillo está, pero algo lo tapa: orgullo, cansancio o una alegría que no te permites. No confundas un mal día con no merecer lo bueno.",
-    "other_meaning": "Llega con luz: se muestra, comparte y ocupa su lugar. Su energía es de claridad y de disfrute. Se acerca abierto.",
-    "other_reversed_meaning": "Llega con la luz tapada: no muestra lo que tiene o lo muestra a medias. El vínculo pide no confundir un mal día con el final."
+    "reversed_keywords": [
+      "orgullo",
+      "retraso",
+      "tristeza"
+    ],
+    "reversed_meaning": "La carta invertida muestra un brillo tapado: orgullo, cansancio o una alegría que no te permites. Puede ser un mal día, no una sentencia. Hoy, escribe una cosa buena que sí hiciste y date permiso de disfrutarla.",
+    "other_meaning": "Llega con luz: se muestra, comparte y ocupa su lugar. Su energía es de claridad y disfrute. Se acerca abierto.",
+    "other_reversed_meaning": "Llega con la luz tapada: muestra poco o a medias. Su energía es de reserva. El vínculo pide no confundir un mal día con el final."
   },
   "mayor-20-juicio": {
     "name": "El Juicio",
     "arcana": "mayor",
     "number": 20,
-    "keywords": ["despertar", "llamada", "balance"],
-    "meaning": "Algo te llama a revisar tu historia y a responder por ella. No es castigo: es la oportunidad de cerrar cuentas, pedir perdón o perdonarte y empezar con más verdad.",
+    "keywords": [
+      "despertar",
+      "llamada",
+      "balance"
+    ],
+    "meaning": "La carta muestra una llamada a revisar tu historia y responder por ella. Es una oportunidad para cerrar cuentas y empezar con más verdad. Esta semana, escribe una cuenta pendiente y da el primer paso para cerrarla.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["culpa", "sordera", "repetición"],
-    "reversed_meaning": "Estás escuchando la llamada pero te haces el sordo, o la culpa te tiene mirando solo lo que hiciste mal. El balance sirve para avanzar, no para castigarte.",
-    "other_meaning": "Llega una llamada: algo pide revisar la historia y responder. Su energía es de balance y de despertar. Se acerca con una verdad.",
-    "other_reversed_meaning": "Llega con la llamada desoída: se hace el sordo o se queda en el reproche. Su energía es de balance atascado. El vínculo pide cerrar cuentas."
+    "reversed_keywords": [
+      "culpa",
+      "sordera",
+      "repetición"
+    ],
+    "reversed_meaning": "La carta invertida muestra una llamada que no escuchas, o una culpa que te tiene mirando solo lo que hiciste mal. El balance sirve para avanzar. Hoy, escribe una cosa que hiciste bien y una que quieras reparar.",
+    "other_meaning": "Llega una llamada: algo pide revisar la historia y responder. Su energía es de balance y despertar. Se acerca con una verdad.",
+    "other_reversed_meaning": "Llega con la llamada desoída: evita el balance o se queda en el reproche. Su energía es de balance atascado. El vínculo pide cerrar cuentas."
   },
   "mayor-21-mundo": {
     "name": "El Mundo",
     "arcana": "mayor",
     "number": 21,
-    "keywords": ["cierre", "logro", "plenitud"],
-    "meaning": "Un ciclo se completa y puedes reconocer lo que construiste. Es momento de cerrar bien, celebrar y no quedarte a vivir en la última página. Lo que sigue ya se está abriendo.",
+    "keywords": [
+      "cierre",
+      "logro",
+      "plenitud"
+    ],
+    "meaning": "La carta muestra un ciclo que se completa. Puedes reconocer lo que construiste y cerrar bien. Esta semana, celebra un logro y escribe qué quieres dejar listo antes de empezar lo siguiente.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["cierre pendiente", "estancamiento", "miedo a terminar"],
-    "reversed_meaning": "Falta un paso para cerrar y lo estás evitando: una conversación, un papel, una despedida. Sin ese cierre, lo nuevo no termina de entrar.",
-    "other_meaning": "Llega un cierre de ciclo: lo construido se completa. Su energía es de plenitud y de logro. Se acerca desde el final de un camino.",
-    "other_reversed_meaning": "Llega con el cierre pendiente: falta un paso y se evita. El vínculo pide terminar lo que falta."
+    "reversed_keywords": [
+      "cierre pendiente",
+      "estancamiento",
+      "miedo a terminar"
+    ],
+    "reversed_meaning": "La carta invertida muestra un cierre pendiente: una conversación, un papel o una despedida que estás evitando. Sin ese cierre, lo nuevo no entra. Hoy, escribe qué falta y ponle fecha.",
+    "other_meaning": "Llega un cierre de ciclo: lo construido se completa. Su energía es de plenitud y logro. Se acerca desde el final de un camino.",
+    "other_reversed_meaning": "Llega con el cierre pendiente: falta un paso y se evita. Su energía es de transición. El vínculo pide terminar lo que falta."
   },
   "bastos-01": {
     "name": "As de Bastos",
     "arcana": "menor",
     "suit": "bastos",
     "rank": "01",
-    "keywords": ["chispa", "comienzo", "impulso"],
-    "meaning": "Hay una fuerza que quiere empezar y todavía no tiene forma: una idea, un proyecto, unas ganas que no sabes dónde poner. No necesita un plan completo, necesita el primer movimiento. Haz la versión pequeña de eso que te entusiasma.",
+    "keywords": [
+      "chispa",
+      "comienzo",
+      "impulso"
+    ],
+    "meaning": "La carta muestra una fuerza que quiere empezar y todavía no tiene forma: una idea, un proyecto o unas ganas. No necesita un plan completo; necesita el primer movimiento. Esta semana, haz la versión pequeña de eso que te entusiasma.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["bloqueo", "dispersión", "duda"],
-    "reversed_meaning": "La chispa existe pero la estás apagando con dudas o con prisa. O esperas el momento perfecto, o enciendes todo a la vez y no queda nada. Elige una sola cosa y dale fuego.",
-    "other_meaning": "Llega con una chispa: algo que empieza a moverse. Su energía es de impulso y de prueba. Se acerca con una idea.",
-    "other_reversed_meaning": "Llega con la chispa apagada o dispersa: mucho movimiento y ningún cauce. El vínculo pide un primer paso concreto."
+    "reversed_keywords": [
+      "bloqueo",
+      "dispersión",
+      "duda"
+    ],
+    "reversed_meaning": "La carta invertida muestra una chispa apagada por dudas o prisa. O esperas el momento perfecto, o enciendes todo a la vez. Hoy, elige una sola cosa y dale un primer paso concreto.",
+    "other_meaning": "Llega con una chispa: algo que empieza a moverse. Su energía es de impulso y prueba. Se acerca con una idea.",
+    "other_reversed_meaning": "Llega con la chispa apagada o dispersa: mucho movimiento y ningún cauce. Su energía es de dispersión. El vínculo pide un primer paso concreto."
   },
   "bastos-02": {
     "name": "Dos de Bastos",
     "arcana": "menor",
     "suit": "bastos",
     "rank": "02",
-    "keywords": ["decisión", "rumbo", "plan"],
-    "meaning": "Estás en el punto de elegir hacia dónde llevar lo que ya empezaste. No es un salto: es una decisión de rumbo, y pide mirar qué estás dispuesto a dejar atrás. Elige un camino y comprométete con el primer tramo.",
+    "keywords": [
+      "decisión",
+      "rumbo",
+      "plan"
+    ],
+    "meaning": "La carta muestra un punto de elección: hacia dónde llevar lo que ya empezaste. Pide mirar qué estás dispuesto a dejar atrás. Esta semana, elige un camino y comprométete con el primer tramo.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["indecisión", "miedo", "estancamiento"],
-    "reversed_meaning": "El plan no arranca porque el miedo a equivocarte pesa más que las ganas, o porque estás cómodo donde estás. La indecisión también es una elección, y te está eligiendo ella a ti. Nombra qué te detiene antes de seguir.",
-    "other_meaning": "Llega con una decisión de rumbo: mira hacia dónde ir. Su energía es de plan y de elección. Se acerca con una propuesta de camino.",
-    "other_reversed_meaning": "Llega con el plan parado: una parte tira y la otra frena. El vínculo pide nombrar qué frena."
+    "reversed_keywords": [
+      "indecisión",
+      "miedo",
+      "estancamiento"
+    ],
+    "reversed_meaning": "La carta invertida muestra un plan que no arranca por miedo a equivocarte o por comodidad. La indecisión también elige por ti. Hoy, escribe qué te detiene y qué vas a hacer esta semana para moverlo.",
+    "other_meaning": "Llega con una decisión de rumbo: mira hacia dónde ir. Su energía es de plan y elección. Se acerca con una propuesta de camino.",
+    "other_reversed_meaning": "Llega con el plan parado: una parte tira y la otra frena. Su energía es de indecisión. El vínculo pide nombrar qué frena."
   },
   "bastos-03": {
     "name": "Tres de Bastos",
     "arcana": "menor",
     "suit": "bastos",
     "rank": "03",
-    "keywords": ["crecimiento", "visión", "primer fruto"],
-    "meaning": "Lo que sembraste empieza a dar señal, y es momento de mirar más lejos. Ya no se trata de probar: se trata de sostener y ampliar. Revisa qué funcionó y dale más espacio.",
+    "keywords": [
+      "crecimiento",
+      "visión",
+      "primer fruto"
+    ],
+    "meaning": "La carta muestra los primeros frutos: algo que sembraste empieza a dar señal. Es momento de mirar más lejos y sostener lo que funciona. Esta semana, revisa qué funcionó y dale más espacio.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["retraso", "impaciencia", "rumbo errado"],
-    "reversed_meaning": "Los resultados se están retrasando o estás mirando solo lo que falta. Puede que el plan no tenga fondo y lo estés empujando por no quedarte quieto. Revisa el rumbo antes de invertir más.",
+    "reversed_keywords": [
+      "retraso",
+      "impaciencia",
+      "rumbo errado"
+    ],
+    "reversed_meaning": "La carta invertida muestra resultados retrasados, o una mirada puesta solo en lo que falta. Puede que el plan no tenga fondo y lo estés empujando. Hoy, revisa el rumbo antes de invertir más.",
     "other_meaning": "Llega con los primeros frutos: algo empieza a crecer. Su energía es de expansión. Se acerca con visión de futuro.",
     "other_reversed_meaning": "Llega con los frutos retrasados: mira lo que falta y no lo que hay. Su energía es de impaciencia. El vínculo pide revisar el rumbo."
   },
@@ -332,12 +532,20 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "04",
-    "keywords": ["base", "estabilidad", "hogar"],
-    "meaning": "Hay una base que se está afirmando: un espacio, una rutina, un grupo que te sostiene. No es el final del camino, es el lugar desde donde seguir. Cuida lo que ya construiste.",
+    "keywords": [
+      "base",
+      "estabilidad",
+      "hogar"
+    ],
+    "meaning": "La carta muestra una base que se afirma: un espacio, una rutina o un grupo que te sostiene. Es el lugar desde donde seguir. Esta semana, cuida lo que ya construiste y aparta un rato para disfrutarlo.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["inestabilidad", "transición", "hogar tenso"],
-    "reversed_meaning": "La base se siente inestable o la celebración hueca. Lo que parecía firme todavía se está acomodando, y exigirte calma no la produce. Ajusta los cimientos antes de construir encima.",
+    "reversed_keywords": [
+      "inestabilidad",
+      "transición",
+      "hogar tenso"
+    ],
+    "reversed_meaning": "La carta invertida muestra una base inestable o una celebración hueca. Lo que parecía firme todavía se acomoda. Hoy, escribe qué cimiento está flojo y qué ajuste concreto vas a hacer.",
     "other_meaning": "Llega con una base: hay un lugar, una rutina o un grupo que sostiene. Su energía es de estabilidad. Se acerca con calma.",
     "other_reversed_meaning": "Llega con la base inestable: algo se acomoda y no termina de asentar. Su energía es de transición. El vínculo pide cuidar los cimientos."
   },
@@ -346,40 +554,64 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "05",
-    "keywords": ["conflicto", "competencia", "roce"],
-    "meaning": "Hay roces porque varias personas quieren cosas distintas, y cada una empuja. El conflicto no es el problema: el problema es no nombrarlo. Pon las cartas sobre la mesa y separa la persona del desacuerdo.",
+    "keywords": [
+      "conflicto",
+      "competencia",
+      "roce"
+    ],
+    "meaning": "La carta muestra roces porque varias personas quieren cosas distintas. El conflicto se trabaja nombrando lo que cada uno quiere. Esta semana, pon las cartas sobre la mesa y separa la persona del desacuerdo.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["tensión", "evasión", "tregua falsa"],
-    "reversed_meaning": "El pleito se evita pero no se resuelve, y la tensión sigue debajo. Una tregua sin conversación no es paz: es aplazamiento. Di lo que quedó callado antes de que vuelva más grande.",
+    "reversed_keywords": [
+      "tensión",
+      "evasión",
+      "tregua falsa"
+    ],
+    "reversed_meaning": "La carta invertida muestra un pleito que se evita y sigue debajo. Una tregua sin conversación no resuelve. Hoy, escribe qué quedó callado y habla de eso antes de que crezca.",
     "other_meaning": "Llega con un roce: varias voluntades empujan y no todas caben. Su energía es de conflicto. Se acerca con competencia.",
-    "other_reversed_meaning": "Llega con el pleito callado: lo que no se dijo sigue debajo. El vínculo pide la conversación que falta."
+    "other_reversed_meaning": "Llega con el pleito callado: lo que no se dijo sigue debajo. Su energía es de tensión. El vínculo pide la conversación que falta."
   },
   "bastos-06": {
     "name": "Seis de Bastos",
     "arcana": "menor",
     "suit": "bastos",
     "rank": "06",
-    "keywords": ["logro", "reconocimiento", "armonía"],
-    "meaning": "El esfuerzo empieza a tener reconocimiento, y no hace falta que sea público para que cuente. Es un buen momento para recibir lo que lograste y compartirlo. Deja que otros vean lo que hiciste.",
+    "keywords": [
+      "logro",
+      "reconocimiento",
+      "armonía"
+    ],
+    "meaning": "La carta muestra un esfuerzo que empieza a tener reconocimiento. No hace falta que sea público para que cuente. Esta semana, escribe qué lograste y compártelo con alguien que lo valore.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["orgullo", "éxito vacío", "comparación"],
-    "reversed_meaning": "El éxito llegó pero no lo sientes, o se te subió a la cabeza. Pregúntate para quién estás ganando: si la respuesta no te incluye, algo está fuera de lugar. Vuelve a medir el logro con tu propia vara.",
+    "reversed_keywords": [
+      "orgullo",
+      "éxito vacío",
+      "comparación"
+    ],
+    "reversed_meaning": "La carta invertida muestra un éxito que llegó y no se siente, o que se subió a la cabeza. Pregúntate para quién estás ganando. Hoy, escribe tres cosas que hiciste por ti, no por la mirada de otros.",
     "other_meaning": "Llega con un logro: algo se reconoce y se comparte. Su energía es de victoria. Se acerca con lo que logró.",
-    "other_reversed_meaning": "Llega con el éxito vacío o subido a la cabeza. El vínculo pide medir el logro con otra vara."
+    "other_reversed_meaning": "Llega con el éxito vacío o subido a la cabeza. Su energía es de ruido. El vínculo pide medir el logro con otra vara."
   },
   "bastos-07": {
     "name": "Siete de Bastos",
     "arcana": "menor",
     "suit": "bastos",
     "rank": "07",
-    "keywords": ["defensa", "pausa", "criterio"],
-    "meaning": "Estás en una posición que hay que sostener, y defenderla cansa. Antes de responder al siguiente embate, mira si la pelea es tuya o la heredaste. Defiende lo que importa y suelta el resto.",
+    "keywords": [
+      "defensa",
+      "pausa",
+      "criterio"
+    ],
+    "meaning": "La carta muestra una posición que hay que sostener, y defenderla cansa. Antes de responder al siguiente embate, mira si la pelea es tuya. Esta semana, escribe qué defiendes y qué vas a soltar.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["rendición", "paranoia", "desgaste"],
-    "reversed_meaning": "O te rendiste antes de tiempo, o llevas tanto defendiéndote que ya ves ataques en todas partes. El criterio se te fue al extremo. Recupera la medida antes de contestar.",
+    "reversed_keywords": [
+      "rendición",
+      "paranoia",
+      "desgaste"
+    ],
+    "reversed_meaning": "La carta invertida muestra una rendición temprana, o una defensa tan larga que ya ves ataques en todas partes. Recupera la medida. Hoy, escribe una pelea que vas a soltar.",
     "other_meaning": "Llega en posición de defensa: sostiene lo suyo y espera el embate. Su energía es de criterio. Se acerca con guardia.",
     "other_reversed_meaning": "Llega con la guardia agotada: se rinde antes o ve ataques en todas partes. Su energía es de desgaste. El vínculo pide bajar la pelea."
   },
@@ -388,12 +620,20 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "08",
-    "keywords": ["ritmo", "movimiento", "noticias"],
-    "meaning": "Las cosas se mueven rápido y las noticias cambian el ritmo. Es un momento de mensajes, viajes cortos y cosas que por fin avanzan. Aprovecha el impulso y ordena el siguiente paso.",
+    "keywords": [
+      "ritmo",
+      "movimiento",
+      "noticias"
+    ],
+    "meaning": "La carta muestra movimiento: mensajes, viajes cortos y cosas que por fin avanzan. Hay impulso para ordenar el siguiente paso. Esta semana, escribe una gestión pendiente y hazla hoy.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["prisa", "trabazón", "desorden"],
-    "reversed_meaning": "Todo va demasiado rápido o se trabó: mensajes que no llegan, prisas que embarran. La velocidad sin dirección te está costando. Baja el ritmo y ordena el siguiente paso.",
+    "reversed_keywords": [
+      "prisa",
+      "trabazón",
+      "desorden"
+    ],
+    "reversed_meaning": "La carta invertida muestra prisa trabada: todo va demasiado rápido o los mensajes no llegan. La velocidad sin dirección cuesta. Hoy, ordena el siguiente paso y baja el ritmo.",
     "other_meaning": "Llega con ritmo: las cosas se mueven rápido y hay noticias. Su energía es de movimiento. Se acerca con impulso.",
     "other_reversed_meaning": "Llega con la prisa trabada: todo va demasiado rápido o no llega. Su energía es de desorden. El vínculo pide ordenar el siguiente paso."
   },
@@ -402,12 +642,20 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "09",
-    "keywords": ["resistencia", "aprendizaje", "último tramo"],
-    "meaning": "Llegaste con desgaste y todavía tienes fuerzas para el último tramo. Lo que aprendiste en el camino es parte del resultado. No sueltes ahora, pero tampoco cargues de más.",
+    "keywords": [
+      "resistencia",
+      "aprendizaje",
+      "último tramo"
+    ],
+    "meaning": "La carta muestra desgaste y todavía fuerzas para el último tramo. Lo aprendido en el camino cuenta. Esta semana, sostén el ritmo sin cargar de más y pide ayuda si la necesitas.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["agotamiento", "terquedad", "carga"],
-    "reversed_meaning": "El agotamiento te está volviendo terco y sigues defendiendo algo que ya no vale el costo. Cargar más no te hace más fuerte. Pide ayuda o suelta la última batalla.",
+    "reversed_keywords": [
+      "agotamiento",
+      "terquedad",
+      "carga"
+    ],
+    "reversed_meaning": "La carta invertida muestra un agotamiento que vuelve terco y una defensa que ya no vale el costo. Cargar más no te hace más fuerte. Hoy, escribe qué batalla vas a soltar y a quién vas a pedir ayuda.",
     "other_meaning": "Llega con desgaste y cicatrices: sigue en pie. Su energía es de último tramo. Se acerca con cautela.",
     "other_reversed_meaning": "Llega con el agotamiento encima: se vuelve terco y defiende lo que ya no vale. Su energía es de carga. El vínculo pide soltar una batalla."
   },
@@ -416,12 +664,20 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "10",
-    "keywords": ["carga", "cierre", "responsabilidad"],
-    "meaning": "Llegaste al final de una etapa con demasiado peso encima. Lo que construiste se sostiene, pero cargarlo todo tú ya no es la única forma. Reparte o suelta antes de que el costo te alcance.",
+    "keywords": [
+      "carga",
+      "cierre",
+      "responsabilidad"
+    ],
+    "meaning": "La carta muestra el final de una etapa con demasiado peso encima. Lo construido se sostiene, pero cargarlo todo tú ya no funciona. Esta semana, reparte una carga o suelta una tarea concreta.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["soltar", "delegar", "colapso"],
-    "reversed_meaning": "Estás cargando de más y lo llamas responsabilidad; el costo ya se nota. Delegar no es fracasar: es reconocer que el peso era de más. Suelta una cosa concreta.",
+    "reversed_keywords": [
+      "soltar",
+      "delegar",
+      "colapso"
+    ],
+    "reversed_meaning": "La carta invertida muestra una carga de más a la que llamas responsabilidad. El costo ya se nota. Hoy, escribe qué vas a delegar y a quién se lo vas a pedir.",
     "other_meaning": "Llega con demasiado peso: trae una carga que se nota. Su energía es de responsabilidad. Se acerca con esfuerzo.",
     "other_reversed_meaning": "Llega al límite de la carga: está por soltar o ya colapsó. Su energía es de exceso. El vínculo pide repartir el peso."
   },
@@ -430,12 +686,20 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "sota",
-    "keywords": ["aprendiz", "curiosidad", "prueba"],
-    "meaning": "Empiezas algo con entusiasmo y poca experiencia, y eso está bien: el aprendiz tiene permiso de equivocarse. Es una energía de prueba, no de maestría. Elige una cosa y dale tiempo.",
+    "keywords": [
+      "aprendiz",
+      "curiosidad",
+      "prueba"
+    ],
+    "meaning": "La carta muestra un comienzo con entusiasmo y poca experiencia. El aprendiz tiene permiso de equivocarse. Esta semana, elige una cosa y dale tiempo; no empieces cinco a la vez.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["dispersión", "inseguridad", "foco"],
-    "reversed_meaning": "El entusiasmo se dispersa en mil cosas y ninguna avanza, o el miedo a no saber te frena. La curiosidad sin foco no construye. Elige una y sostenla el tiempo suficiente.",
+    "reversed_keywords": [
+      "dispersión",
+      "inseguridad",
+      "foco"
+    ],
+    "reversed_meaning": "La carta invertida muestra entusiasmo disperso o miedo a no saber. La curiosidad sin foco no construye. Hoy, elige una sola cosa y sostenla el tiempo suficiente para ver un resultado.",
     "other_meaning": "Llega como aprendiz: con curiosidad y poca experiencia. Su energía es de prueba. Se acerca con entusiasmo.",
     "other_reversed_meaning": "Llega disperso: muchas cosas y ninguna avanza. Su energía es de foco perdido. El vínculo pide una sola cosa."
   },
@@ -444,12 +708,20 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "caballo",
-    "keywords": ["impulso", "audacia", "movimiento"],
-    "meaning": "Hay impulso para lanzarte y ganas de moverte. La audacia abre puertas que la duda deja cerradas. Antes de arrancar, decide hacia dónde y de qué quieres alejarte.",
+    "keywords": [
+      "impulso",
+      "audacia",
+      "movimiento"
+    ],
+    "meaning": "La carta muestra impulso para lanzarte y ganas de moverte; la audacia abre puertas. Antes de arrancar, decide hacia dónde y de qué quieres alejarte, y escribe el destino y el primer paso esta semana.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["imprudencia", "huida", "prisa"],
-    "reversed_meaning": "El impulso se volvió imprudencia o una forma de huir de algo que no quieres enfrentar. Correr no es lo mismo que avanzar. Pregunta hacia dónde y de qué antes de arrancar.",
+    "reversed_keywords": [
+      "imprudencia",
+      "huida",
+      "prisa"
+    ],
+    "reversed_meaning": "La carta invertida muestra un impulso que se volvió imprudencia o una forma de huir. Correr y avanzar son cosas distintas. Hoy, escribe de qué estás huyendo y qué dirección sí quieres.",
     "other_meaning": "Llega con impulso: se mueve y se lanza. Su energía es de audacia. Se acerca con prisa.",
     "other_reversed_meaning": "Llega con el impulso desbocado: imprudencia o huida. Su energía es de choque. El vínculo pide dirección."
   },
@@ -458,26 +730,42 @@
     "arcana": "menor",
     "suit": "bastos",
     "rank": "reina",
-    "keywords": ["confianza", "calor", "criterio"],
-    "meaning": "Tu confianza está en su punto: sabes lo que vales sin necesitar que te lo digan. Es una energía de liderar desde el ejemplo, no desde el ruido. Sostén tu criterio aunque el entorno dude.",
+    "keywords": [
+      "confianza",
+      "calor",
+      "criterio"
+    ],
+    "meaning": "La carta muestra confianza en su punto: sabes lo que vales sin necesitar que te lo digan. Liderar desde el ejemplo ayuda más que el ruido. Esta semana, sostén tu criterio aunque el entorno dude.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["celos", "comparación", "inseguridad"],
-    "reversed_meaning": "Tu confianza se resquebrajó y aparecen celos o comparaciones. Estás pidiendo afuera el centro que te toca sostener. Recupera tu medida antes de medirte con otros.",
-    "other_meaning": "Llega con confianza: sabe lo que vale y lo muestra sin ruido. Su energía es de calor y criterio. Se acerca con presencia.",
-    "other_reversed_meaning": "Llega con la confianza rota: comparaciones o distancia. El vínculo pide recuperar el centro."
+    "reversed_keywords": [
+      "celos",
+      "comparación",
+      "inseguridad"
+    ],
+    "reversed_meaning": "La carta invertida muestra una confianza resquebrajada, con celos o comparaciones. Estás pidiendo afuera el centro que te toca. Hoy, escribe una comparación que te frena y una medida propia que vas a recuperar.",
+    "other_meaning": "Llega con confianza: muestra lo que vale sin ruido. Su energía es de calor y criterio. Se acerca con presencia.",
+    "other_reversed_meaning": "Llega con la confianza rota: comparaciones o distancia. Su energía es de inseguridad. El vínculo pide recuperar el centro."
   },
   "bastos-rey": {
     "name": "Rey de Bastos",
     "arcana": "menor",
     "suit": "bastos",
     "rank": "rey",
-    "keywords": ["liderazgo", "visión", "autoridad"],
-    "meaning": "Tienes la experiencia y la visión para dirigir, y se nota en cómo ordenas lo que otros dispersan. Liderar aquí es decidir con criterio y sostenerlo. Escucha antes de mandar.",
+    "keywords": [
+      "liderazgo",
+      "visión",
+      "autoridad"
+    ],
+    "meaning": "La carta muestra experiencia y visión para dirigir. Liderar aquí es decidir con criterio y sostenerlo. Esta semana, escucha a tu equipo antes de dar la siguiente orden.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["ego", "impaciencia", "sordera"],
-    "reversed_meaning": "El liderazgo se volvió ego o impaciencia, y si nadie te sigue no es que falten ganas: es que no estás escuchando. La autoridad sin escucha se queda sola. Baja el volumen y vuelve a mirar al equipo.",
+    "reversed_keywords": [
+      "ego",
+      "impaciencia",
+      "sordera"
+    ],
+    "reversed_meaning": "La carta invertida muestra un liderazgo que se volvió ego o impaciencia. Si nadie te sigue, revisa si estás escuchando. Hoy, pide una opinión y escúchala sin interrumpir.",
     "other_meaning": "Llega con liderazgo: ordena, decide y sostiene. Su energía es de autoridad. Se acerca con visión.",
     "other_reversed_meaning": "Llega con el liderazgo torcido: ego o impaciencia. Su energía es de mando sin escucha. El vínculo pide bajar el volumen."
   },
@@ -486,26 +774,42 @@
     "arcana": "menor",
     "suit": "copas",
     "rank": "01",
-    "keywords": ["emoción", "comienzo", "ternura"],
-    "meaning": "Hay un sentimiento que empieza y todavía no tiene nombre: una ternura, unas ganas de dar o de recibir. No hace falta explicarlo para sentirlo. Deja que la emoción ocupe su lugar.",
+    "keywords": [
+      "emoción",
+      "comienzo",
+      "ternura"
+    ],
+    "meaning": "La carta muestra un sentimiento que empieza y todavía no tiene nombre: ternura, ganas de dar o de recibir. No necesita explicación para sentirse. Esta semana, deja que la emoción ocupe su lugar y escríbela.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["contención", "fantasía", "bloqueo"],
-    "reversed_meaning": "La emoción está, pero la estás conteniendo o llenando de fantasía. Una copa tapada no se derrama, pero tampoco se bebe. Nombra lo que sientes antes de decidir qué hacer con ello.",
+    "reversed_keywords": [
+      "contención",
+      "fantasía",
+      "bloqueo"
+    ],
+    "reversed_meaning": "La carta invertida muestra una emoción contenida o llena de fantasía. Una copa tapada no se derrama, pero tampoco se bebe. Hoy, escribe lo que sientes antes de decidir qué hacer.",
     "other_meaning": "Llega con un sentimiento nuevo: algo empieza a moverse. Su energía es de ternura. Se acerca con apertura.",
-    "other_reversed_meaning": "Llega con la emoción contenida o fantasiosa: no termina de mostrarla. El vínculo pide nombrar lo que hay."
+    "other_reversed_meaning": "Llega con la emoción contenida o fantasiosa: no termina de mostrarla. Su energía es de reserva. El vínculo pide nombrar lo que hay."
   },
   "copas-02": {
     "name": "Dos de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "02",
-    "keywords": ["vínculo", "reciprocidad", "acuerdo"],
-    "meaning": "Hay un intercambio que funciona: dos personas que se eligen y se dan algo. No es solo romanticismo, es reciprocidad. Cuida que el dar y el recibir sigan parejos.",
+    "keywords": [
+      "vínculo",
+      "reciprocidad",
+      "acuerdo"
+    ],
+    "meaning": "La carta muestra un intercambio que funciona: dos personas que se eligen y se dan algo. Hay reciprocidad. Esta semana, revisa que el dar y el recibir sigan parejos y habla de lo que no.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["desequilibrio", "silencio", "desacuerdo"],
-    "reversed_meaning": "Uno de los dos está dando de más o el acuerdo se rompió sin que se hablara. Lo que no se dice se cobra por otro lado. Pon sobre la mesa qué esperas y qué puedes dar.",
+    "reversed_keywords": [
+      "desequilibrio",
+      "silencio",
+      "desacuerdo"
+    ],
+    "reversed_meaning": "La carta invertida muestra un intercambio desparejo: uno da de más o el acuerdo se rompió sin hablarse. Pon sobre la mesa qué esperas y qué puedes dar. Hoy, escribe una expectativa y compártela.",
     "other_meaning": "Llega con reciprocidad: hay un intercambio que funciona. Su energía es de vínculo. Se acerca con acuerdo.",
     "other_reversed_meaning": "Llega con el intercambio desparejo: uno da de más o el acuerdo se rompió. Su energía es de desequilibrio. El vínculo pide hablar de expectativas."
   },
@@ -514,13 +818,21 @@
     "arcana": "menor",
     "suit": "copas",
     "rank": "03",
-    "keywords": ["amistad", "celebración", "comunidad"],
-    "meaning": "Tu gente está para celebrar contigo y sostenerte, y es sano dejarse querer. No todo se resuelve a solas. Reconoce a quienes están y devuélveles el gesto.",
+    "keywords": [
+      "amistad",
+      "celebración",
+      "comunidad"
+    ],
+    "meaning": "La carta muestra a tu gente para celebrar y sostenerte. Dejarse querer también es sano. Esta semana, reconoce a quienes están y devuélveles el gesto con una llamada o un mensaje.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["chisme", "exclusión", "comparación"],
-    "reversed_meaning": "En el grupo hay ruido: chismes, comparaciones o alguien que quedó fuera. Buscar aprobación donde no la hay te vacía. Elige menos gente y más presencia.",
-    "other_meaning": "Llega con su gente: amistad, celebración, comunidad. Su energía es de grupo. Se acerca con alegría.",
+    "reversed_keywords": [
+      "chisme",
+      "exclusión",
+      "comparación"
+    ],
+    "reversed_meaning": "La carta invertida muestra ruido en el grupo: chismes, comparaciones o alguien que quedó fuera. Buscar aprobación donde no la hay vacía. Hoy, elige menos gente y más presencia, y escribe a quién sí.",
+    "other_meaning": "Llega con su gente: amistad, celebración y comunidad. Su energía es de grupo. Se acerca con alegría.",
     "other_reversed_meaning": "Llega con el grupo en ruido: chismes, comparaciones o alguien fuera. Su energía es de exclusión. El vínculo pide elegir menos gente y más presencia."
   },
   "copas-04": {
@@ -528,27 +840,43 @@
     "arcana": "menor",
     "suit": "copas",
     "rank": "04",
-    "keywords": ["saciedad", "pausa", "insatisfacción"],
-    "meaning": "Tienes algo enfrente y no lo tomas, quizá porque ya no te dice nada. La saciedad también puede ser miedo a querer y perder. Mira qué estás rechazando por costumbre.",
+    "keywords": [
+      "saciedad",
+      "pausa",
+      "insatisfacción"
+    ],
+    "meaning": "La carta muestra algo enfrente que no tomas, quizá porque ya no te dice nada. La saciedad también puede ser miedo a querer y perder. Esta semana, acepta algo pequeño aunque no te entusiasme.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["saciedad", "rechazo", "espera"],
-    "reversed_meaning": "La saciedad se está volviendo costumbre: rechazas antes de mirar para no arriesgarte a querer. O esperas una señal tan grande que ninguna te alcanza. Acepta algo pequeño aunque no te entusiasme.",
-    "other_meaning": "Llega con algo enfrente que no toma: hay saciedad o desinterés. Su energía es de pausa. Se acerca con distancia.",
-    "other_reversed_meaning": "Llega con la saciedad hecha costumbre: rechaza antes de mirar. Su energía es de rechazo. El vínculo pide un gesto pequeño."
+    "reversed_keywords": [
+      "saciedad",
+      "rechazo",
+      "espera"
+    ],
+    "reversed_meaning": "La carta invertida muestra una saciedad hecha costumbre: rechazas antes de mirar para no arriesgarte. O esperas una señal tan grande que ninguna alcanza. Hoy, escribe una cosa pequeña que sí vas a aceptar.",
+    "other_meaning": "Llega con algo enfrente que no toma: se mantiene a distancia. Su energía es de pausa. Se acerca con distancia.",
+    "other_reversed_meaning": "Llega con la distancia hecha costumbre: rechaza antes de mirar. Su energía es de rechazo. El vínculo pide un gesto pequeño."
   },
   "copas-05": {
     "name": "Cinco de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "05",
-    "keywords": ["pérdida", "duelo", "lo que queda"],
-    "meaning": "Hay una pérdida que duele y todavía estás mirando lo que se cayó. La carta no minimiza el duelo: te recuerda que queda algo en pie. Date el duelo completo antes de decir que ya pasó.",
+    "keywords": [
+      "pérdida",
+      "duelo",
+      "lo que queda"
+    ],
+    "meaning": "La carta muestra una pérdida que duele y una mirada puesta en lo que se cayó. Queda algo en pie. Esta semana, date el duelo completo y escribe qué sigue en pie.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["duelo atascado", "culpa", "identidad"],
-    "reversed_meaning": "Sigues contando la pérdida para no mirar lo que queda en pie, o estás perdonando antes de tiempo para no sentir el enojo. El duelo se volvió identidad. Nómbralo sin adornarlo.",
-    "other_meaning": "Llega con una pérdida: hay duelo y algo que quedó en pie. Se acerca con la mirada en lo que se fue.",
+    "reversed_keywords": [
+      "duelo atascado",
+      "culpa",
+      "identidad"
+    ],
+    "reversed_meaning": "La carta invertida muestra un duelo que se volvió identidad, o un perdón antes de tiempo para no sentir el enojo. Nómbralo sin adornarlo. Hoy, escribe qué duele y qué estás evitando sentir.",
+    "other_meaning": "Llega con una pérdida: hay duelo y algo que quedó en pie. Su energía es de tristeza. Se acerca con la mirada en lo que se fue.",
     "other_reversed_meaning": "Llega con el duelo atascado: cuenta la pérdida o perdona antes de tiempo. Su energía es de identidad. El vínculo pide nombrar lo que duele."
   },
   "copas-06": {
@@ -556,68 +884,108 @@
     "arcana": "menor",
     "suit": "copas",
     "rank": "06",
-    "keywords": ["memoria", "armonía", "ternura"],
-    "meaning": "La memoria trae algo que te devuelve el centro: un afecto viejo, una costumbre que consuela. No es nostalgia vacía si te ayuda a reconocer lo que quieres. Toma lo bueno y vuelve al presente.",
+    "keywords": [
+      "memoria",
+      "armonía",
+      "ternura"
+    ],
+    "meaning": "La carta muestra la memoria trayendo algo que devuelve el centro: un afecto viejo o una costumbre que consuela. La nostalgia ayuda si te permite reconocer lo que quieres. Esta semana, toma lo bueno y vuelve al presente.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["nostalgia", "idealización", "evasión"],
-    "reversed_meaning": "La nostalgia se volvió refugio: idealizas lo que fue para no mirar lo que es. El pasado no te va a devolver el presente. Vuelve a lo concreto aunque no sea tan bonito.",
+    "reversed_keywords": [
+      "nostalgia",
+      "idealización",
+      "evasión"
+    ],
+    "reversed_meaning": "La carta invertida muestra la nostalgia como refugio: idealizas lo que fue para no mirar lo que es. El pasado no devuelve el presente. Hoy, escribe una cosa concreta del hoy que sí puedes atender.",
     "other_meaning": "Llega con memoria: algo del pasado devuelve el centro. Su energía es de nostalgia. Se acerca con ternura.",
-    "other_reversed_meaning": "Llega con la nostalgia como refugio: idealiza lo que fue. Su energía es de evasión. El vínculo pide volver al presente."
+    "other_reversed_meaning": "Llega con la nostalgia como refugio: se queda en lo que fue. Su energía es de evasión. El vínculo pide volver al presente."
   },
   "copas-07": {
     "name": "Siete de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "07",
-    "keywords": ["opciones", "fantasía", "ilusión"],
-    "meaning": "Tienes muchas opciones y ninguna se ve completa; la fantasía está llenando los huecos. Antes de elegir, separa lo que es de lo que te gustaría que fuera. Reduce la lista y mira cuál sostienes un martes.",
+    "keywords": [
+      "opciones",
+      "fantasía",
+      "ilusión"
+    ],
+    "meaning": "La carta muestra muchas opciones y ninguna completa; la fantasía llena los huecos. Antes de elegir, separa lo que es de lo que te gustaría. Esta semana, reduce la lista y mira cuál sostienes un martes.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["parálisis", "evasión", "exceso"],
-    "reversed_meaning": "Tantas opciones te tienen paralizado: la fantasía se volvió excusa para no elegir. O eliges cualquier cosa con tal de no quedarte con la duda. Reduce a dos y decide con lo que sabes.",
-    "other_meaning": "Llega con muchas opciones y ninguna completa. Su energía es de fantasía. Se acerca sin decidirse.",
-    "other_reversed_meaning": "Llega con la fantasía como excusa: no elige o elige cualquier cosa. Su energía es de parálisis. El vínculo pide reducir la lista."
+    "reversed_keywords": [
+      "parálisis",
+      "evasión",
+      "exceso"
+    ],
+    "reversed_meaning": "La carta invertida muestra tantas opciones que paralizan, o una elección cualquiera para no quedarte con la duda. Reduce a dos. Hoy, escribe las dos y decide con lo que sabes.",
+    "other_meaning": "Llega con muchas opciones y ninguna completa. Su energía es de dispersión. Se acerca sin decidirse.",
+    "other_reversed_meaning": "Llega con las opciones como excusa: no elige o elige cualquier cosa. Su energía es de parálisis. El vínculo pide reducir la lista."
   },
   "copas-08": {
     "name": "Ocho de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "08",
-    "keywords": ["retirada", "búsqueda", "decisión"],
-    "meaning": "Algo te pide irte, aunque no sea una huida: es la decisión de buscar algo que aquí no cabe. Irte también es una forma de cuidarte. Mira qué estás dejando y qué vas a buscar.",
+    "keywords": [
+      "retirada",
+      "búsqueda",
+      "decisión"
+    ],
+    "meaning": "La carta muestra una retirada: algo te pide ir a buscar lo que aquí no cabe. Irte también puede ser una forma de cuidarte. Esta semana, escribe qué dejas y qué vas a buscar.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["indecisión", "regreso", "miedo"],
-    "reversed_meaning": "Quieres irte pero no te vas, o te fuiste y estás volviendo por miedo. La indecisión te tiene en dos lugares a la vez. Pregúntate si regresas por amor o por no saber estar solo.",
+    "reversed_keywords": [
+      "indecisión",
+      "regreso",
+      "miedo"
+    ],
+    "reversed_meaning": "La carta invertida muestra una retirada a medias: quieres irte y no te vas, o vuelves por miedo. La indecisión te tiene en dos lugares. Hoy, escribe qué te retiene y qué necesitas para decidir.",
     "other_meaning": "Llega con una retirada: algo pide irse a buscar lo que aquí no cabe. Su energía es de búsqueda. Se acerca con distancia.",
-    "other_reversed_meaning": "Llega con la retirada a medias: se va y vuelve o no se va. Su energía es de indecisión. El vínculo pide decidir."
+    "other_reversed_meaning": "Llega con la retirada a medias: se va y vuelve, o no se va. Su energía es de indecisión. El vínculo pide decidir."
   },
   "copas-09": {
     "name": "Nueve de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "09",
-    "keywords": ["deseo", "disfrute", "satisfacción"],
-    "meaning": "El deseo se cumple, y conviene notarlo antes de pedir el siguiente. El disfrute también se aprende. Date el gusto sin culpa y sin convertirlo en deuda.",
+    "keywords": [
+      "deseo",
+      "disfrute",
+      "satisfacción"
+    ],
+    "meaning": "La carta muestra un deseo cumplido. Conviene notarlo antes de pedir el siguiente. Esta semana, escribe qué ya tienes y date un gusto sin convertirlo en deuda.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["exceso", "insatisfacción", "hambre"],
-    "reversed_meaning": "El deseo se cumplió y no llenó, o te estás excediendo para tapar otra cosa. Lo que se busca afuera no siempre calma lo de adentro. Mira qué falta cuando ya lo tienes.",
+    "reversed_keywords": [
+      "exceso",
+      "insatisfacción",
+      "hambre"
+    ],
+    "reversed_meaning": "La carta invertida muestra un deseo que se cumplió y no llenó, o un exceso que tapa otra cosa. Lo de afuera no siempre calma lo de adentro. Hoy, escribe qué falta cuando ya lo tienes y qué vas a hacer con eso.",
     "other_meaning": "Llega con un deseo cumplido: hay disfrute y satisfacción. Su energía es de gusto. Se acerca con placer.",
-    "other_reversed_meaning": "Llega con el deseo que no llena o el exceso que tapa. El vínculo pide mirar qué falta."
+    "other_reversed_meaning": "Llega con el deseo que no llena o el exceso que tapa. Su energía es de vacío. El vínculo pide mirar qué falta."
   },
   "copas-10": {
     "name": "Diez de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "10",
-    "keywords": ["plenitud", "hogar", "cierre"],
-    "meaning": "Un ciclo emocional se completa y puedes reconocer lo que construiste. No es una foto perfecta: es la calma de saber dónde perteneces. Celebrar lo que hay también es parte del cierre.",
+    "keywords": [
+      "plenitud",
+      "hogar",
+      "cierre"
+    ],
+    "meaning": "La carta muestra un ciclo emocional que se completa y puedes reconocer lo que construiste. Hay calma y pertenencia. Esta semana, celebra lo que ya tienes y escribe qué quieres sostener.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["tensión", "ideal", "distancia"],
-    "reversed_meaning": "El ideal de familia no se sostiene como lo imaginabas, o hay tensión en casa. No todo se arregla, pero algo se puede hablar. Nombra lo que sí está y suelta la foto perfecta.",
+    "reversed_keywords": [
+      "tensión",
+      "ideal",
+      "distancia"
+    ],
+    "reversed_meaning": "La carta invertida muestra un ideal de familia que no se sostiene como lo imaginabas, o tensión en casa. Algo se puede hablar. Hoy, escribe qué sí está y qué conversación necesitas tener.",
     "other_meaning": "Llega con plenitud: hay un hogar, un ciclo que se completa. Su energía es de calma. Se acerca con pertenencia.",
     "other_reversed_meaning": "Llega con el ideal de familia tenso: algo no se sostiene. Su energía es de distancia. El vínculo pide nombrar lo que sí está."
   },
@@ -626,13 +994,21 @@
     "arcana": "menor",
     "suit": "copas",
     "rank": "sota",
-    "keywords": ["ternura", "descubrimiento", "mensaje"],
-    "meaning": "La emoción está en pañales: te enamoras o te ofendes con facilidad. Es una energía de descubrir lo que sientes, no de decidir con ello. Date tiempo antes de tomar una decisión grande.",
+    "keywords": [
+      "ternura",
+      "descubrimiento",
+      "mensaje"
+    ],
+    "meaning": "La carta muestra una emoción en pañales: te enamoras o te ofendes con facilidad. Es energía de descubrir lo que sientes. Esta semana, date tiempo antes de una decisión grande y escribe qué sientes.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["desborde", "ocultamiento", "impulsividad"],
-    "reversed_meaning": "La emoción te desborda o la escondes por no parecer débil. Decidir con el corazón en carne viva te deja a merced del viento. Espera a que baje la marea antes de elegir.",
-    "other_meaning": "Llega con la emoción en pañales: todo le llega fuerte y rápido. Su energía es de descubrimiento. Se acerca con ternura.",
+    "reversed_keywords": [
+      "desborde",
+      "ocultamiento",
+      "impulsividad"
+    ],
+    "reversed_meaning": "La carta invertida muestra una emoción que desborda o que escondes por no parecer débil. Decidir con el corazón en carne viva deja a merced del viento. Hoy, espera a que baje la marea y escribe qué sientes.",
+    "other_meaning": "Llega con impulso: reacciona rápido a lo que pasa. Su energía es de descubrimiento. Se acerca con ternura.",
     "other_reversed_meaning": "Llega desbordado o guardándose la emoción. Su energía es de marea. El vínculo pide tiempo."
   },
   "copas-caballo": {
@@ -640,12 +1016,20 @@
     "arcana": "menor",
     "suit": "copas",
     "rank": "caballo",
-    "keywords": ["seducción", "impulso", "acercamiento"],
-    "meaning": "Hay un impulso de acercarte y decirlo, y la emoción le pone alas. La sensibilidad aquí es un motor, no una debilidad. Mira que la promesa se pueda sostener.",
+    "keywords": [
+      "seducción",
+      "impulso",
+      "acercamiento"
+    ],
+    "meaning": "La carta muestra un impulso de acercarte y decirlo, y la emoción pone alas. La sensibilidad es motor. Esta semana, revisa que la promesa se pueda sostener y escribe cómo la vas a cumplir.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["promesa vacía", "huida", "ilusión"],
-    "reversed_meaning": "Estás prometiendo más de lo que puedes sostener, o huyes hacia otra ilusión. La emoción sin palabra se queda en gesto. Antes de creer, pide que las palabras se vuelvan acciones.",
+    "reversed_keywords": [
+      "promesa vacía",
+      "huida",
+      "ilusión"
+    ],
+    "reversed_meaning": "La carta invertida muestra promesas más grandes de lo que puedes sostener, o una huida hacia otra ilusión. La emoción sin palabra se queda en gesto. Hoy, pide que las palabras se vuelvan acciones.",
     "other_meaning": "Llega con seducción: se acerca y lo dice. Su energía es de impulso. Se acerca con encanto.",
     "other_reversed_meaning": "Llega con promesas que no se sostienen o huyendo a otra ilusión. Su energía es de gesto. El vínculo pide acciones."
   },
@@ -654,26 +1038,42 @@
     "arcana": "menor",
     "suit": "copas",
     "rank": "reina",
-    "keywords": ["empatía", "intuición", "contención"],
-    "meaning": "Tu sensibilidad es una herramienta, no una debilidad: lees lo que otros no dicen. Cuida de no cargar con emociones que no te tocan. Pon un límite y observa qué pasa.",
+    "keywords": [
+      "empatía",
+      "intuición",
+      "contención"
+    ],
+    "meaning": "La carta muestra una sensibilidad que lee lo que otros no dicen. Es una herramienta, no una carga. Esta semana, pon un límite a las emociones que no te tocan y observa qué pasa.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["sacrificio", "culpa", "límites"],
-    "reversed_meaning": "Estás dando tanto que te pierdes, o confundes culpa con amor. Querer no es aguantar todo. Pon un límite concreto y sosténlo.",
+    "reversed_keywords": [
+      "sacrificio",
+      "culpa",
+      "límites"
+    ],
+    "reversed_meaning": "La carta invertida muestra un dar de más que te pierde, o una confusión entre culpa y amor. Querer no es aguantar todo. Hoy, pon un límite concreto y escríbelo.",
     "other_meaning": "Llega con empatía: lee el ambiente y contiene. Su energía es de sensibilidad. Se acerca con cuidado.",
-    "other_reversed_meaning": "Llega dando de más o aguantando de más: se pierde en el otro. El vínculo pide un límite."
+    "other_reversed_meaning": "Llega dando de más o aguantando de más: se pierde en el otro. Su energía es de entrega. El vínculo pide un límite."
   },
   "copas-rey": {
     "name": "Rey de Copas",
     "arcana": "menor",
     "suit": "copas",
     "rank": "rey",
-    "keywords": ["calma", "madurez", "autoridad"],
-    "meaning": "La calma te permite sostener lo que otros no sostienen, y eso da autoridad. Sentir hondo no quita firmeza. Di lo que hay sin dramatizarlo ni esconderlo.",
+    "keywords": [
+      "calma",
+      "madurez",
+      "autoridad"
+    ],
+    "meaning": "La carta muestra calma para sostener lo que otros no sostienen, y eso da autoridad. Sentir hondo no quita firmeza. Esta semana, di lo que hay sin dramatizarlo ni esconderlo.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["frialdad", "evasión", "silencio"],
-    "reversed_meaning": "La calma se volvió frialdad o evasión: no se habla de lo que duele para no mover nada. Lo que no se dice igual se siente. Nombra lo que estás evitando.",
+    "reversed_keywords": [
+      "frialdad",
+      "evasión",
+      "silencio"
+    ],
+    "reversed_meaning": "La carta invertida muestra una calma que se volvió frialdad o evasión: no se habla de lo que duele para no mover nada. Lo no dicho también se siente. Hoy, nombra lo que estás evitando.",
     "other_meaning": "Llega con calma: sostiene lo que otros no sostienen. Su energía es de madurez. Se acerca con firmeza.",
     "other_reversed_meaning": "Llega con la calma fría: evita lo que duele y no lo dice. Su energía es de evasión. El vínculo pide nombrarlo."
   },
@@ -682,12 +1082,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "01",
-    "keywords": ["verdad", "claridad", "palabra"],
-    "meaning": "Hay una verdad que quiere decirse y una cabeza que empieza a ordenar. La claridad llega cuando te atreves a nombrar. Escribe o di lo que estás pensando.",
+    "keywords": [
+      "verdad",
+      "claridad",
+      "palabra"
+    ],
+    "meaning": "La carta muestra una verdad que quiere decirse y una cabeza que empieza a ordenar. La claridad llega al nombrar. Esta semana, escribe o di lo que estás pensando y no lo dejes dar vueltas.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["confusión", "medias verdades", "filtro"],
-    "reversed_meaning": "La claridad no llega o la verdad está a medias. La palabra rápida corta más de lo que aclara. Pide el dato que falta antes de opinar.",
+    "reversed_keywords": [
+      "confusión",
+      "medias verdades",
+      "filtro"
+    ],
+    "reversed_meaning": "La carta invertida muestra una claridad a medias o una palabra rápida que corta más de lo que aclara. Pide el dato que falta antes de opinar. Hoy, escribe qué dato necesitas y a quién se lo vas a pedir.",
     "other_meaning": "Llega con una verdad: algo pide decirse y ordenarse. Su energía es de claridad. Se acerca con la palabra.",
     "other_reversed_meaning": "Llega con la verdad a medias o la palabra rápida. Su energía es de confusión. El vínculo pide el dato que falta."
   },
@@ -696,12 +1104,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "02",
-    "keywords": ["decisión", "tensión", "espera"],
-    "meaning": "Estás entre dos opciones que todavía no se pueden mirar de frente. La pausa es válida, pero no puede durar para siempre. Pide la información que falta y decide con lo que tengas.",
+    "keywords": [
+      "decisión",
+      "tensión",
+      "espera"
+    ],
+    "meaning": "La carta muestra dos opciones que todavía no puedes mirar de frente. La pausa ayuda, pero no puede durar para siempre. Esta semana, escribe qué información te falta y pídela.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["evasión", "impaciencia", "ceguera"],
-    "reversed_meaning": "La indecisión se está volviendo evasión, o decides sin la información completa. Elegir por cansancio también es elegir. Pide lo que falta antes de firmar.",
+    "reversed_keywords": [
+      "evasión",
+      "impaciencia",
+      "ceguera"
+    ],
+    "reversed_meaning": "La carta invertida muestra una indecisión que se vuelve evasión, o una decisión tomada sin datos. Elegir por cansancio también es elegir. Hoy, escribe qué dato necesitas antes de firmar y búscalo.",
     "other_meaning": "Llega con una decisión en tensión: dos opciones y ninguna mirada de frente. Su energía es de pausa. Se acerca sin decidirse.",
     "other_reversed_meaning": "Llega con la indecisión hecha evasión o la decisión sin datos. Su energía es de ceguera. El vínculo pide información."
   },
@@ -710,12 +1126,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "03",
-    "keywords": ["dolor", "traición", "verdad"],
-    "meaning": "Algo se rompió y duele de verdad: una traición, una noticia, una verdad que no querías. La carta no endulza el golpe; dice que la herida ya está identificada. Nombra lo que se rompió antes de decidir qué hacer con la herida.",
+    "keywords": [
+      "dolor",
+      "traición",
+      "verdad"
+    ],
+    "meaning": "La carta muestra una ruptura que duele de verdad: una traición, una noticia o una verdad que no querías. La herida ya está identificada. Esta semana, nombra lo que se rompió antes de decidir qué hacer.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["herida tapada", "rencor", "prisa"],
-    "reversed_meaning": "La herida sigue abierta pero la estás tapando con prisa; perdonar se volvió una forma de no mirar lo que pasó. O el reproche se quedó viviendo en ti. Nombra qué te dolió antes de decir que ya pasó.",
+    "reversed_keywords": [
+      "herida tapada",
+      "rencor",
+      "prisa"
+    ],
+    "reversed_meaning": "La carta invertida muestra una herida tapada con prisa, o un reproche que se quedó viviendo en ti. Perdonar antes de mirar no cierra nada. Hoy, escribe qué te dolió antes de decir que ya pasó.",
     "other_meaning": "Llega con una herida: algo se rompió y duele. Su energía es de dolor. Se acerca con la verdad del golpe.",
     "other_reversed_meaning": "Llega con la herida tapada o el reproche vivo. Su energía es de prisa. El vínculo pide nombrar lo que pasó."
   },
@@ -724,13 +1148,21 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "04",
-    "keywords": ["descanso", "pausa", "recuperación"],
-    "meaning": "Necesitas parar, y no es debilidad: es mantenimiento. La cabeza también se agota. Date una pausa real, no una pausa con culpa.",
+    "keywords": [
+      "descanso",
+      "pausa",
+      "recuperación"
+    ],
+    "meaning": "La carta muestra la necesidad de parar. El descanso es mantenimiento, no debilidad. Esta semana, aparta una hora sin pantalla y sin culpa; vuelve después con la cabeza más clara.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["insomnio", "agotamiento", "obligación"],
-    "reversed_meaning": "No puedes descansar aunque quieras, o la pausa te la impusieron. El agotamiento no se cura con más esfuerzo. Recupera una hora tuya antes de seguir.",
-    "other_meaning": "Llega con una pausa: necesita parar y descansar. Su energía es de recuperación. Se acerca con calma.",
+    "reversed_keywords": [
+      "insomnio",
+      "agotamiento",
+      "obligación"
+    ],
+    "reversed_meaning": "La carta invertida muestra que no puedes descansar aunque quieras, o una pausa impuesta. El agotamiento no se cura con más esfuerzo. Hoy, recupera una hora tuya antes de seguir.",
+    "other_meaning": "Llega con una pausa: para y descansa. Su energía es de recuperación. Se acerca con calma.",
     "other_reversed_meaning": "Llega sin poder parar o con una pausa impuesta. Su energía es de agotamiento. El vínculo pide una hora de tregua."
   },
   "espadas-05": {
@@ -738,12 +1170,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "05",
-    "keywords": ["conflicto", "derrota", "costo"],
-    "meaning": "Hay un pleito y no todos pueden ganar: alguien va a pagar el precio. Antes de celebrar la razón, mira qué se pierde. No todas las batallas valen la pena.",
+    "keywords": [
+      "conflicto",
+      "derrota",
+      "costo"
+    ],
+    "meaning": "La carta muestra un pleito donde alguien paga el precio. Antes de celebrar la razón, mira qué se pierde. Esta semana, escribe qué estás dispuesto a perder por tener razón y decide si vale.",
     "lean": "no",
     "reversed_lean": "depende",
-    "reversed_keywords": ["orgullo", "reconciliación", "costo"],
-    "reversed_meaning": "Hay ganas de reconciliar o de ceder, pero el orgullo pesa. Preferir tener razón puede costarte la paz. Pregúntate qué quieres conservar.",
+    "reversed_keywords": [
+      "orgullo",
+      "reconciliación",
+      "costo"
+    ],
+    "reversed_meaning": "La carta invertida muestra ganas de reconciliar o ceder, con el orgullo pesando. Preferir tener razón puede costar la paz. Hoy, escribe qué quieres conservar y da el primer paso para conservarlo.",
     "other_meaning": "Llega con un pleito: hay conflicto y un costo. Su energía es de derrota. Se acerca con la guardia alta.",
     "other_reversed_meaning": "Llega a medio camino entre ceder y sostener. Su energía es de reconciliación trabada. El vínculo pide elegir qué conservar."
   },
@@ -752,12 +1192,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "06",
-    "keywords": ["tránsito", "alivio", "salida"],
-    "meaning": "Hay un tránsito hacia algo más tranquilo, aunque el paisaje todavía no sea bonito. Dejar atrás lo que pesa es parte del movimiento. No mires solo de dónde vienes.",
+    "keywords": [
+      "tránsito",
+      "alivio",
+      "salida"
+    ],
+    "meaning": "La carta muestra un tránsito hacia algo más tranquilo, aunque el paisaje todavía no sea bonito. Dejar atrás lo que pesa es parte del movimiento. Esta semana, suelta una cosa concreta del equipaje.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["ancla", "miedo", "estancamiento"],
-    "reversed_meaning": "La salida se atoró porque sigues cargando el pasado o le temes a lo que viene. No hay barca que avance con el ancla puesta. Suelta una cosa concreta del equipaje.",
+    "reversed_keywords": [
+      "ancla",
+      "miedo",
+      "estancamiento"
+    ],
+    "reversed_meaning": "La carta invertida muestra una salida atorada por cargar el pasado o temer lo que viene. El ancla no deja avanzar la barca. Hoy, escribe una cosa del pasado que vas a soltar.",
     "other_meaning": "Llega en tránsito: va hacia algo más tranquilo. Su energía es de alivio. Se acerca con movimiento.",
     "other_reversed_meaning": "Llega con el tránsito atorado: carga el pasado o se frena ante lo que viene. Su energía es de ancla. El vínculo pide soltar equipaje."
   },
@@ -766,26 +1214,42 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "07",
-    "keywords": ["estrategia", "astucia", "secreto"],
-    "meaning": "Estás pensando en cómo salir de algo sin decirlo todo, y eso puede ser estrategia o evitación. La mente astuta también se engaña a sí misma. Mira si el atajo te deja tranquilo.",
+    "keywords": [
+      "estrategia",
+      "astucia",
+      "secreto"
+    ],
+    "meaning": "La carta muestra una salida sin decirlo todo, y eso puede ser estrategia o evitación. La mente astuta también se engaña a sí misma. Esta semana, revisa si el atajo te deja tranquilo y escribe qué estás callando.",
     "lean": "depende",
     "reversed_lean": "depende",
-    "reversed_keywords": ["secreto", "culpa", "devolver"],
-    "reversed_meaning": "El secreto se te está volviendo una carga: lo sostienes con culpa o ya no sabes a quién proteger. Devolver lo que no es tuyo también alivia. Dilo antes de que el costo crezca.",
-    "other_meaning": "Llega con estrategia: busca salir sin decirlo todo. Su energía es de astucia. Se acerca con reserva.",
-    "other_reversed_meaning": "Llega con el secreto hecho carga: un reproche o protección de más. El vínculo pide decirlo."
+    "reversed_keywords": [
+      "secreto",
+      "culpa",
+      "devolver"
+    ],
+    "reversed_meaning": "La carta invertida muestra un secreto que se volvió carga: lo sostienes con culpa o ya no sabes a quién proteger. Devolver lo que no es tuyo alivia. Hoy, escribe qué secreto te pesa y a quién se lo vas a decir.",
+    "other_meaning": "Llega con una salida sin decirlo todo. Su energía es de astucia. Se acerca con reserva.",
+    "other_reversed_meaning": "Llega con el secreto hecho carga: un reproche o protección de más. Su energía es de peso. El vínculo pide decirlo."
   },
   "espadas-08": {
     "name": "Ocho de Espadas",
     "arcana": "menor",
     "suit": "espadas",
     "rank": "08",
-    "keywords": ["trampa", "miedo", "parálisis"],
-    "meaning": "Te sientes atado y las ataduras no están tan apretadas como parecen: son miedo, culpa o una historia que te cuentas. Mira qué paso pequeño sí está en tus manos. Da uno.",
+    "keywords": [
+      "trampa",
+      "miedo",
+      "parálisis"
+    ],
+    "meaning": "La carta muestra ataduras que no están tan apretadas como parecen: miedo, culpa o una historia que te cuentas. Hay un paso pequeño en tus manos. Esta semana, dale un paso que no dependa de permiso.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["jaula", "permiso", "parálisis"],
-    "reversed_meaning": "La salida existe pero no la tomas: cambiaste una jaula por otra o esperas permiso para irte. El miedo ya no grita, pero decide por ti. Da un paso que no dependa de que te lo autoricen.",
+    "reversed_keywords": [
+      "jaula",
+      "permiso",
+      "parálisis"
+    ],
+    "reversed_meaning": "La carta invertida muestra una salida que existe y no tomas: cambiaste una jaula por otra o esperas permiso. El miedo decide por ti. Hoy, escribe un paso propio que vas a dar esta semana.",
     "other_meaning": "Llega atado: una historia, un reproche o un límite lo tienen quieto. Su energía es de trampa. Se acerca sin moverse.",
     "other_reversed_meaning": "Llega con la salida a la vista pero sin tomarla: otra jaula o permiso. Su energía es de parálisis. El vínculo pide un paso propio."
   },
@@ -794,12 +1258,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "09",
-    "keywords": ["angustia", "insomnio", "culpa"],
-    "meaning": "La cabeza no para y la noche se hace larga: angustia, culpa o un miedo que crece a solas. Lo que estás imaginando pesa más que lo que está pasando. Ponle nombre a lo que te desvela.",
+    "keywords": [
+      "angustia",
+      "insomnio",
+      "culpa"
+    ],
+    "meaning": "La carta muestra una cabeza que no para y una noche larga: angustia, culpa o un miedo que crece a solas. Lo imaginado pesa más que lo que pasa. Esta semana, escribe qué te desvela.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["rumiación", "culpa", "rutina"],
-    "reversed_meaning": "La angustia se está volviendo rutina: ya no la cuentas, la habitas. O la culpa se disfraza de responsabilidad y no te deja parar. Pide ayuda antes de que sea tu forma de vivir.",
+    "reversed_keywords": [
+      "rumiación",
+      "culpa",
+      "rutina"
+    ],
+    "reversed_meaning": "La carta invertida muestra una angustia hecha rutina, o una culpa disfrazada de responsabilidad. Pide ayuda antes de que sea tu forma de vivir. Hoy, escribe a quién vas a pedir ayuda y cuándo.",
     "other_meaning": "Llega con angustia: la cabeza no para. Su energía es de insomnio. Se acerca con desvelo.",
     "other_reversed_meaning": "Llega con la angustia hecha rutina: la habita o el reproche la tapa. Su energía es de rumiación. El vínculo pide ayuda."
   },
@@ -808,26 +1280,42 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "10",
-    "keywords": ["final", "fondo", "cierre"],
-    "meaning": "Un ciclo mental se cierra de golpe y ya no queda nada que sostener. Tocar fondo también es un lugar desde donde empezar. Deja de contar la misma historia.",
+    "keywords": [
+      "final",
+      "fondo",
+      "cierre"
+    ],
+    "meaning": "La carta muestra un ciclo mental que se cierra de golpe y ya no queda nada que sostener. Tocar fondo también es un lugar para empezar. Esta semana, deja de contar la misma historia y escribe qué empieza.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["resistencia", "final lento", "recuperación"],
-    "reversed_meaning": "El final se está alargando porque te resistes a darlo por cerrado. La recuperación empieza cuando dejas de revivir lo que ya pasó. Cierra una conversación o un archivo.",
+    "reversed_keywords": [
+      "resistencia",
+      "final lento",
+      "recuperación"
+    ],
+    "reversed_meaning": "La carta invertida muestra un final que se alarga porque te resistes a cerrarlo. La recuperación empieza al dejar de revivir lo que pasó. Hoy, cierra una conversación o un archivo pendiente.",
     "other_meaning": "Llega un final: algo se cierra de golpe. Su energía es de fondo. Se acerca desde el cierre.",
-    "other_reversed_meaning": "Llega con el final alargado: se resiste a cerrar. El vínculo pide cerrar una conversación."
+    "other_reversed_meaning": "Llega con el final alargado: se resiste a cerrar. Su energía es de resistencia. El vínculo pide cerrar una conversación."
   },
   "espadas-sota": {
     "name": "Sota de Espadas",
     "arcana": "menor",
     "suit": "espadas",
     "rank": "sota",
-    "keywords": ["curiosidad", "aprendiz", "pregunta"],
-    "meaning": "La mente está despierta y quiere aprender, preguntar, mirar debajo de las cosas. Es una energía de investigación, no de sentencia. Haz una pregunta que te importe.",
+    "keywords": [
+      "curiosidad",
+      "aprendiz",
+      "pregunta"
+    ],
+    "meaning": "La carta muestra una mente despierta que quiere aprender, preguntar y mirar debajo de las cosas. Es energía de investigación. Esta semana, haz una pregunta que te importe y busca la respuesta.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["chisme", "dispersión", "superficie"],
-    "reversed_meaning": "La curiosidad se volvió chisme o dispersión: muchas ideas y ninguna conclusión. Cierra una antes de abrir otra. Elige la pregunta que sí te mueve.",
+    "reversed_keywords": [
+      "chisme",
+      "dispersión",
+      "superficie"
+    ],
+    "reversed_meaning": "La carta invertida muestra curiosidad hecha chisme o dispersión: muchas ideas y ninguna conclusión. Cierra una antes de abrir otra. Hoy, elige la pregunta que sí te mueve y escríbela.",
     "other_meaning": "Llega con curiosidad: pregunta y mira debajo de las cosas. Su energía es de investigación. Se acerca con preguntas.",
     "other_reversed_meaning": "Llega con la curiosidad hecha chisme o dispersión. Su energía es de superficie. El vínculo pide una pregunta que importe."
   },
@@ -836,12 +1324,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "caballo",
-    "keywords": ["palabra", "impulso", "decisión"],
-    "meaning": "Tienes una idea clara y ganas de decirla ya, y la palabra puede abrir o cerrar puertas. La mente rápida necesita dirección. Antes de hablar, decide qué quieres lograr.",
+    "keywords": [
+      "palabra",
+      "impulso",
+      "decisión"
+    ],
+    "meaning": "La carta muestra una idea clara y ganas de decirla ya; la palabra puede abrir o cerrar puertas. La mente rápida necesita dirección. Esta semana, decide qué quieres lograr antes de hablar.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["ataque", "huida", "palabra dura"],
-    "reversed_meaning": "Estás atacando o huyendo con la palabra. Lo que digas ahora va a costar más de lo que crees. Espera a que baje el impulso antes de enviarlo.",
+    "reversed_keywords": [
+      "ataque",
+      "huida",
+      "palabra dura"
+    ],
+    "reversed_meaning": "La carta invertida muestra una palabra que ataca o huye. Lo que digas ahora puede costar más de lo que crees. Hoy, espera a que baje el impulso y escribe lo que vas a decir.",
     "other_meaning": "Llega con una idea clara y la dice. Su energía es de palabra. Se acerca con prisa.",
     "other_reversed_meaning": "Llega atacando o huyendo con la palabra. Su energía es de filo. El vínculo pide esperar el impulso."
   },
@@ -850,12 +1346,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "reina",
-    "keywords": ["criterio", "honestidad", "límites"],
-    "meaning": "Tu criterio está claro y sabes poner límites sin ruido. La honestidad aquí no es dureza: es no mentirte. Di lo que ves con precisión.",
+    "keywords": [
+      "criterio",
+      "honestidad",
+      "límites"
+    ],
+    "meaning": "La carta muestra un criterio claro y límites sin ruido. La honestidad ayuda a no mentirte. Esta semana, di lo que ves con precisión y sin dureza.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["dureza", "autocrítica", "frialdad"],
-    "reversed_meaning": "La claridad se volvió dureza o autocrítica. Ser justo contigo también cuenta. Suaviza el tono sin perder el fondo.",
+    "reversed_keywords": [
+      "dureza",
+      "autocrítica",
+      "frialdad"
+    ],
+    "reversed_meaning": "La carta invertida muestra una claridad que se volvió dureza o autocrítica. Ser justo contigo también cuenta. Hoy, suaviza el tono en una conversación y mantén el fondo.",
     "other_meaning": "Llega con criterio: pone límites sin ruido. Su energía es de honestidad. Se acerca con precisión.",
     "other_reversed_meaning": "Llega con la claridad hecha dureza o autocrítica. Su energía es de filo. El vínculo pide suavizar el tono."
   },
@@ -864,12 +1368,20 @@
     "arcana": "menor",
     "suit": "espadas",
     "rank": "rey",
-    "keywords": ["autoridad", "verdad", "decisión"],
-    "meaning": "Tienes la palabra y la experiencia para ordenar un asunto. La autoridad aquí es la de quien ha pensado antes de hablar. Decide con criterio y sostén lo que dices.",
+    "keywords": [
+      "autoridad",
+      "verdad",
+      "decisión"
+    ],
+    "meaning": "La carta muestra palabra y experiencia para ordenar un asunto. La autoridad es de quien ha pensado antes de hablar. Esta semana, decide con criterio y sostén lo que dices.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["rigidez", "abuso", "sordera"],
-    "reversed_meaning": "El criterio se volvió rigidez o abuso. Tener razón no te da permiso de pasar por encima. Escucha antes de sentenciar.",
+    "reversed_keywords": [
+      "rigidez",
+      "abuso",
+      "sordera"
+    ],
+    "reversed_meaning": "La carta invertida muestra un criterio que se volvió rigidez o abuso. Tener razón no da permiso de pasar por encima. Hoy, escucha antes de sentenciar y escribe qué vas a escuchar.",
     "other_meaning": "Llega con autoridad: ordena, decide y sostiene la palabra. Su energía es de verdad. Se acerca con mando.",
     "other_reversed_meaning": "Llega con el criterio rígido o abusivo. Su energía es de sentencia. El vínculo pide escuchar antes de fallar."
   },
@@ -878,26 +1390,42 @@
     "arcana": "menor",
     "suit": "oros",
     "rank": "01",
-    "keywords": ["semilla", "oportunidad", "recurso"],
-    "meaning": "Hay una oportunidad concreta que empieza a tomar forma: un trabajo, un ahorro, un recurso. No es todavía el resultado, es la semilla. Dale un primer paso material.",
+    "keywords": [
+      "semilla",
+      "oportunidad",
+      "recurso"
+    ],
+    "meaning": "La carta muestra una oportunidad concreta que empieza a tomar forma: un trabajo, un ahorro o un recurso. Es la semilla del resultado. Esta semana, dale un primer paso material y ponle un número.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["escasez", "miedo", "oportunidad perdida"],
-    "reversed_meaning": "La oportunidad se está dejando pasar o el miedo a la escasez te tiene apretado. Guardar de más también es una forma de no vivir. Revisa qué estás protegiendo de más.",
+    "reversed_keywords": [
+      "escasez",
+      "miedo",
+      "oportunidad perdida"
+    ],
+    "reversed_meaning": "La carta invertida muestra una oportunidad que se deja pasar o un miedo a la escasez que aprieta. Guardar de más también limita. Hoy, escribe qué estás protegiendo de más y qué vas a soltar.",
     "other_meaning": "Llega con una oportunidad concreta: un trabajo, un recurso, una semilla. Su energía es de comienzo material. Se acerca con algo en la mano.",
-    "other_reversed_meaning": "Llega con la oportunidad dejándose pasar o la escasez apretando. El vínculo pide un primer paso."
+    "other_reversed_meaning": "Llega con la oportunidad dejándose pasar o la escasez apretando. Su energía es de bloqueo. El vínculo pide un primer paso."
   },
   "oros-02": {
     "name": "Dos de Oros",
     "arcana": "menor",
     "suit": "oros",
     "rank": "02",
-    "keywords": ["equilibrio", "intercambio", "malabares"],
-    "meaning": "Estás sosteniendo dos cosas a la vez y el equilibrio se mantiene, pero no sobra. El intercambio funciona si no cargas todo tú. Suelta una pelota antes de que se caigan todas.",
+    "keywords": [
+      "equilibrio",
+      "intercambio",
+      "malabares"
+    ],
+    "meaning": "La carta muestra dos cosas sostenidas a la vez; el equilibrio se mantiene, pero no sobra. El intercambio funciona si no cargas todo tú. Esta semana, suelta una pelota antes de que se caigan todas.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["desorden", "deuda", "sobrecarga"],
-    "reversed_meaning": "Los malabares se desordenaron: deudas, tiempos que no alcanzan, demasiadas pelotas. El equilibrio forzado termina en caída. Quita una cosa de la lista esta semana.",
+    "reversed_keywords": [
+      "desorden",
+      "deuda",
+      "sobrecarga"
+    ],
+    "reversed_meaning": "La carta invertida muestra malabares desordenados: deudas, tiempos que no alcanzan o demasiadas pelotas. El equilibrio forzado termina en caída. Hoy, quita una cosa de la lista y escríbela.",
     "other_meaning": "Llega con equilibrio: sostiene dos cosas a la vez. Su energía es de intercambio. Se acerca con malabares.",
     "other_reversed_meaning": "Llega con los malabares desordenados: deudas o tiempos que no alcanzan. Su energía es de sobrecarga. El vínculo pide soltar una pelota."
   },
@@ -906,12 +1434,20 @@
     "arcana": "menor",
     "suit": "oros",
     "rank": "03",
-    "keywords": ["oficio", "equipo", "construcción"],
-    "meaning": "Lo que estás construyendo necesita más de una mano: un equipo, un socio, un oficio que se aprende con otros. Reconoce lo que cada quien aporta. Pide ayuda concreta.",
+    "keywords": [
+      "oficio",
+      "equipo",
+      "construcción"
+    ],
+    "meaning": "La carta muestra algo que necesita más de una mano: un equipo, un socio o un oficio que se aprende con otros. Reconoce lo que cada quien aporta. Esta semana, pide ayuda concreta.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["descoordinación", "reglas", "renegociar"],
-    "reversed_meaning": "El equipo no está funcionando o las reglas no estaban claras. Antes de culpar, revisa qué acordaste y qué faltó. Renegocia lo que haga falta.",
+    "reversed_keywords": [
+      "descoordinación",
+      "reglas",
+      "renegociar"
+    ],
+    "reversed_meaning": "La carta invertida muestra un equipo que no funciona o reglas que no estaban claras. Antes de culpar, revisa qué acordaste y qué faltó. Hoy, escribe lo que vas a renegociar.",
     "other_meaning": "Llega con oficio: trae un equipo, un socio o un trabajo que se aprende con otros. Su energía es de colaboración. Se acerca con una mano.",
     "other_reversed_meaning": "Llega con el equipo descoordinado o las reglas poco claras. Su energía es de renegociación. El vínculo pide acordar."
   },
@@ -920,82 +1456,130 @@
     "arcana": "menor",
     "suit": "oros",
     "rank": "04",
-    "keywords": ["estabilidad", "posesión", "control"],
-    "meaning": "Tienes algo que sostiene y quieres conservarlo, y eso es sano hasta que se vuelve encierro. La seguridad también necesita circular. Revisa qué estás guardando por miedo.",
+    "keywords": [
+      "estabilidad",
+      "posesión",
+      "control"
+    ],
+    "meaning": "La carta muestra algo que sostienes y quieres conservar; eso es sano hasta que se vuelve encierro. La seguridad también necesita circular. Esta semana, revisa qué guardas por miedo y suelta algo pequeño.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["avaricia", "rigidez", "miedo a perder"],
-    "reversed_meaning": "El miedo a perder se volvió avaricia o rigidez. A veces soltar una moneda abre una puerta. Suelta algo pequeño y mira qué pasa.",
+    "reversed_keywords": [
+      "avaricia",
+      "rigidez",
+      "miedo a perder"
+    ],
+    "reversed_meaning": "La carta invertida muestra un miedo a perder que se volvió avaricia o rigidez. Soltar una moneda puede abrir una puerta. Hoy, suelta algo pequeño y escribe qué pasa.",
     "other_meaning": "Llega con estabilidad: sostiene lo que tiene y lo cuida. Su energía es de posesión. Se acerca con control.",
-    "other_reversed_meaning": "Llega con la posesión apretada: avaricia o rigidez. El vínculo pide soltar algo pequeño."
+    "other_reversed_meaning": "Llega con la posesión apretada: avaricia o rigidez. Su energía es de encierro. El vínculo pide soltar algo pequeño."
   },
   "oros-05": {
     "name": "Cinco de Oros",
     "arcana": "menor",
     "suit": "oros",
     "rank": "05",
-    "keywords": ["carencia", "exclusión", "necesidad"],
-    "meaning": "Hay una carencia real o una sensación de quedarte fuera, y pesa. La carta recuerda que la salida está cerca, aunque no la veas. Pide la ayuda que existe.",
+    "keywords": [
+      "carencia",
+      "exclusión",
+      "necesidad"
+    ],
+    "meaning": "La carta muestra una carencia real o la sensación de quedarte fuera. La salida está cerca, aunque no la veas. Esta semana, pide la ayuda que existe y escribe a quién vas a pedir.",
     "lean": "no",
     "reversed_lean": "no",
-    "reversed_keywords": ["carencia", "desconfianza", "miedo"],
-    "reversed_meaning": "La carencia se volvió identidad: pides ayuda pero no la recibes, o la recibes y no te la crees. También puede ser que estés saliendo, con miedo a que vuelva. Revisa qué estás rechazando por costumbre.",
+    "reversed_keywords": [
+      "carencia",
+      "desconfianza",
+      "miedo"
+    ],
+    "reversed_meaning": "La carta invertida muestra una carencia hecha identidad: pides ayuda y no la recibes, o la recibes y no te la crees. También puede ser una salida con miedo. Hoy, escribe qué estás rechazando por costumbre.",
     "other_meaning": "Llega con carencia: hay una falta real o una sensación de quedar fuera. Su energía es de necesidad. Se acerca con la puerta cerca.",
-    "other_reversed_meaning": "Llega con la carencia hecha identidad: pide ayuda y no la recibe. El vínculo pide revisar qué rechaza."
+    "other_reversed_meaning": "Llega con la carencia hecha identidad: pide ayuda y no la recibe. Su energía es de rechazo. El vínculo pide revisar qué rechaza."
   },
   "oros-06": {
     "name": "Seis de Oros",
     "arcana": "menor",
     "suit": "oros",
     "rank": "06",
-    "keywords": ["generosidad", "intercambio", "medida"],
-    "meaning": "Hay un intercambio posible donde los dos ganan: uno da y otro recibe sin quedar en deuda. La generosidad sana tiene medida. Da o pide según lo que toque.",
+    "keywords": [
+      "generosidad",
+      "intercambio",
+      "medida"
+    ],
+    "meaning": "La carta muestra un intercambio donde los dos ganan: uno da y otro recibe sin quedar en deuda. La generosidad sana tiene medida. Esta semana, da o pide según lo que toque.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["deuda", "control", "desequilibrio"],
-    "reversed_meaning": "La generosidad se volvió deuda o control. Dar para deber favores no es dar. Pregúntate qué esperas a cambio.",
+    "reversed_keywords": [
+      "deuda",
+      "control",
+      "desequilibrio"
+    ],
+    "reversed_meaning": "La carta invertida muestra una generosidad hecha deuda o control. Dar para deber favores no es dar. Hoy, escribe qué esperas a cambio y decide si lo vas a seguir dando.",
     "other_meaning": "Llega con generosidad: hay un intercambio donde los dos ganan. Su energía es de medida. Se acerca con algo que dar.",
-    "other_reversed_meaning": "Llega con la generosidad hecha deuda o control. Su energía es de desequilibrio. El vínculo pide mirar qué espera."
+    "other_reversed_meaning": "Llega con la generosidad hecha deuda o control. Su energía es de desequilibrio. El vínculo pide mirar qué pide a cambio."
   },
   "oros-07": {
     "name": "Siete de Oros",
     "arcana": "menor",
     "suit": "oros",
     "rank": "07",
-    "keywords": ["paciencia", "evaluación", "cosecha"],
-    "meaning": "Lo que sembraste está creciendo y todavía no se puede cosechar. La pausa aquí es evaluación, no abandono. Mira los datos antes de arrancar o de regar más.",
+    "keywords": [
+      "paciencia",
+      "evaluación",
+      "cosecha"
+    ],
+    "meaning": "La carta muestra algo sembrado que crece y todavía no se puede cosechar. La pausa es evaluación. Esta semana, mira los datos antes de arrancar o de regar más y escribe qué ves.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["impaciencia", "inversión errada", "ansia"],
-    "reversed_meaning": "La impaciencia te está haciendo abandonar algo que apenas iba a dar fruto, o estás invirtiendo en lo que no crece. Evalúa con datos, no con ansia. Decide una cosa y sostenla.",
+    "reversed_keywords": [
+      "impaciencia",
+      "inversión errada",
+      "ansia"
+    ],
+    "reversed_meaning": "La carta invertida muestra impaciencia por abandonar algo que iba a dar fruto, o una inversión en lo que no crece. Evalúa con datos. Hoy, elige una cosa y sostenla; escribe por cuánto tiempo.",
     "other_meaning": "Llega con paciencia: algo crece y todavía no se cosecha. Su energía es de evaluación. Se acerca con calma.",
-    "other_reversed_meaning": "Llega con prisa: abandona lo que iba a dar fruto o invierte donde no crece. El vínculo pide datos."
+    "other_reversed_meaning": "Llega con prisa: abandona lo que iba a dar fruto o invierte donde no crece. Su energía es de ansia. El vínculo pide datos."
   },
   "oros-08": {
     "name": "Ocho de Oros",
     "arcana": "menor",
     "suit": "oros",
     "rank": "08",
-    "keywords": ["oficio", "detalle", "constancia"],
-    "meaning": "El oficio se construye repitiendo, y toca el detalle que nadie ve. La maestría no es un golpe de suerte. Termina la pieza que tienes entre manos.",
+    "keywords": [
+      "oficio",
+      "detalle",
+      "constancia"
+    ],
+    "meaning": "La carta muestra un oficio que se construye repitiendo, en el detalle que nadie ve. La maestría no llega de un golpe. Esta semana, termina la pieza que tienes entre manos.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["rutina", "perfeccionismo", "bloqueo"],
-    "reversed_meaning": "La repetición se volvió rutina vacía o el perfeccionismo no te deja terminar. Hecho vale más que perfecto. Cierra una pieza antes de empezar la siguiente.",
+    "reversed_keywords": [
+      "rutina",
+      "perfeccionismo",
+      "bloqueo"
+    ],
+    "reversed_meaning": "La carta invertida muestra una repetición vacía o un perfeccionismo que no deja terminar. Hecho vale más que perfecto. Hoy, cierra una pieza antes de empezar la siguiente.",
     "other_meaning": "Llega con oficio: repite, pule y termina la pieza. Su energía es de constancia. Se acerca con trabajo.",
-    "other_reversed_meaning": "Llega con la rutina vacía o el perfeccionismo que no deja terminar. El vínculo pide cerrar una pieza."
+    "other_reversed_meaning": "Llega con la rutina vacía o el perfeccionismo que no deja terminar. Su energía es de bloqueo. El vínculo pide cerrar una pieza."
   },
   "oros-09": {
     "name": "Nueve de Oros",
     "arcana": "menor",
     "suit": "oros",
     "rank": "09",
-    "keywords": ["independencia", "disfrute", "logro"],
-    "meaning": "Llegaste a un lugar donde el esfuerzo se sostiene solo y puedes disfrutar lo que construiste. La independencia también se cuida. Date el gusto sin culpa.",
+    "keywords": [
+      "independencia",
+      "disfrute",
+      "logro"
+    ],
+    "meaning": "La carta muestra un lugar donde el esfuerzo se sostiene solo y puedes disfrutar lo que construiste. La independencia también se cuida. Esta semana, date un gusto sin culpa y revisa qué decisión propia quieres recuperar.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["dependencia", "inseguridad", "libertad"],
-    "reversed_meaning": "Lo material está, pero la seguridad no, o dependes de alguien o de algo para sostenerlo. Revisa qué estás comprando con tu libertad. Recupera una decisión propia.",
+    "reversed_keywords": [
+      "dependencia",
+      "inseguridad",
+      "libertad"
+    ],
+    "reversed_meaning": "La carta invertida muestra lo material presente y la seguridad ausente, o una dependencia que sostiene la vida. Revisa qué estás comprando con tu libertad. Hoy, escribe una decisión propia que vas a recuperar.",
     "other_meaning": "Llega con independencia: el esfuerzo se sostiene solo. Su energía es de disfrute. Se acerca con logro.",
     "other_reversed_meaning": "Llega con lo material pero sin seguridad: depende de algo o de alguien. Su energía es de dependencia. El vínculo pide una decisión propia."
   },
@@ -1004,12 +1588,20 @@
     "arcana": "menor",
     "suit": "oros",
     "rank": "10",
-    "keywords": ["legado", "abundancia", "cierre"],
-    "meaning": "Un ciclo material se completa y lo que construiste empieza a sostener a otros. La abundancia aquí es de largo plazo. Piensa qué quieres dejar y qué quieres cambiar del guion.",
+    "keywords": [
+      "legado",
+      "abundancia",
+      "cierre"
+    ],
+    "meaning": "La carta muestra un ciclo material que se completa y lo construido empieza a sostener a otros. La abundancia es de largo plazo. Esta semana, piensa qué quieres dejar y qué quieres cambiar del guion.",
     "lean": "si",
     "reversed_lean": "depende",
-    "reversed_keywords": ["tensión", "tradición", "pleito"],
-    "reversed_meaning": "La herencia viene con tensión: pleitos, expectativas o una tradición que pesa más de lo que ayuda. Puedes respetar el origen sin repetir el guion. Elige qué parte del legado sí quieres.",
+    "reversed_keywords": [
+      "tensión",
+      "tradición",
+      "pleito"
+    ],
+    "reversed_meaning": "La carta invertida muestra una herencia con tensión: pleitos, expectativas o una tradición que pesa. Puedes respetar el origen sin repetir el guion. Hoy, elige qué parte del legado sí quieres.",
     "other_meaning": "Llega con un ciclo material completo: lo construido sostiene a otros. Su energía es de legado. Se acerca con abundancia.",
     "other_reversed_meaning": "Llega con la herencia tensa: pleitos o una tradición que pesa. Su energía es de pleito. El vínculo pide elegir qué parte del legado queda."
   },
@@ -1018,26 +1610,42 @@
     "arcana": "menor",
     "suit": "oros",
     "rank": "sota",
-    "keywords": ["estudio", "proyecto", "primer paso"],
-    "meaning": "Empiezas algo concreto: un curso, un trabajo, un ahorro. Todavía no eres experto y no hace falta: lo que importa es el primer paso real. El primer paso no necesita ser grande.",
+    "keywords": [
+      "estudio",
+      "proyecto",
+      "primer paso"
+    ],
+    "meaning": "La carta muestra un comienzo concreto: un curso, un trabajo o un ahorro. Lo que importa es el primer paso real. Esta semana, elige una tarea pequeña y termínala.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["falta de foco", "pereza", "plan sin acción"],
-    "reversed_meaning": "El plan se queda en intención: falta foco o acción. La idea no paga la renta. Elige una tarea pequeña y termínala antes de abrir la siguiente.",
-    "other_meaning": "Llega con un proyecto concreto: un curso, un trabajo, un ahorro. Su energía es de aprendiz. Se acerca con un primer paso.",
-    "other_reversed_meaning": "Llega con el plan en intención: falta foco o acción. El vínculo pide una tarea terminada."
+    "reversed_keywords": [
+      "falta de foco",
+      "pereza",
+      "plan sin acción"
+    ],
+    "reversed_meaning": "La carta invertida muestra un plan que se queda en intención: falta foco o acción. La idea no paga la renta. Hoy, elige una tarea pequeña y termínala antes de abrir la siguiente.",
+    "other_meaning": "Llega con un proyecto concreto: un curso, un trabajo o un ahorro. Su energía es de aprendiz. Se acerca con un primer paso.",
+    "other_reversed_meaning": "Llega con el plan en intención: falta foco o acción. Su energía es de intención. El vínculo pide una tarea terminada."
   },
   "oros-caballo": {
     "name": "Caballo de Oros",
     "arcana": "menor",
     "suit": "oros",
     "rank": "caballo",
-    "keywords": ["constancia", "trabajo", "avance"],
-    "meaning": "Hay un avance lento pero real, y la constancia es la que lo sostiene. No es la carta del golpe rápido: es la del trabajo que se hace. Sostén el ritmo un día más.",
+    "keywords": [
+      "constancia",
+      "trabajo",
+      "avance"
+    ],
+    "meaning": "La carta muestra un avance lento pero real; la constancia lo sostiene. Es el trabajo que se hace, no el golpe rápido. Esta semana, sostén el ritmo un día más y anota el avance.",
     "lean": "depende",
     "reversed_lean": "no",
-    "reversed_keywords": ["estancamiento", "terquedad", "rutina"],
-    "reversed_meaning": "Estás estancado por terquedad o rutina: sigues haciendo lo mismo aunque ya no funciona. Cambia el método, no el objetivo. Prueba una forma distinta esta semana.",
+    "reversed_keywords": [
+      "estancamiento",
+      "terquedad",
+      "rutina"
+    ],
+    "reversed_meaning": "La carta invertida muestra un estancamiento por terquedad o rutina: sigues haciendo lo mismo aunque ya no funciona. Cambia el método, no el objetivo. Hoy, prueba una forma distinta esta semana.",
     "other_meaning": "Llega con constancia: avanza lento pero real. Su energía es de trabajo. Se acerca con ritmo.",
     "other_reversed_meaning": "Llega estancado por terquedad o rutina. Su energía es de terquedad. El vínculo pide cambiar el método."
   },
@@ -1046,13 +1654,21 @@
     "arcana": "menor",
     "suit": "oros",
     "rank": "reina",
-    "keywords": ["cuidado", "abundancia", "sostén"],
-    "meaning": "Sabes cuidar lo que tienes y hacer que rinda, y eso es una forma de poder. La abundancia aquí se comparte. Revisa qué estás sosteniendo de más.",
+    "keywords": [
+      "cuidado",
+      "abundancia",
+      "sostén"
+    ],
+    "meaning": "La carta muestra capacidad para cuidar lo que tienes y hacer que rinda. La abundancia se comparte. Esta semana, revisa qué estás sosteniendo de más y delega una tarea.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["sobrecarga", "control", "vaciarse"],
-    "reversed_meaning": "El cuidado se volvió sobrecarga o control: todo pasa por tus manos y nadie más puede hacerlo. Suelta algo antes de vaciarte. Delega una tarea concreta.",
-    "other_meaning": "Llega con cuidado: sabe hacer rendir lo que tiene. Su energía es de abundancia. Se acerca con sostén.",
+    "reversed_keywords": [
+      "sobrecarga",
+      "control",
+      "vaciarse"
+    ],
+    "reversed_meaning": "La carta invertida muestra un cuidado que se volvió sobrecarga o control: todo pasa por tus manos. Suelta algo antes de vaciarte. Hoy, delega una tarea concreta y escríbela.",
+    "other_meaning": "Llega con cuidado: hace rendir lo que tiene. Su energía es de abundancia. Se acerca con sostén.",
     "other_reversed_meaning": "Llega con el cuidado hecho sobrecarga o control. Su energía es de vaciarse. El vínculo pide delegar."
   },
   "oros-rey": {
@@ -1060,12 +1676,20 @@
     "arcana": "menor",
     "suit": "oros",
     "rank": "rey",
-    "keywords": ["estabilidad", "autoridad", "administración"],
-    "meaning": "Tienes la experiencia para administrar lo que hay y hacerlo crecer sin ruido. La autoridad aquí es la del que sostiene. Decide con los números a la vista.",
+    "keywords": [
+      "estabilidad",
+      "autoridad",
+      "administración"
+    ],
+    "meaning": "La carta muestra experiencia para administrar lo que hay y hacerlo crecer sin ruido. La autoridad es de quien sostiene. Esta semana, decide con los números a la vista y escríbelos.",
     "lean": "si",
     "reversed_lean": "no",
-    "reversed_keywords": ["rigidez", "acumulación", "sin sentido"],
-    "reversed_meaning": "La estabilidad se volvió rigidez o acumulación sin sentido. Pregúntate para qué estás construyendo tanto. Suelta lo que ya no sostiene a nadie.",
+    "reversed_keywords": [
+      "rigidez",
+      "acumulación",
+      "sin sentido"
+    ],
+    "reversed_meaning": "La carta invertida muestra una estabilidad que se volvió rigidez o acumulación sin sentido. Pregúntate para qué construyes tanto. Hoy, suelta lo que ya no sostiene a nadie.",
     "other_meaning": "Llega con estabilidad: administra y sostiene. Su energía es de autoridad material. Se acerca con números.",
     "other_reversed_meaning": "Llega con la estabilidad hecha rigidez o acumulación. Su energía es de sinsentido. El vínculo pide mirar para qué construye."
   }

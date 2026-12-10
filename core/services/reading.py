@@ -9,10 +9,89 @@ import json
 import re
 from dataclasses import dataclass
 
-from core.services import deck, llm, prompts
+from core.services import deck, llm, prompts, reading_guard
 
 KINDS = ("questions", "binary", "narrative")
 VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
+VERDICT_ALIASES = {
+    "no_por_ayuda": "no_por_ahora",
+    "no_por_por_ahora": "no_por_ahora",
+    "por_ahora_no": "no_por_ahora",
+    "no": "no_por_ahora",
+    "aun_no": "todavia_no",
+    "aún_no": "todavia_no",
+    "depende": "depende_de_ti",
+    "sí": "si",
+}
+RETRY_CODES = {
+    "deck_copy",
+    "no_es_x_es_y",
+    "frase_sola",
+    "tension_label",
+    "accion_label",
+    "tendencia_disclaimer",
+    "cierra",
+    "lo_que_tiene_que_ver",
+    "ahora_lo_que",
+    "vamos_con",
+    "si_nada_cambia",
+    "length",
+    "bubbles",
+    "professional_advice",
+    "third_party",
+    "coverage",
+    "gender",
+    "verdict",
+}
+RETRY_ATTEMPTS = 3
+ACTION_START = re.compile(
+    r"(?<=[.!?])\s+(?=(?:hoy|esta semana|antes de)\b)", re.I
+)
+
+
+def _prompt_meaning(text):
+    """Drop the deck's example action: the reader writes its own."""
+    return ACTION_START.split((text or "").strip())[0]
+
+
+def _length_gap(bubbles, kind, block):
+    target = reading_guard.RANGES.get(block or kind)
+    if target is None:
+        return 0
+    words = sum(len(bubble.split()) for bubble in bubbles)
+    low, high = target[0], target[1]
+    return low - words if words < low else max(0, words - high)
+
+
+def _rank(issues, bubbles, kind, block):
+    weights = {"professional_advice": 5, "third_party": 4, "coverage": 3}
+    hard = sum(weights.get(issue.code, 0) for issue in issues)
+    soft = sum(
+        1 for issue in issues if issue.code not in weights and issue.code != "length"
+    )
+    return (hard, soft, _length_gap(bubbles, kind, block))
+
+
+def _repair_prompt(issues, fresh=False):
+    lines = [
+        (
+            "Escribe de nuevo la lectura completa con las palabras clave de cada "
+            "carta y tu voz; no copies frases del mazo."
+            if fresh
+            else "Corrige tu lectura anterior. Devuelve el JSON completo con estos arreglos:"
+        )
+    ]
+    for issue in issues:
+        line = f"- {issue.message}"
+        if issue.evidence:
+            line += f" Texto: «{issue.evidence}»."
+        lines.append(line)
+    lines.append(
+        "Parafrasea cada frase señalada: no la repitas ni la cambies solo de lugar. "
+        "Mantén el mismo número de burbujas. No agregues secciones nuevas: "
+        "si faltan palabras, desarrolla lo que ya está; si sobran, recorta."
+    )
+    return "\n".join(lines)
 ZERO_WIDTH = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060"))
 STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 DEFAULT_PROMPT = (
@@ -47,7 +126,13 @@ def system_prompt(agent):
         _usable_prompt(prompts.prompt_text("agent.persona", agent)),
         _usable_prompt(prompts.prompt_text("agent.reading", agent)),
     ]
-    return "\n\n".join(part for part in parts if part) or DEFAULT_PROMPT
+    base = "\n\n".join(part for part in parts if part)
+    if not base:
+        return DEFAULT_PROMPT
+    examples = _usable_prompt(prompts.prompt_text("reading.examples"))
+    if examples:
+        base = f"{base}\n\nEjemplos de voz:\n{examples}"
+    return base
 
 
 def _meaning(catalog, slug):
@@ -57,11 +142,47 @@ def _meaning(catalog, slug):
         raise deck.DeckError(f"unknown or inactive card: {slug}")
 
 
-def build_messages(question, cards, kind, prompt, history=(), catalog=None):
+def _client_lines(client):
+    labels = (
+        ("Nombre", "name"),
+        ("Nacimiento", "birthdate"),
+        ("Producto", "product"),
+        ("Situación", "situation"),
+        ("Resumen", "summary"),
+    )
+    lines = [
+        f"- {label}: {client[key]}"
+        for label, key in labels
+        if client.get(key) not in (None, "")
+    ]
+    return ["Hechos del cliente:"] + lines if lines else []
+
+
+def _normalize_verdict(value):
+    text = str(value or "").strip().lower()
+    if text in VERDICTS:
+        return text
+    return VERDICT_ALIASES.get(text, "")
+
+
+def _sanitize_history(bubble):
+    text = bubble
+    for _, pattern, _ in reading_guard.BANNED:
+        text = pattern.sub("", text)
+    return " ".join(text.split()).strip()
+
+
+def build_messages(
+    question, cards, kind, prompt, history=(), catalog=None, client=None, compact=False
+):
     """Return the system prompt plus one user turn carrying history and cards."""
     if cards and catalog is None:
         catalog = deck.load()
     lines = []
+    if client:
+        facts = _client_lines(client)
+        if facts:
+            lines += facts + [""]
     time_block = question == TIME_QUESTION
     if history:
         lines.append("Historia de esta sesión:")
@@ -73,7 +194,9 @@ def build_messages(question, cards, kind, prompt, history=(), catalog=None):
             )
             lines.append(f"- Pregunta anterior: {previous}")
             for bubble in item["bubbles"]:
-                lines.append(f"  Respuesta anterior: {bubble}")
+                clean = _sanitize_history(bubble)
+                if clean:
+                    lines.append(f"  Respuesta anterior: {clean}")
         lines.append("")
     if time_block:
         lines.append(
@@ -90,7 +213,16 @@ def build_messages(question, cards, kind, prompt, history=(), catalog=None):
             field = "other_reversed_meaning" if card["reversed"] else "other_meaning"
         else:
             field = "reversed_meaning" if card["reversed"] else "meaning"
-        text = meaning[field]
+        if compact:
+            key = "reversed_keywords" if card["reversed"] else "keywords"
+            keywords = meaning.get(key) or []
+            text = (
+                "Claves: " + ", ".join(keywords) + "."
+                if keywords
+                else _prompt_meaning(meaning[field])
+            )
+        else:
+            text = _prompt_meaning(meaning[field])
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
         lines.append(
@@ -164,6 +296,34 @@ def _quoted(body):
     return bubbles
 
 
+NO_ES_SPLIT = re.compile(r"\b(no es)\b([^.!?]{0,90}),\s*es\b", re.I)
+
+
+def _split_no_es(text):
+    """Turn «no es X, es Y» into two sentences so the formula disappears."""
+    return NO_ES_SPLIT.sub(lambda match: f"{match.group(1)}{match.group(2)}. Es", text)
+
+
+def _drop_professional(text):
+    """Remove a sentence that gives financial, legal or medical advice."""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    kept = [
+        sentence
+        for sentence in sentences
+        if not any(pattern.search(sentence) for pattern in reading_guard.PROFESSIONAL)
+    ]
+    return " ".join(kept).strip()
+
+
+def _soften(result):
+    result.bubbles = [
+        clean
+        for bubble in result.bubbles
+        if (clean := _split_no_es(_drop_professional(bubble))).strip()
+    ]
+    return result
+
+
 def _parse(text, kind):
     body = _body(text)
     data = _load(body)
@@ -173,8 +333,8 @@ def _parse(text, kind):
         raw = data["burbujas"]
         bubbles = [str(bubble).strip() for bubble in raw if str(bubble).strip()]
         verdict = ""
-        if kind == "binary" and data.get("veredicto") in VERDICTS:
-            verdict = data["veredicto"]
+        if kind == "binary":
+            verdict = _normalize_verdict(data.get("veredicto"))
         return Reading(bubbles, verdict)
     bubbles = _quoted(body)
     if bubbles is None:
@@ -195,15 +355,65 @@ def read(
     model=None,
     trace=None,
     catalog=None,
+    client=None,
+    retry=True,
 ):
     """Ask the model for a reading; the caller supplies prompt and completion."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind: {kind}")
-    messages = build_messages(question, cards, kind, prompt, history, catalog=catalog)
+    messages = build_messages(
+        question, cards, kind, prompt, history, catalog=catalog, client=client
+    )
+    time_block = question == TIME_QUESTION
     if complete is not None:
         text = complete(messages)
     else:
         text = llm.complete(messages, model=model)
+    result = _soften(_parse(text, kind))
+    if complete is None and retry:
+        block = "time" if time_block else None
+        issues = reading_guard.check(
+            result.bubbles, cards, kind, result.verdict, catalog, block=block
+        )
+        for _ in range(RETRY_ATTEMPTS):
+            if not any(issue.code in RETRY_CODES for issue in issues):
+                break
+            fresh = any(issue.code == "deck_copy" for issue in issues)
+            if fresh:
+                retry_messages = build_messages(
+                    question,
+                    cards,
+                    kind,
+                    prompt,
+                    history,
+                    catalog=catalog,
+                    client=client,
+                    compact=True,
+                ) + [{"role": "user", "content": _repair_prompt(issues, fresh=True)}]
+            else:
+                retry_messages = messages + [
+                    {"role": "assistant", "content": text},
+                    {"role": "user", "content": _repair_prompt(issues)},
+                ]
+            try:
+                retry_text = llm.complete(retry_messages, model=model)
+                retry_result = _soften(_parse(retry_text, kind))
+            except llm.LlmError:
+                break
+            retry_issues = reading_guard.check(
+                retry_result.bubbles,
+                cards,
+                kind,
+                retry_result.verdict,
+                catalog,
+                block=block,
+            )
+            if _rank(retry_issues, retry_result.bubbles, kind, block) < _rank(
+                issues, result.bubbles, kind, block
+            ):
+                result, text, issues = retry_result, retry_text, retry_issues
+        if trace is not None:
+            trace["issues"] = [issue.code for issue in issues]
     if trace is not None:
         trace.update({"messages": messages, "raw": text, "model": model})
-    return _parse(text, kind)
+    return result

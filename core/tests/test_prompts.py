@@ -46,6 +46,35 @@ class PromptTests(TestCase):
         prompts.validate_prompt("agent.persona", fields["persona_prompt"])
         prompts.validate_prompt("agent.reading", fields["reading_prompt"])
 
+    def test_reading_prompt_has_the_new_contract(self):
+        fields = fixture_fields()
+        reading = fields["reading_prompt"]
+        persona = fields["persona_prompt"]
+        for term in (
+            "verbo, objeto y momento",
+            "nombro la carta una vez",
+            "no anuncies",
+            "límites",
+        ):
+            self.assertIn(term.lower(), reading.lower())
+        for old in (
+            "máximo un",
+            "si nada cambia",
+            "frase que se sostenga sola",
+            "imagen:",
+            "tensión:",
+            "reencuadre:",
+        ):
+            self.assertNotIn(old.lower(), reading.lower())
+        self.assertIn("En la venta, mensajes de una a tres frases", persona)
+        self.assertIn("en la lectura, el formato", persona)
+
+    def test_examples_prompt_is_seeded(self):
+        prompt = Prompt.objects.get(key="reading.examples")
+        prompts.validate_prompt("reading.examples", prompt.text)
+        self.assertIn("Ejemplo bueno", prompt.text)
+        self.assertIn("Ejemplo malo", prompt.text)
+
     def test_unknown_key_is_rejected(self):
         prompt = Prompt(key="no.existe", name="No", kind="persona", text="x")
         with self.assertRaises(ValidationError):
