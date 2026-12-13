@@ -82,7 +82,7 @@ PROMPT_RULES = {
     "reading.instructions.binary": PromptRule(
         name="Instrucciones · Sí o no",
         kind="instruccion",
-        max_words=140,
+        max_words=160,
         required=("veredicto", "70-100", "3-4 burbujas", "tendencia", "firma/no firmes"),
     ),
     "reading.instructions.questions": PromptRule(
@@ -129,9 +129,10 @@ DEFAULTS = {
         'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
         '"burbujas": ["...", "..."]}. Normalmente 3-4 burbujas y 70-100 palabras, con una '
         "guía de unas 25 palabras por burbuja y sin markdown; si la interpretación da "
-        "para más o para menos, no fuerces el largo. En la primera burbuja nombra el "
-        "tema, di en palabras simples un elemento visible de la carta y el veredicto "
-        "integrado en esa frase; nunca el código interno ni una burbuja seca solo con el "
+        "para más o para menos, no fuerces el largo. Abre nombrando el tema con un "
+        "elemento visible de la carta en palabras simples, y di el veredicto en "
+        "palabras integrado con el tema o la imagen en algún lugar de la lectura, sin "
+        "dejarlo implícito; nunca el código interno ni una burbuja seca solo con el "
         "veredicto. Después traduce la imagen en lenguaje cotidiano y di qué se mueve; "
         "termina en la tendencia, sin ejercicio ni tarea. Usa exactamente uno de los "
         "cuatro veredictos, y que la frase coincida con el campo. La tendencia sale de "
