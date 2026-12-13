@@ -51,7 +51,8 @@ class PromptTests(TestCase):
         reading = fields["reading_prompt"]
         persona = fields["persona_prompt"]
         for term in (
-            "verbo, objeto y momento",
+            "práctica reflexiva",
+            "sin markdown",
             "nombro la carta una vez",
             "no anuncies",
             "límites",

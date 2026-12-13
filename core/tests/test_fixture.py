@@ -132,14 +132,13 @@ class FixtureTests(TestCase):
         self.assertIn("Género", persona)
         self.assertIn("no infiero el género", persona)
 
-    def test_reading_prompt_has_voice_and_action(self):
+    def test_reading_prompt_has_voice_and_practice(self):
         call_command("loaddata", "dev", verbosity=0)
         prompt = Agent.objects.get().reading_prompt.lower()
         for term in (
-            "qué veo",
-            "qué significa para su pregunta",
-            "qué puede hacer",
-            "verbo, objeto y momento",
+            "imagen",
+            "práctica reflexiva",
+            "sin markdown",
             "nombro la carta una vez",
         ):
             self.assertIn(term, prompt)
@@ -152,7 +151,7 @@ class FixtureTests(TestCase):
         call_command("loaddata", "dev", verbosity=0)
         prompt = Agent.objects.get().reading_prompt.lower()
         self.assertIn("nombro la carta una vez", prompt)
-        self.assertIn("verbo, objeto y momento", prompt)
+        self.assertIn("práctica reflexiva", prompt)
         self.assertIn("no repitas frases del mazo", prompt)
         self.assertIn("no inventes hechos", prompt)
         self.assertIn("no anuncies", prompt)

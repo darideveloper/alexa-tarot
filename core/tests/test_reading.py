@@ -258,7 +258,7 @@ class ReadingCoreTests(TestCase):
                 )
         self.assertEqual(calls, [False, False, False])
 
-    def test_binary_asks_for_the_four_parts(self):
+    def test_binary_asks_for_verdict_topic_and_practice(self):
         seen = {}
 
         def fake(messages):
@@ -274,7 +274,7 @@ class ReadingCoreTests(TestCase):
         )
         text = seen["text"]
         self.assertIn("3-4 burbujas", text)
-        for part in ("veredicto", "carta y porqué", "condición", "acción"):
+        for part in ("veredicto", "tema", "primera burbuja", "práctica reflexiva"):
             self.assertIn(part, text)
 
     def test_binary_starts_from_the_lean(self):
@@ -293,7 +293,7 @@ class ReadingCoreTests(TestCase):
         )
         text = seen["text"]
         self.assertIn("Tendencia: no", text)
-        self.assertIn("parte de la tendencia", text)
+        self.assertIn("La tendencia sale de la carta", text)
         self.assertIn("favorable", text)
         self.assertIn("3-4 burbujas", text)
         self.assertIn("70-100", text)

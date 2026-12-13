@@ -6,8 +6,8 @@ Because: the reader sounded like a template. The old prompt asked for «no es X,
 
 Decision:
 
-- The reader is a voice, not a four-step method: what the card shows, what it means for the question and what the client can do. No method labels, no «no es X, es Y», no closing aphorism.
-- The action is a step with verb, object and moment. The last bubble closes with the action.
+- The reader is a voice, not a four-step method: the image, how it resonates with the client's topic, and a brief reflective practice. No method labels, no «no es X, es Y», no closing aphorism.
+- The practice is internal and symbolic (write, name, pause, stay with the image), never a life plan of accounts, paperwork, agreements or decisions for someone else. In binary readings the verdict is integrated into the first bubble with the topic and image, never alone or last. Bubbles carry no markdown characters.
 - The conditional idea of «si nada cambia» lives only in the last position of the amor reading, expressed with the reader's own words, never as the literal phrase.
 - The persona keeps the 1–3 sentence format for the sale; the reading format and length belong to the product.
 - The reading receives client facts (name, product, situation, summary), sanitizes the history, normalizes verdict aliases and checks the output with `reading_guard`.
