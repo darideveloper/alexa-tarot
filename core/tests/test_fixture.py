@@ -137,7 +137,7 @@ class FixtureTests(TestCase):
         prompt = Agent.objects.get().reading_prompt.lower()
         for term in (
             "elemento visible",
-            "práctica reflexiva",
+            "tendencia",
             "sin markdown",
             "nombro la carta una vez",
         ):
@@ -151,7 +151,7 @@ class FixtureTests(TestCase):
         call_command("loaddata", "dev", verbosity=0)
         prompt = Agent.objects.get().reading_prompt.lower()
         self.assertIn("nombro la carta una vez", prompt)
-        self.assertIn("práctica reflexiva", prompt)
+        self.assertIn("tendencia", prompt)
         self.assertIn("no repitas frases del mazo", prompt)
         self.assertIn("no inventes hechos", prompt)
         self.assertIn("no anuncies", prompt)

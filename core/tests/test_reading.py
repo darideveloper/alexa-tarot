@@ -274,7 +274,7 @@ class ReadingCoreTests(TestCase):
         )
         text = seen["text"]
         self.assertIn("3-4 burbujas", text)
-        for part in ("veredicto", "tema", "primera burbuja", "práctica reflexiva"):
+        for part in ("veredicto", "tema", "primera burbuja", "tendencia"):
             self.assertIn(part, text)
 
     def test_binary_starts_from_the_lean(self):
