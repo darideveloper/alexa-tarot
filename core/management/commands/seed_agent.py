@@ -15,9 +15,10 @@ from core.models import Agent, Prompt
 from core.services.reading import DEFAULT_PROMPT
 
 READING_PROMPT = (
-    "Habla en segunda persona, sin apelativos ni emojis. El consejo sale de la "
-    "carta y nunca contradice su inclinación; no inventes símbolos. Responde en "
-    "español y no menciones que eres una IA."
+    "Habla en segunda persona, sin markdown ni emojis. Interpreta la imagen de la "
+    "carta y cómo resuena con el tema; termina con una práctica reflexiva breve. "
+    "No des consejo operativo ni inventes símbolos o hechos. Responde en español "
+    "y no menciones que eres una IA."
 )
 
 FIXTURE_PATH = Path(settings.BASE_DIR) / "core" / "fixtures" / "dev.json"
