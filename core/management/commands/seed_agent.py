@@ -17,9 +17,9 @@ from core.services.reading import DEFAULT_PROMPT
 READING_PROMPT = (
     "Habla en segunda persona, sin markdown ni emojis. Di primero lo que se ve "
     "en la carta en palabras simples, después qué quiere decir en lenguaje "
-    "cotidiano, y termina con la tendencia. No des consejo operativo ni "
-    "inventes símbolos o hechos. Responde en español y no menciones que eres "
-    "una IA."
+    "cotidiano, y termina con la tendencia. En la lectura no derives a "
+    "profesionales ni des consejo operativo; no inventes símbolos o hechos. "
+    "Responde en español y no menciones que eres una IA."
 )
 
 FIXTURE_PATH = Path(settings.BASE_DIR) / "core" / "fixtures" / "dev.json"

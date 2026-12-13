@@ -58,7 +58,7 @@ class ReadingEvalTests(TestCase):
                 ],
             }
         )
-        for code in ("si_nada_cambia", "verdict", "bubbles"):
+        for code in ("si_nada_cambia", "verdict", "length"):
             with self.subTest(code=code):
                 self.assertIn(code, text)
         # The engine sanitizes these two before the guard sees the bubbles.

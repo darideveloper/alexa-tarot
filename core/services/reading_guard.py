@@ -10,12 +10,11 @@ from dataclasses import dataclass
 VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
 
 RANGES = {
-    "binary": (70, 100, 3, 4),
-    "questions": (80, 120, 2, 3),
-    "narrative": (350, 450, 5, 6),
-    "time": (120, 180, 3, 3),
+    "binary": (40, 140, 2, 5),
+    "questions": (50, 160, 2, 4),
+    "time": (90, 220, 3, 3),
+    "narrative": (250, 550, 4, 7),
 }
-LENGTH_TOLERANCE = 3
 
 BANNED = (
     ("no_es_x_es_y", re.compile(r"\bno es\b[^.!?]{0,90}\bes\b", re.I), "Evita la fórmula «no es X, es Y»; dilo en dos frases positivas."),
@@ -123,7 +122,7 @@ def _length(bubbles, kind):
         return found
     words = sum(len(bubble.split()) for bubble in bubbles)
     low, high, min_bubbles, max_bubbles = target
-    if not low - LENGTH_TOLERANCE <= words <= high + LENGTH_TOLERANCE:
+    if not low <= words <= high:
         delta = words - high if words > high else low - words
         direction = "Recorta" if words > high else "Agrega"
         found.append(

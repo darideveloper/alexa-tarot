@@ -72,10 +72,12 @@ class ReadingGuardTests(TestCase):
         found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
         self.assertNotIn("deck_copy", codes(found))
 
-    def test_length_has_a_three_word_grace(self):
-        found = reading_guard.check(["palabra " * 122], [CARD], "questions")
+    def test_length_only_flags_outside_the_wide_band(self):
+        found = reading_guard.check(["palabra " * 130], [CARD], "questions")
         self.assertNotIn("length", codes(found))
-        found = reading_guard.check(["palabra " * 124], [CARD], "questions")
+        found = reading_guard.check(["palabra " * 170], [CARD], "questions")
+        self.assertIn("length", codes(found))
+        found = reading_guard.check(["palabra " * 45], [CARD], "questions")
         self.assertIn("length", codes(found))
 
     def test_missing_position_is_flagged(self):
@@ -105,7 +107,7 @@ class ReadingGuardTests(TestCase):
         self.assertNotIn("coverage", codes(found))
 
     def test_time_block_has_its_own_range(self):
-        bubbles = ["palabra " * 50] * 3
+        bubbles = ["palabra " * 57] * 3
         found = reading_guard.check(bubbles, [CARD], "questions")
         self.assertIn("length", codes(found))
         found = reading_guard.check(bubbles, [CARD], "questions", block="time")

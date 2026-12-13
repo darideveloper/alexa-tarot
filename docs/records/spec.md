@@ -102,10 +102,14 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   etiquetas, largo, consejo profesional, terceros, género, cobertura, burbujas o veredicto. Una
   copia del mazo se regenera con las palabras clave de cada carta; la fórmula «no es X, es Y» se
   separa en dos frases y el consejo profesional se elimina antes de devolver la lectura.
-- El sí/no queda en 70–100 palabras y 3–4 burbujas; preguntas 80–120 y 2–3; narrativa 350–450
-  y 5–6; bloque de tiempo 120–180 y 3. El guard da 3 palabras de gracia. En preguntas
-  financieras, legales o médicas solo se da la tendencia de la carta y se deriva a un
-  profesional.
+- El largo es orientación, no regla: sí/no normalmente 70–100 palabras y 3–4 burbujas;
+  preguntas 80–120 y 2–3; narrativa 350–450 y 5–6; bloque de tiempo 120–180 y 3. El guard
+  solo frena extremos (binario 40–140/2–5, preguntas 50–160/2–4, tiempo 90–220/3,
+  narrativa 250–550/4–7), sin gracia adicional. La lectora abre desde lo visible en frase
+  simple, suma un segundo detalle visible, glosa en lenguaje cotidiano y cierra en la
+  tendencia, sin tarea final. Dentro de una lectura nunca se deriva a un profesional; en
+  preguntas financieras, legales o médicas solo se da la tendencia de la carta, sin las
+  palabras prohibidas de decisión.
 - El mazo es solo Marsella Lequart. Las 78 cartas se reescribieron: sin «no es X, es Y»,
   `other_*` sin estados internos, cierre con acción, 15–50 palabras. II/V usan los nombres
   Lequart «Junon (La Papisa)» y «Júpiter (El Papa)»; XVI conserva «La Torre» con «La Maison

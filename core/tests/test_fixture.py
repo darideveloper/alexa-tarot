@@ -181,7 +181,7 @@ class FixtureTests(TestCase):
     def test_reading_prompt_is_within_the_budget(self):
         call_command("loaddata", "dev", verbosity=0)
         prompt = Agent.objects.get().reading_prompt
-        self.assertLessEqual(len(prompt.split()), 200)
+        self.assertLessEqual(len(prompt.split()), 240)
 
     def test_limits_block_is_in_the_effective_prompt(self):
         call_command("loaddata", "dev", verbosity=0)

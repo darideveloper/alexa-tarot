@@ -78,7 +78,7 @@ Mismo ritual con más margen. Su función en la escalera es hacer que las tres p
 
 El que más convierte en tráfico frío y el más delicado. El error a evitar son tres "sí"/"no" secos: eso genera reembolsos y reseñas de "me cobró por tres palabras".
 
-- **Mecánica:** 1 carta por pregunta; la respuesta va en 70–100 palabras y 3–4 burbujas: **tema e imagen → veredicto integrado en la primera burbuja → qué se mueve en la situación → práctica reflexiva breve e interna**. Sin caracteres de markdown en las burbujas.
+- **Mecánica:** 1 carta por pregunta; normalmente 70–100 palabras y 3–4 burbujas (el largo sigue a la interpretación dentro de la banda ancha del guard): **tema e imagen visible → veredicto integrado en la primera burbuja → glosa en lenguaje cotidiano → tendencia, sin tarea final**. Sin caracteres de markdown en las burbujas.
 - **Veredictos posibles (nunca dos):** sí · no por ahora · todavía no · depende de ti.
 - **Largo:** 70-100 palabras. El cliente compró claridad, no profundidad.
 - **Reglas:** un tema por pregunta; si repite el mismo tres veces, la segunda y la tercera se reconducen; **nunca un "no" sin camino**; nada de salud, embarazo, terceros ni "¿está vivo?"; si hay crisis emocional se para y se deriva.

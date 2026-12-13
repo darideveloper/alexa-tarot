@@ -457,7 +457,7 @@ sequenceDiagram
 | Contexto | Prompt de sistema + `reading.examples` + un turno de usuario con los hechos del cliente, historia saneada, pregunta, cartas y significados |
 | Catálogo | `build_messages` recibe el catálogo ya cargado; `lab._read` y `chat` hacen un solo `deck.load()` por sesión |
 | Voz | "La otra persona" en tercera persona; "Hacia dónde va" como tendencia, no destino, sin la frase «si nada cambia» |
-| Formato | Cuatro contratos: `questions` (80–120 palabras, 2–3 burbujas), `binary` (70–100 palabras, 3–4 burbujas + veredicto), `narrative` (350–450 palabras, 5–6 burbujas), `time` (120–180 palabras, 3 burbujas); el guard da 3 palabras de gracia |
+| Formato | Cuatro contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 + veredicto, narrative 350–450/5–6, time 120–180/3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin gracia |
 | Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas, largo, límites, terceros, género y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval` corre el baseline/real |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
 | Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
