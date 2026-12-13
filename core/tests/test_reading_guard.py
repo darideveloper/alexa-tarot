@@ -14,6 +14,8 @@ CATALOG = {
         "reversed_meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir.",
         "other_meaning": "Llega con niebla: no todo se ve y las sombras crecen.",
         "other_reversed_meaning": "Llega con la niebla espesa: se refugia en no saber.",
+        "image_description": "Un cangrejo rojo emerge de un estanque de líneas plateadas.",
+        "image_description_reversed": "Un cangrejo rojo cuelga sobre el agua entre dos torres grises altas.",
     }
 }
 
@@ -52,6 +54,11 @@ class ReadingGuardTests(TestCase):
 
     def test_deck_copy_is_flagged(self):
         text = "La confusión se volvió refugio prefieres no saber para no tener que decidir."
+        found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
+        self.assertIn("deck_copy", codes(found))
+
+    def test_visual_description_copy_is_flagged(self):
+        text = "Un cangrejo rojo cuelga sobre el agua entre dos torres grises altas enteras."
         found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
         self.assertIn("deck_copy", codes(found))
 

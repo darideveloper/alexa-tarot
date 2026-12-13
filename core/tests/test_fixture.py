@@ -136,7 +136,7 @@ class FixtureTests(TestCase):
         call_command("loaddata", "dev", verbosity=0)
         prompt = Agent.objects.get().reading_prompt.lower()
         for term in (
-            "imagen",
+            "elemento visible",
             "práctica reflexiva",
             "sin markdown",
             "nombro la carta una vez",

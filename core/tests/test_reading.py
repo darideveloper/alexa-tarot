@@ -610,6 +610,33 @@ class ReadingCatalogTests(TestCase):
         text = messages[1]["content"]
         self.assertIn("La carta muestra niebla.", text)
         self.assertNotIn("Hoy, escribe", text)
+        self.assertNotIn("Lo visible:", text)
+
+    def test_build_messages_includes_visible_description(self):
+        catalog = {
+            "mayor-18-luna": {
+                "meaning": "La carta muestra niebla.",
+                "reversed_meaning": "La carta muestra niebla.",
+                "other_meaning": "Llega con niebla.",
+                "other_reversed_meaning": "Llega con niebla.",
+                "image_description": "Un cangrejo rojo emerge de un estanque",
+                "image_description_reversed": "Un cangrejo rojo cuelga sobre el agua",
+                "lean": "no",
+                "reversed_lean": "no",
+            }
+        }
+        cards = [
+            {
+                "id": "mayor-18-luna",
+                "name": "La Luna",
+                "position": "respuesta",
+                "reversed": False,
+            }
+        ]
+        text = reading.build_messages(
+            "q", cards, "questions", prompt="P", catalog=catalog
+        )[1]["content"]
+        self.assertIn("Lo visible: Un cangrejo rojo emerge de un estanque.", text)
 
     def test_read_without_cards_does_not_touch_the_deck(self):
         with self.assertNumQueries(1):

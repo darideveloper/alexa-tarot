@@ -111,6 +111,12 @@ def validate_card(slug, card):
         value = card.get(field)
         if not isinstance(value, str) or not value.strip():
             _fail(slug, f"missing {field}")
+    for field in ("image_description", "image_description_reversed"):
+        value = card.get(field, "")
+        if not isinstance(value, str):
+            _fail(slug, f"{field} must be text")
+        if value.strip() and not 10 <= len(value.split()) <= 60:
+            _fail(slug, f"{field} must have 10-60 words")
     if card.get("arcana") == "mayor":
         number = card.get("number")
         if not isinstance(number, int) or not 0 <= number <= 21:
@@ -178,6 +184,8 @@ def card_values(slug, card):
         "number": card.get("number"),
         "keywords": ", ".join(card["keywords"]),
         "reversed_keywords": ", ".join(card["reversed_keywords"]),
+        "image_description": card.get("image_description", ""),
+        "image_description_reversed": card.get("image_description_reversed", ""),
         "meaning": card["meaning"],
         "reversed_meaning": card["reversed_meaning"],
         "other_meaning": card["other_meaning"],

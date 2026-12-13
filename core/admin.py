@@ -257,10 +257,13 @@ class DeckCardAdmin(ModelAdminUnfoldBase):
         (None, {"fields": ("slug", "name", "arcana", "active")}),
         ("Arcano mayor", {"fields": ("number",)}),
         ("Arcano menor", {"fields": ("suit", "rank")}),
-        ("Al derecho", {"fields": ("keywords", "meaning", "lean", "other_meaning")}),
+        (
+            "Al derecho",
+            {"fields": ("image_description", "keywords", "meaning", "lean", "other_meaning")},
+        ),
         (
             "Invertida",
-            {"fields": ("reversed_keywords", "reversed_meaning", "reversed_lean", "other_reversed_meaning")},
+            {"fields": ("image_description_reversed", "reversed_keywords", "reversed_meaning", "reversed_lean", "other_reversed_meaning")},
         ),
     )
     actions = ("deactivate", "reactivate")

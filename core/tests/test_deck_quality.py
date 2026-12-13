@@ -124,6 +124,14 @@ class DeckQualityTests(TestCase):
                 last = re.split(r"[.!?]\s+", text)[-1]
                 self.assertRegex(last, ACTION, f"{slug}.{field}: cierre sin acción")
 
+    def test_visual_descriptions_present_and_bounded(self):
+        for slug, card in self.cards.items():
+            for field in ("image_description", "image_description_reversed"):
+                text = card.get(field, "")
+                words = len(text.split())
+                self.assertGreaterEqual(words, 10, f"{slug}.{field}")
+                self.assertLessEqual(words, 60, f"{slug}.{field}")
+
     def test_fields_are_within_the_budget(self):
         for slug in BATCH:
             for field in FIELDS:

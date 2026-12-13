@@ -46,6 +46,10 @@ class DeckCard(models.Model):
     reversed_keywords = models.TextField(
         "palabras clave invertida", blank=True, help_text="Separadas por comas."
     )
+    image_description = models.TextField("descripción visible", blank=True)
+    image_description_reversed = models.TextField(
+        "descripción visible invertida", blank=True
+    )
     meaning = models.TextField("significado al derecho", blank=True)
     reversed_meaning = models.TextField("significado invertido", blank=True)
     other_meaning = models.TextField("la otra persona", blank=True)

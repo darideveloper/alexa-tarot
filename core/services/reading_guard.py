@@ -78,11 +78,16 @@ def _deck_copy(text, cards, catalog):
         entry = catalog.get(card.get("id"))
         if entry is None:
             continue
-        deck = _words(entry.get(_card_field(card), ""))
-        deck_ngrams = _ngrams(deck, 12)
-        for phrase in _ngrams(_words(text), 12):
-            if phrase in deck_ngrams:
-                found.append(Issue("deck_copy", "Copia literal del mazo (12+ palabras).", phrase))
+        visual_field = (
+            "image_description_reversed" if card.get("reversed") else "image_description"
+        )
+        for field in {_card_field(card), visual_field}:
+            deck_ngrams = _ngrams(_words(entry.get(field, "")), 12)
+            hit = next(
+                (p for p in _ngrams(_words(text), 12) if p in deck_ngrams), None
+            )
+            if hit is not None:
+                found.append(Issue("deck_copy", "Copia literal del mazo (12+ palabras).", hit))
                 break
     return found
 

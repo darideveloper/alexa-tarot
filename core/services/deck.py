@@ -28,6 +28,8 @@ def _catalog():
             "number": card.number,
             "keywords": card.keyword_list,
             "reversed_keywords": card.reversed_keyword_list,
+            "image_description": card.image_description,
+            "image_description_reversed": card.image_description_reversed,
             "meaning": card.meaning,
             "reversed_meaning": card.reversed_meaning,
             "other_meaning": card.other_meaning,

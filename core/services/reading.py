@@ -49,6 +49,16 @@ ACTION_START = re.compile(
 )
 
 
+def _visible_segment(entry, reversed_):
+    field = "image_description_reversed" if reversed_ else "image_description"
+    desc = (entry.get(field) or "").strip()
+    if not desc:
+        return ""
+    if desc[-1] not in ".!?":
+        desc += "."
+    return f"Lo visible: {desc} "
+
+
 def _prompt_meaning(text):
     """Drop the deck's example action: the reader writes its own."""
     return ACTION_START.split((text or "").strip())[0]
@@ -225,8 +235,9 @@ def build_messages(
             text = _prompt_meaning(meaning[field])
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
+        visible = "" if compact else _visible_segment(meaning, card["reversed"])
         lines.append(
-            f"- {card['name']} ({card['position']}, {orientation}): {text} "
+            f"- {card['name']} ({card['position']}, {orientation}): {visible}{text} "
             f"Tendencia: {lean}."
         )
     if time_block:
