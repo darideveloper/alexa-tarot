@@ -19,7 +19,7 @@ class Agent(models.Model):
     model = models.CharField(
         "modelo",
         max_length=120,
-        default="deepseek/deepseek-v4.1-flash",
+        default="anthropic/claude-haiku-5.5",
         help_text="Identificador del modelo en OpenRouter.",
     )
     disclosure = models.CharField(

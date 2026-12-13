@@ -183,7 +183,7 @@ GOWA_WEBHOOK_SECRET = os.getenv("GOWA_WEBHOOK_SECRET", "")
 
 # --- LLM (OpenRouter) -----------------------------------------------------
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-LLM_MODEL = os.getenv("LLM_MODEL", "deepseek/deepseek-v4.1-flash")
+LLM_MODEL = os.getenv("LLM_MODEL", "anthropic/claude-haiku-5.5")
 
 # --- Admin (Unfold) -------------------------------------------------------
 # Explicit navigation: the dashboard is six models and one operator. Add a link

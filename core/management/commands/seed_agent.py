@@ -63,11 +63,11 @@ class Command(BaseCommand):
             fields = fixture_fields() or {}
             agent.persona_prompt = fields.get("persona_prompt") or DEFAULT_PROMPT
             agent.reading_prompt = fields.get("reading_prompt") or READING_PROMPT
-            agent.model = fields.get("model") or "deepseek/deepseek-v4.1-flash"
+            agent.model = fields.get("model") or "anthropic/claude-haiku-5.5"
             agent.disclosure = fields.get("disclosure", agent.disclosure)
             agent.hours_start = fields.get("hours_start", agent.hours_start)
             agent.hours_end = fields.get("hours_end", agent.hours_end)
-        agent.model = agent.model or "deepseek/deepseek-v4.1-flash"
+        agent.model = agent.model or "anthropic/claude-haiku-5.5"
         agent.active = True
         agent.save()
         seed_agent_prompts(agent)
