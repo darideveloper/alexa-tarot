@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-13
 tags:
   - tarot
   - mvp
@@ -212,7 +212,9 @@ TZ=America/Mexico_City
 ## 6. Modelo de datos
 
 Seis tablas base. Desde 2026-12-08 se suman `Prompt` / `PromptVersion`; el mapa actual
-completo está en `docs/arquitectura-actual.md`.
+completo está en `docs/arquitectura-actual.md`. El bloque de abajo es el diseño original: ya no
+existen `Product.cards_main` / `cards_other`; el mazo vive en `DeckCard` / `Spread` /
+`SpreadPosition` (ADR 0004).
 
 ```python
 class Agent(models.Model):
@@ -272,7 +274,7 @@ class Reading(models.Model):
     product        = FK(Product, null=True)       # null = muestra
     question_index = SmallInt(default=0)          # 1..N; 0 = sin pregunta (narrativa o tiempo)
     question       = TextField(blank=True)
-    cards          = JSONField()                  # [{id, name, position}]
+    cards          = JSONField()                  # [{id, name, position, reversed}]
     verdict        = CharField(blank=True)        # solo binario
     bubbles        = JSONField(default=list)
     delivered_at   = DateTimeField(null=True)
@@ -499,6 +501,9 @@ Por qué no siempre encendido: cada "hola" pagaría una segunda llamada. Y el ri
 
 ## 11. El mazo
 
+El mazo vive hoy en la base (`DeckCard`, `Spread`, `SpreadPosition`); `data/deck.json` es la semilla
+y el contrato de contenido (ADR 0004). El ejemplo de abajo es el diseño original.
+
 `data/deck.json`:
 
 ```json
@@ -522,7 +527,7 @@ Sorteo:
 cards = random.SystemRandom().sample(list(deck), n)
 ```
 
-Se guarda `[{id, name, position}]` en `Reading.cards`. Nunca se vuelve a sortear una lectura ya entregada.
+Se guarda `[{id, name, position, reversed}]` en `Reading.cards`. Nunca se vuelve a sortear una lectura ya entregada.
 
 ---
 

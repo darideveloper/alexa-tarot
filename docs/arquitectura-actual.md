@@ -1,6 +1,7 @@
 # Arquitectura actual de alexa-tarot
 
-Estado: código de `main` con el bloque de tiempo del laboratorio (`feat/lab-time-group`), 2026-12-06.
+Estado: código de `main` (`4975bf7`), 2026-12-13: mazo en base, laboratorio, descripciones
+visuales, voz plana, bandas suaves y lectora Haiku.
 Fuente: el código de `core/` y `project/`, más `docs/plan-arquitectura.md` y
 `docs/records/spec.md` como intención de diseño.
 
@@ -102,8 +103,8 @@ flowchart TB
 
     subgraph L4["4 · Datos"]
         direction LR
-        MD["🗃️ core/models/<br/>10 modelos por dominio"]
-        MG["🔁 migrations<br/>0001–0015"]
+        MD["🗃️ core/models/<br/>12 modelos por dominio"]
+        MG["🔁 migrations<br/>0001–0023"]
         JS["📄 data/deck.json<br/>solo seed"]
     end
 
@@ -149,7 +150,7 @@ flowchart TB
 | **Dominio** | Debounce, horario, sorteo, tiradas, prompt, parseo y reacción a un mensaje | `core/services/queue.py`, `deck.py`, `reading.py`, `core/channels/inbound.py` | La lectura no toca DB; `deck` lee cartas y tiradas, no conoce productos |
 | **Integración** | Aislar el formato de GoWA y de OpenRouter | `core/channels/gowa.py`, `core/services/llm.py` | No conoce conversaciones ni estados |
 | **Datos** | Estado transaccional, cola, mazo, tiradas y su fixture | `core/models/`, `core/migrations/`, `data/deck.json` | El mazo es tabla; el JSON solo alimenta el seed y la migración de datos |
-| **Pruebas** | Contrato de webhook, cola, mazo, lectura, laboratorio, prompts y admin | `core/tests/` (11 módulos + `helpers.py`) | No tocan la red ni Postgres: sqlite y `complete` inyectado |
+| **Pruebas** | Contrato de webhook, cola, mazo, lectura, laboratorio, prompts y admin | `core/tests/` (14 módulos + `helpers.py`) | No tocan la red ni Postgres: sqlite y `complete` inyectado |
 | **Externos** | WhatsApp y modelos | GoWA, Postgres, OpenRouter | n8n todavía no está conectado |
 
 La regla de diseño del plan —"webhook, worker y terminal son drivers, nunca lógica"— se cumple
@@ -243,8 +244,8 @@ flowchart LR
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
 | Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
 | Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces, tiempo y `reading.examples` (3 lecturas buenas + 2 anti). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval` corre el baseline/real; `reading.read` recibe los hechos del cliente, sanea el historial, normaliza el veredicto y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
-| Modelo | `Agent.model`, no `settings.LLM_MODEL` |
-| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto legible en sí/no |
+| Modelo | El laboratorio exige agente y pasa `Agent.model` (Haiku por defecto); `chat` cae a `settings.LLM_MODEL` si no hay agente activo |
+| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto con su etiqueta legible |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
 | Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
 | Rastro | `reading.read(trace=...)` expone mensajes exactos, modelo, latencia y respuesta cruda en el panel de detalles |
@@ -333,7 +334,7 @@ runtime nunca lo lee.
 
 ```mermaid
 flowchart TB
-    JSON["📄 data/deck.json<br/>fixture · 78 cartas"] -->|"0010 + seed_deck"| CARD[("🗄️ DeckCard<br/>78 filas · slug estable")]
+    JSON["📄 data/deck.json<br/>fixture · 78 cartas"] -->|"0010 · 0012 · 0019–0023 + seed_deck"| CARD[("🗄️ DeckCard<br/>78 filas · slug estable")]
     ADM1["🖥️ Mazo > Cartas<br/>slug readonly · sin borrar"] --> CARD
     CARD -->|"solo activas"| LOAD["🔍 deck.load()"]
     LOAD --> DRAW["🎲 deck.draw / deck.draw_spread<br/>SystemRandom · sin repetir · 50% invertida"]
@@ -341,7 +342,7 @@ flowchart TB
     ADM2["🖥️ Mazo > Tiradas<br/>inline de posiciones"] --> SPR
     DRAW --> CARDS["🃏 [{id, name, position, reversed}]"]
     CARDS --> RD["📖 reading.read()"]
-    RD --> PROMPT["📝 prompt con significado, orientación<br/>y lean; tercera persona en su posición"]
+    RD --> PROMPT["📝 prompt con descripción visible, significado,<br/>orientación y lean; tercera persona en su posición"]
 
     PROD["🗄️ Product<br/>spread · kind · questions"] -->|"clean(): kind y preguntas == huecos"| SPR
     PROD -.->|"❌ el worker aún no vende ni lee Product"| RD
@@ -358,21 +359,26 @@ flowchart TB
 - 78 entradas: 22 arcanos mayores y 56 menores (4 palos × 14 rangos), Tarot de Marsella (ADR 0002).
 - Cada carta: `name`, `arcana`, `suit`/`rank` o `number`, `keywords`, `meaning`, `lean`,
   `reversed_keywords`, `reversed_meaning`, `reversed_lean`, `other_meaning`,
-  `other_reversed_meaning`.
+  `other_reversed_meaning`, `image_description` / `image_description_reversed` (10–60 palabras).
 - `lean` / `reversed_lean` solo pueden ser `si`, `no`, `depende`. Son el punto de partida del
   veredicto binario, nunca la respuesta completa; miden favorabilidad al resultado que el cliente
   desea, y una pregunta en negativo invierte la redacción, no el lean.
 - `other_meaning` / `other_reversed_meaning` describen en tercera persona cómo llega la otra
   persona; la posición "La otra persona" lee solo esos campos (ADR 0003).
+- `image_description` / `image_description_reversed` describen lo que se ve en la imagen. El prompt
+  las manda como «Lo visible» antes del significado y el guard vigila que la lectura no las copie.
 - Validación estricta antes de tocar la base (`seed_deck.load_fixture`): 78 claves, 22 mayores, 14
-  por palo, sin claves duplicadas, textos no vacíos. La migración 0010 lee el mismo archivo y las
-  cinco tiradas están escritas a mano en ella, para que una base nueva migre sin código de servicios.
+  por palo, sin claves duplicadas, textos no vacíos y, si hay descripción visual, 10–60 palabras.
+  La migración 0010 lee el mismo archivo y las cinco tiradas están escritas a mano en ella, para que
+  una base nueva migre sin código de servicios; 0012 y 0019–0023 completan desde el mismo fixture el
+  texto de la otra persona y las descripciones visuales.
 
 **Mazo y tiradas en la base**
 
 - `DeckCard`: `slug` único e inmutable (las lecturas guardadas lo citan), `name`, `arcana`, `suit` /
   `rank` o `number`, `keywords` / `reversed_keywords` separadas por comas, `meaning`,
-  `reversed_meaning`, `other_meaning` / `other_reversed_meaning`, `lean` / `reversed_lean`, `active`.
+  `reversed_meaning`, `image_description` / `image_description_reversed`, `other_meaning` /
+  `other_reversed_meaning`, `lean` / `reversed_lean`, `active`.
   `clean()` exige mayor con número 0–21 sin palo/rango, menor con palo y rango sin número, textos no
   vacíos y leans del conjunto cerrado.
 - `Spread`: `slug`, `name`, `kind` (`questions` / `binary` / `narrative`), `is_sample` (índice único
@@ -454,10 +460,10 @@ sequenceDiagram
 
 | Pieza | Detalle |
 |---|---|
-| Contexto | Prompt de sistema + `reading.examples` + un turno de usuario con los hechos del cliente, historia saneada, pregunta, cartas y significados |
+| Contexto | Prompt de sistema + `reading.examples` + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado + lean, con la acción de ejemplo del mazo recortada) |
 | Catálogo | `build_messages` recibe el catálogo ya cargado; `lab._read` y `chat` hacen un solo `deck.load()` por sesión |
 | Voz | "La otra persona" en tercera persona; "Hacia dónde va" como tendencia, no destino, sin la frase «si nada cambia» |
-| Formato | Cuatro contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 + veredicto, narrative 350–450/5–6, time 120–180/3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin gracia |
+| Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 + veredicto, narrative 350–450/5–6); el bloque de tiempo recibe la instrucción de preguntas más la suya (una posición por burbuja; ver §6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra |
 | Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas, largo, límites, terceros, género y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval` corre el baseline/real |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
 | Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
@@ -465,18 +471,23 @@ sequenceDiagram
 
 La tarjeta #16493 no tocó `reading.py` ni `llm.py`: el motor sigue recibiendo las cartas y devolviendo
 burbujas igual, y `reasoning` sigue apagado para `questions`, `binary` y `narrative`.
-`LlmClientTests` y `ReadingCoreTests` prueban ese contrato sin cambios.
+El trabajo de lectura del 2026-12-13 sí cambió `prompts.py`, `reading.py` y `reading_guard.py`
+(descripciones visuales, voz plana y bandas suaves); `llm.py` no cambió y el contrato de burbujas se
+mantiene. `LlmClientTests` y `ReadingCoreTests` prueban ese contrato sin cambios.
 
 ### 6.3 Lo que queda desconectado
 
 - **La terminal no persiste**: `manage.py chat` construye y descarta; el laboratorio sí guarda
   `Reading` con `spread` y `conversation=NULL`.
-- **El worker no usa el prompt del agente**: `chat` y el laboratorio sí leen `persona_prompt` +
-  `reading_prompt`; solo el worker sigue con el texto fijo.
+- **El worker no usa el prompt del agente**: `chat` y el laboratorio leen el catálogo de `Prompt`
+  (con `persona_prompt` + `reading_prompt` como respaldo); solo el worker sigue con el texto fijo.
 - **El worker no usa el modelo del agente**: `chat` y el laboratorio pasan `Agent.model`; el worker
   no llama al motor.
 - **`Product` no entra en la lectura**: el `kind` sale de `Spread.kind`; el producto vendido, su
   precio y su `intake` siguen fuera del sorteo y del prompt.
+- **El bloque de tiempo no pide su largo**: `reading.instructions.time` no lleva el objetivo
+  120–180/3 de ADR 0010; `read()` le suma la instrucción de preguntas (80–120/2–3) y el guard acepta
+  90–220/3. Alinear el prompt sigue abierto.
 - **No hay entrega por WhatsApp**: el worker no llama a `reading.read`, no parte la respuesta en
   mensajes espaciados y no escribe `Reading.delivered_at`.
 
@@ -669,8 +680,12 @@ erDiagram
         int number
         text keywords
         text reversed_keywords
+        text image_description
+        text image_description_reversed
         text meaning
         text reversed_meaning
+        text other_meaning
+        text other_reversed_meaning
         string lean
         string reversed_lean
         bool active
@@ -697,7 +712,7 @@ erDiagram
     Product {
         bigint id PK
         bigint agent_id FK
-        bigint spread_id FK
+        bigint spread_id FK "nullable"
         string slug
         string name
         string kind
@@ -742,8 +757,8 @@ erDiagram
     Reading {
         bigint id PK
         bigint conversation_id FK "nullable"
-        bigint product_id FK
-        bigint spread_id FK
+        bigint product_id FK "nullable"
+        bigint spread_id FK "nullable"
         int question_index
         text question
         json cards
@@ -865,7 +880,8 @@ tráfico de navegador. OpenRouter lo llaman `manage.py chat` y el laboratorio de
 `start.sh` valida el contrato de entorno (`check_env`), comprueba que no falten migraciones
 (`makemigrations --check`) y migra antes de arrancar Gunicorn. La migración 0010 siembra las 78
 cartas y las cinco tiradas; 0012 completa el texto de la otra persona; 0013 hace opcional
-`Reading.conversation` y añade `Reading.spread`. `data/deck.json` y `static/cards/*.webp` viajan en
+`Reading.conversation` y añade `Reading.spread`; 0019–0023 completan y corrigen las descripciones
+visuales; 0021 fija Haiku como modelo por defecto. `data/deck.json` y `static/cards/*.webp` viajan en
 la imagen y `collectstatic` sirve las imágenes; `seed_deck` nunca corre en deploy y `check_deck` se
 puede llamar a mano o desde CI (todavía no está en `start.sh`). El laboratorio es una vista del admin:
 no añade un proceso. El worker sigue siendo un proceso aparte, con el mismo código y la misma base de

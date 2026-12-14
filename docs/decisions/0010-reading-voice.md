@@ -18,3 +18,8 @@ Decision:
 - `reading_eval` is the quality gate. The p7 real eval left `deck_copy`, `length` and `no_es_x_es_y` as open debt; p8 closed them with a clean 11-reading run (0 issues). The A/B gave the new reader 9/10 (90 %) over the old one.
 
 Consequence: the prompt catalog, the examples, the guard, the eval command and the deck text all follow this contract.
+
+Update 2026-12-13: the time block does not carry its 120–180/3 orientation in
+`reading.instructions.time`; `read()` adds the questions instruction plus the time instruction, and
+the guard accepts 90–220/3. Aligning the time prompt with this decision is still open; the current
+behavior is recorded in `docs/arquitectura-actual.md` §6.3.

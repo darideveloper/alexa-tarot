@@ -1,6 +1,6 @@
 # Spec — alexa-tarot (working plan)
 
-Updated: 2026-12-06
+Updated: 2026-12-13
 
 This file is the order of work. It supersedes the phase order in
 `docs/plan-arquitectura.md` §21; the rest of that document (catalog, data model,
@@ -118,6 +118,16 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   p8 cerró los tres códigos de p7 con 11 lecturas y 0 issues; el A/B ciego dio 9/10 (90 %) a
   la lectora nueva.
 
+## Decisions taken on 2026-12-13
+
+- Las 78 cartas llevan `image_description` / `image_description_reversed` canónicas, escritas
+  desde la imagen (10–60 palabras); el prompt las manda como «Lo visible» antes del significado
+  y el guard vigila que la lectura no las copie. Las migraciones 0019–0023 actualizan el
+  contenido.
+- El modelo por defecto pasa a Haiku (`anthropic/claude-haiku-5.5`, migración 0021), alineado
+  entre `Agent.model`, `settings.LLM_MODEL` y los fixtures. El veredicto binario va integrado
+  en palabras, con el tema o la imagen, no en una burbuja seca ni forzado a la primera.
+
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction
@@ -136,6 +146,9 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 La política de divulgación, el nombre, la biografía y el protocolo de crisis quedaron cerrados
 en `agent-persona-crisis`. Queda abierto el output eval: copia, hechos inventados y formato se
 siguen en #16503 / #16524 / `reading-eval`. La divulgación `none` queda como riesgo asumido.
+
+El bloque de tiempo no pide su objetivo 120–180/3 en `reading.instructions.time`; hoy recibe la
+instrucción de preguntas y la propia, y el guard acepta 90–220/3. Alinear el prompt sigue abierto.
 
 ## Board
 
