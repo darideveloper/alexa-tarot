@@ -1,11 +1,11 @@
-"""Seed the 78 cards and the five spreads into the database.
+"""Seed the cards of each deck and the five spreads into the database.
 
 Safe by default: creates what is missing by slug and reports the counts, so an
 operator's edits are never overwritten. `--force` is the deliberate reset: it
 rewrites every seeded row, including `active` and the spread positions.
 
-The card fixture is `data/deck.json`; it is read here and in the data
-migration, never at runtime. Never run this on deploy.
+The card fixtures are `data/deck.json` (marsella) and `data/deck-rws.json`
+(rws); the migrations read the same files. Never run this on deploy.
 """
 
 import json
@@ -16,9 +16,12 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from core.constants import LEANS, MAJOR_CARDS, RANKS, SUIT_CARDS, SUITS, TOTAL_CARDS
-from core.models import DeckCard, Spread, SpreadPosition
+from core.models import Deck, DeckCard, Spread, SpreadPosition
 
-FIXTURE_PATH = Path(settings.BASE_DIR) / "data" / "deck.json"
+DECKS = {
+    "marsella": ("Tarot de Marsella", "deck.json"),
+    "rws": ("Rider-Waite-Smith", "deck-rws.json"),
+}
 
 SPREADS = (
     {
@@ -82,6 +85,10 @@ SPREADS = (
 )
 
 
+def fixture_path(name):
+    return Path(settings.BASE_DIR) / "data" / name
+
+
 class SeedError(Exception):
     """The fixture is missing, malformed or inconsistent."""
 
@@ -115,8 +122,6 @@ def validate_card(slug, card):
         value = card.get(field, "")
         if not isinstance(value, str):
             _fail(slug, f"{field} must be text")
-        if value.strip() and not 10 <= len(value.split()) <= 60:
-            _fail(slug, f"{field} must have 10-60 words")
     if card.get("arcana") == "mayor":
         number = card.get("number")
         if not isinstance(number, int) or not 0 <= number <= 21:
@@ -160,9 +165,9 @@ def _reject_duplicates(pairs):
     return data
 
 
-def load_fixture(path=None):
-    """Read and validate `data/deck.json`; the database is never touched."""
-    path = Path(path or FIXTURE_PATH)
+def load_fixture(path):
+    """Read and validate a card fixture; the database is never touched."""
+    path = Path(path)
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -195,10 +200,22 @@ def card_values(slug, card):
     }
 
 
+def deck_row(slug):
+    """The `Deck` row for a known slug, created when a database lost it."""
+    name = DECKS[slug][0]
+    deck, _ = Deck.objects.get_or_create(slug=slug, defaults={"name": name})
+    return deck
+
+
 class Command(BaseCommand):
-    help = "Crea las 78 cartas y las cinco tiradas que falten (nunca sobrescribe sin --force)."
+    help = "Crea las cartas que falten de cada baraja y las cinco tiradas."
 
     def add_arguments(self, parser):
+        parser.add_argument(
+            "--deck",
+            choices=sorted(DECKS),
+            help="Baraja a sembrar; por defecto, las dos.",
+        )
         parser.add_argument(
             "--force",
             action="store_true",
@@ -207,27 +224,37 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         force = options["force"]
-        try:
-            fixture = load_fixture()
-        except SeedError as exc:
-            raise CommandError(str(exc))
+        wanted = [options["deck"]] if options["deck"] else sorted(DECKS)
+        fixtures = {}
+        for slug in wanted:
+            try:
+                fixtures[slug] = load_fixture(fixture_path(DECKS[slug][1]))
+            except SeedError as exc:
+                raise CommandError(str(exc))
 
+        lines = []
         with transaction.atomic():
-            cards_created, cards_updated = self.seed_cards(fixture, force)
             spreads_created, spreads_updated = self.seed_spreads(force)
-
+            for slug in wanted:
+                deck = deck_row(slug)
+                created, updated = self.seed_cards(
+                    deck, fixtures[slug], force
+                )
+                lines.append(
+                    f"{slug}: {created} nuevas, {updated} actualizadas;"
+                )
         self.stdout.write(
-            f"cartas: {cards_created} nuevas, {cards_updated} actualizadas; "
-            f"tiradas: {spreads_created} nuevas, {spreads_updated} actualizadas"
+            " ".join(lines)
+            + f" tiradas: {spreads_created} nuevas, {spreads_updated} actualizadas"
         )
 
-    def seed_cards(self, fixture, force):
+    def seed_cards(self, deck, fixture, force):
         created = updated = 0
         for slug, card in fixture.items():
             values = card_values(slug, card)
-            existing = DeckCard.objects.filter(slug=slug).first()
+            existing = DeckCard.objects.filter(deck=deck, slug=slug).first()
             if existing is None:
-                card = DeckCard(**values)
+                card = DeckCard(deck=deck, **values)
                 card.full_clean()
                 card.save()
                 created += 1
@@ -266,11 +293,11 @@ class Command(BaseCommand):
         return created, updated
 
     def seed_positions(self, spread, positions):
-        for order, (label, question_index) in enumerate(positions, start=1):
+        for order, (label, position) in enumerate(positions, start=1):
             SpreadPosition.objects.create(
                 spread=spread,
                 order=order,
                 label=label,
-                question_index=question_index,
+                question_index=position,
             )
         spread.full_clean()

@@ -3,7 +3,7 @@
 Updated: 2026-12-13
 
 This file is the order of work. It supersedes the phase order in
-`docs/plan-arquitectura.md` §21; the rest of that document (catalog, data model,
+`docs/plan-arquitectura.md` section 21; the rest of that document (catalog, data model,
 pipeline, deck, realism, security) still holds. If the two disagree on sequence,
 this file wins.
 
@@ -127,6 +127,35 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - El modelo por defecto pasa a Haiku (`anthropic/claude-haiku-5.5`, migración 0021), alineado
   entre `Agent.model`, `settings.LLM_MODEL` y los fixtures. El veredicto binario va integrado
   en palabras, con el tema o la imagen, no en una burbuja seca ni forzado a la primera.
+
+## Decisions taken on 2026-12-19
+
+- El sistema pasa a **dos barajas**: `marsella` (la actual) y `rws` (Rider-Waite-Smith 1909). Un
+  modelo `Deck` con clave natural por `slug`; `DeckCard.deck` con unicidad `(deck, slug)` — las dos
+  comparten `mayor-00-loco` — y `Agent.deck` / `Reading.deck` para saber con cuál se leyó. Las cinco
+  tiradas y los productos siguen siendo globales. Las barajas y las tarjetas con baraja se
+  desactivan, nunca se borran. ADR `0012-multi-deck.md`.
+- Los slugs RWS son canónicos de esa baraja: `mayor-01-mago`, `mayor-02-sacerdotisa`,
+  `mayor-05-hierofante`, `mayor-08-fuerza`, `mayor-11-justicia`, `mayor-13-muerte`; los menores
+  conservan el esquema de rangos. El admin muestra `deck` readonly al cambiar y filtra Cartas por
+  baraja.
+- Contrato de texto propio por baraja: Marsella cierra cada significado con una acción concreta
+  (15–50 palabras); RWS usa el significado clásico adaptado y sin acción forzada (20–60 palabras).
+  Las dos prohibiciones («no es X, es Y» y estados internos en `other_*`) siguen. `test_deck_quality`
+  valida cada baraja con su regla.
+- Los ejemplos de voz se parten por baraja: `reading.examples.marsella` y `reading.examples.rws`.
+  `reading.system_prompt(agent)` busca el de la baraja del agente. La persona pierde «leía con un
+  Marsella viejo» para no contradecir la baraja elegida.
+- Alexa queda en `rws` (fixture y migración 0027). El laboratorio elige **agente** y la baraja sale
+  de él; `manage.py chat|draw|deck` aceptan `--deck` y, sin él, usan la baraja del agente.
+- Imágenes: `static/cards/marsella/` y `static/cards/rws/`, cada una con su `SOURCES.md`; RWS se
+  redimensiona a 360 px sin recortar el borde del escaneo. La ruta se construye solo con
+  `deck.card_image_path(deck, slug)`.
+- `check_deck` valida por baraja (`--deck`), 78 cartas cada una, y `seed_deck` siembra por baraja
+  desde su fixture.
+- `reading_eval --deck <baraja>` usa el fixture de esa baraja: `reading_eval.marsella.json` (el que ya
+  existía, renombrado) y `reading_eval.rws.json`, con casos de los cinco servicios y las cartas de su
+  baraja.
 
 ## Rules every card inherits
 

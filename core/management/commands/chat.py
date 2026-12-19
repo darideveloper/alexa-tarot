@@ -7,7 +7,7 @@ network. Each flow runs in memory and nothing is stored (docs/records/spec.md).
 import json
 import sys
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from core.models import Agent, Spread
 from core.services import deck, llm, reading
@@ -29,6 +29,8 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--fake", action="store_true", help="Use a fake model reply.")
+        parser.add_argument("--agent", default="", help="Slug del agente; por defecto el primero activo.")
+        parser.add_argument("--deck", default="", help="Baraja; por defecto la del agente.")
         parser.add_argument("--name", default="", help="Nombre del cliente.")
         parser.add_argument("--product", default="", help="Producto comprado.")
         parser.add_argument("--situation", default="", help="Situación del cliente.")
@@ -46,9 +48,19 @@ class Command(BaseCommand):
         if not choice.isdigit() or not 1 <= int(choice) <= len(spreads):
             return
         spread = spreads[int(choice) - 1]
-        agent = Agent.objects.filter(active=True).order_by("id").first()
+        if options["agent"]:
+            agent = Agent.objects.filter(slug=options["agent"]).first()
+            if agent is None:
+                raise CommandError(f"no existe el agente: {options['agent']}")
+        else:
+            agent = Agent.objects.filter(active=True).order_by("id").first()
+        deck_slug = options["deck"] or (agent.deck.slug if agent else "marsella")
+        try:
+            deck_slug = deck.resolve(deck_slug).slug
+        except deck.DeckError as exc:
+            raise CommandError(str(exc))
         prompt = reading.system_prompt(agent)
-        catalog = deck.load()
+        catalog = deck.load(deck_slug)
         client = {
             key: value.strip()
             for key, value in (
@@ -78,7 +90,7 @@ class Command(BaseCommand):
                     return
             else:
                 question = fixed_question
-            cards = deck.draw_spread(spread, question_index, exclude=used)
+            cards = deck.draw_spread(spread, deck_slug, question_index, exclude=used)
             used.update(card["id"] for card in cards)
             complete = _fake(cards) if options["fake"] else None
             try:

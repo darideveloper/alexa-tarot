@@ -5,6 +5,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from core.models import (
+    Deck,
     Agent,
     Conversation,
     Job,
@@ -16,7 +17,7 @@ from core.models import (
 
 class AgentVersionTests(TestCase):
     def test_each_prompt_change_is_kept(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="v1", reading_prompt="r"
         )
         self.assertEqual(agent.versions.count(), 1)
@@ -30,7 +31,7 @@ class AgentVersionTests(TestCase):
 
 class ProductSpreadTests(TestCase):
     def setUp(self):
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         self.consulta = Spread.objects.get(slug="consulta")
@@ -117,7 +118,7 @@ class ProductSpreadTests(TestCase):
 
 class ModelInvariantTests(TestCase):
     def setUp(self):
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
 
@@ -130,7 +131,7 @@ class ModelInvariantTests(TestCase):
         self.assertEqual(self.agent.versions.count(), 1)
 
     def test_empty_prompt_is_not_versioned(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="otra", name="Otra", persona_prompt="", reading_prompt="r"
         )
         self.assertEqual(agent.versions.count(), 0)
@@ -217,7 +218,7 @@ class AgentSeedTests(TestCase):
         self.assertTrue(agent.active)
 
     def test_seed_renames_the_existing_agent(self):
-        Agent.objects.create(
+        Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota",
             name="Tarota",
             persona_prompt="p",

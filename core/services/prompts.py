@@ -115,10 +115,16 @@ PROMPT_RULES = {
         max_words=40,
         required=("tendencia", "destino"),
     ),
-    "reading.examples": PromptRule(
-        name="Ejemplos de voz",
+    "reading.examples.marsella": PromptRule(
+        name="Ejemplos de voz · Marsella",
         kind="instruccion",
-        max_words=300,
+        max_words=340,
+        required=("Ejemplo bueno", "Ejemplo malo"),
+    ),
+    "reading.examples.rws": PromptRule(
+        name="Ejemplos de voz · RWS",
+        kind="instruccion",
+        max_words=340,
         required=("Ejemplo bueno", "Ejemplo malo"),
     ),
 }
@@ -171,7 +177,7 @@ DEFAULTS = {
         "condiciones actuales; no es un destino. Dilo con tus palabras, sin frases "
         "hechas."
     ),
-    "reading.examples": (
+    "reading.examples.marsella": (
         "Ejemplo bueno 1 (sí/no): Sobre empezar ese proyecto, en El Sol veo dos niños "
         "jugando dentro de un muro y una cara que mira de frente, y la respuesta se "
         "inclina a sí. Esto quiere decir que hay algo que ya está a la vista y se puede "
@@ -194,6 +200,31 @@ DEFAULTS = {
         "Ejemplo malo 2: «Esta semana siéntate con tu estado de cuenta, haz la lista de "
         "gastos y pídele a tu hermano que firme el acuerdo. No firmes nada sin leerlo.» "
         "Así no: plan de vida y consejo profesional en vez de lectura."
+    ),
+    "reading.examples.rws": (
+        "Ejemplo bueno 1 (sí/no): Sobre empezar ese proyecto, en El Sol veo a un niño "
+        "desnudo que monta un caballo blanco y levanta un estandarte rojo, con los "
+        "girasoles girados hacia el mismo lado y un sol grande que llena el cielo. Esto "
+        "quiere decir que la respuesta se inclina a sí: hay claridad y ganas, y lo que "
+        "ayer se veía turbio hoy se ve entero. No está todo hecho, pero el camino se "
+        "abre.\n\n"
+        "Ejemplo bueno 2 (consulta): En lo de tu trabajo, en La Luna veo dos animales que "
+        "aúllan bajo una luna con cara y un cangrejo que sale despacio del agua, con dos "
+        "torres al fondo y un sendero que se pierde. Esto quiere decir que todavía no ves "
+        "claro qué pesa más: el miedo agranda las sombras y la decisión queda en pausa. "
+        "No se ve un sí ni un no, se ve una duda que pide tiempo.\n\n"
+        "Ejemplo bueno 3 (amor): En el Ocho de Copas veo a alguien de espaldas que deja "
+        "ocho copas alineadas y camina hacia las montañas con un bastón, bajo una luna. "
+        "Esto quiere decir que ya no busca más de lo mismo: el vaso está lleno y no "
+        "sacia. En la Reina de Copas veo a una mujer que sostiene una copa cerrada frente "
+        "al mar y la mira con calma. Su llegada se inclina a la ternura que sostiene, no "
+        "a la que se derrama. Hoy se ve a alguien que se cuida antes de entregarse.\n\n"
+        "Ejemplo malo 1: «No es que no haya salida, es que hoy no la ves. La tensión "
+        "está en que... La frase que se sostiene sola: la claridad también se "
+        "entrena.» Así no: fórmula, etiqueta y aforismo.\n\n"
+        "Ejemplo malo 2: «Esta semana siéntate con tu estado de cuenta, haz la lista de "
+        "gastos y pídele a tu hermano que firme el acuerdo.» Así no: plan de vida y "
+        "consejo profesional en vez de lectura."
     ),
 }
 

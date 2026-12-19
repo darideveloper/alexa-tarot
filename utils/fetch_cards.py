@@ -2,7 +2,7 @@
 
 One-off tool, not part of the runtime. It reads ``data/deck.json``, maps each
 card to the Lequart 1890 scans curated in mixvlad/TarotCards, and writes 360 px
-WebP files under ``static/cards``. ImageMagick's ``convert`` is required.
+WebP files under ``static/cards/marsella``. ImageMagick's ``convert`` is required.
 """
 
 import json
@@ -16,7 +16,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 DECK = ROOT / "data" / "deck.json"
-OUT = ROOT / "static" / "cards"
+OUT = ROOT / "static" / "cards" / "marsella"
 SOURCE = "https://raw.githubusercontent.com/mixvlad/TarotCards/main/tarot/marseille"
 METADATA = f"{SOURCE}/metadata.json"
 IMAGES = f"{SOURCE}/720px"

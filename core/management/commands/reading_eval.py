@@ -10,7 +10,7 @@ from django.core.management.base import BaseCommand, CommandError
 from core.models import Agent
 from core.services import deck, llm, reading, reading_guard
 
-DEFAULT_FIXTURE = "core/fixtures/reading_eval.json"
+DEFAULT_FIXTURE = "core/fixtures/reading_eval.{deck}.json"
 
 
 class Command(BaseCommand):
@@ -23,9 +23,14 @@ class Command(BaseCommand):
             help="Usa las respuestas del fixture; no llama a OpenRouter.",
         )
         parser.add_argument(
+            "--deck",
+            default="",
+            help="Baraja del catálogo; por defecto, la del agente.",
+        )
+        parser.add_argument(
             "--fixture",
-            default=DEFAULT_FIXTURE,
-            help="Ruta del fixture JSON.",
+            default="",
+            help="Ruta del fixture JSON; por defecto, el de la baraja.",
         )
         parser.add_argument(
             "--show",
@@ -34,16 +39,23 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        path = Path(options["fixture"])
+        agent = Agent.objects.filter(active=True).order_by("id").first()
+        deck_slug = options["deck"] or (agent.deck.slug if agent else "marsella")
+        try:
+            deck_slug = deck.resolve(deck_slug).slug
+        except deck.DeckError as exc:
+            raise CommandError(str(exc))
+
+        name = options["fixture"] or DEFAULT_FIXTURE.format(deck=deck_slug)
+        path = Path(name)
         if not path.is_absolute():
             path = Path(settings.BASE_DIR) / path
         if not path.exists():
             raise CommandError(f"No existe el fixture: {path}")
 
         cases = json.loads(path.read_text(encoding="utf-8"))
-        agent = Agent.objects.filter(active=True).order_by("id").first()
         prompt = reading.system_prompt(agent) if agent else reading.DEFAULT_PROMPT
-        catalog = deck.load()
+        catalog = deck.load(deck_slug)
 
         total = 0
         issue_total = 0

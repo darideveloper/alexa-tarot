@@ -6,6 +6,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from core.models import Agent, Conversation, Job, Message
+from core.models import Deck
 from core.channels import gowa
 
 from core.tests.helpers import PAYLOAD, SECRET, payload
@@ -67,7 +68,7 @@ class GowaParseTests(TestCase):
 @override_settings(GOWA_WEBHOOK_SECRET=SECRET)
 class WebhookTests(TestCase):
     def setUp(self):
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota",
             name="Tarota",
             persona_prompt="persona",

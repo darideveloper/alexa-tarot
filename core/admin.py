@@ -12,6 +12,7 @@ from unfold.admin import StackedInline, TabularInline
 from core.models import (
     Agent,
     Conversation,
+    Deck,
     DeckCard,
     Job,
     Message,
@@ -23,10 +24,11 @@ from core.models import (
     SpreadPosition,
 )
 from core.services import prompts
+from core.services.deck import card_image_path
 from project.admin_base import ModelAdminUnfoldBase
 
 
-def _card_images(cards):
+def _card_images(cards, deck_obj):
     if not cards:
         return "—"
     figures = format_html_join(
@@ -37,7 +39,7 @@ def _card_images(cards):
         "</figure>",
         (
             (
-                static(f"cards/{card['id']}.webp"),
+                static(card_image_path(deck_obj, card["id"])),
                 card.get("name", card["id"]),
                 "transform:rotate(180deg);" if card.get("reversed") else "",
                 f"{card.get('name', card['id'])} · {card.get('position', '')}"
@@ -51,7 +53,7 @@ def _card_images(cards):
     )
 
 
-def _card_strip(cards):
+def _card_strip(cards, deck_obj):
     """Thumbnails small enough for a changelist cell."""
     if not cards:
         return "—"
@@ -60,7 +62,7 @@ def _card_strip(cards):
         '<img src="{}" alt="{}" title="{}" style="height:36px;border-radius:.2rem;{}">',
         (
             (
-                static(f"cards/{card['id']}.webp"),
+                static(card_image_path(deck_obj, card["id"])),
                 card.get("name", card["id"]),
                 f"{card.get('name', card['id'])} · {card.get('position', '')}"
                 f"{' · invertida' if card.get('reversed') else ''}",
@@ -110,8 +112,8 @@ class AgentAdminForm(forms.ModelForm):
 @admin.register(Agent)
 class AgentAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "psychology"
-    list_display = ("name", "slug", "disclosure", "hours_start", "hours_end", "active")
-    list_filter = ("active", "disclosure")
+    list_display = ("name", "slug", "deck", "disclosure", "active")
+    list_filter = ("active", "deck", "disclosure")
     search_fields = ("name", "slug")
     form = AgentAdminForm
     fieldsets = (
@@ -121,6 +123,7 @@ class AgentAdmin(ModelAdminUnfoldBase):
                 "fields": (
                     "name",
                     "slug",
+                    "deck",
                     "model",
                     "disclosure",
                     "hours_start",
@@ -246,15 +249,43 @@ class PromptVersionAdmin(ModelAdminUnfoldBase):
         )
 
 
+@admin.register(Deck)
+class DeckAdmin(ModelAdminUnfoldBase):
+    sidebar_icon = "filter_vintage"
+    list_display = ("name", "slug", "active", "card_count")
+    list_filter = ("active",)
+    search_fields = ("name", "slug")
+    readonly_fields = ("slug",)
+    actions = ("deactivate", "reactivate")
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(cards_total=Count("cards"))
+
+    @admin.display(description="Cartas", ordering="cards_total")
+    def card_count(self, obj):
+        return obj.cards_total
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.action(description="Desactivar barajas")
+    def deactivate(self, request, queryset):
+        queryset.update(active=False)
+
+    @admin.action(description="Reactivar barajas")
+    def reactivate(self, request, queryset):
+        queryset.update(active=True)
+
+
 @admin.register(DeckCard)
 class DeckCardAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "style"
-    list_display = ("thumbnail", "name", "arcana", "suit", "rank", "active")
-    list_filter = ("arcana", "suit", "active")
+    list_display = ("thumbnail", "name", "deck", "arcana", "suit", "rank", "active")
+    list_filter = ("deck", "arcana", "suit", "active")
     search_fields = ("name", "slug")
     fieldsets = (
         ("Imagen", {"fields": ("image_preview",)}),
-        (None, {"fields": ("slug", "name", "arcana", "active")}),
+        (None, {"fields": ("deck", "slug", "name", "arcana", "active")}),
         ("Arcano mayor", {"fields": ("number",)}),
         ("Arcano menor", {"fields": ("suit", "rank")}),
         (
@@ -270,13 +301,13 @@ class DeckCardAdmin(ModelAdminUnfoldBase):
 
     def get_readonly_fields(self, request, obj=None):
         # The slug is what stored readings cite; it is frozen after create.
-        return ("slug", "image_preview") if obj else ("image_preview",)
+        return ("deck", "slug", "image_preview") if obj else ("image_preview",)
 
     @admin.display(description="")
     def thumbnail(self, obj):
         return format_html(
             '<img src="{}" alt="{}" style="height:40px;border-radius:.25rem;">',
-            static(f"cards/{obj.slug}.webp"),
+            static(card_image_path(obj.deck, obj.slug)),
             obj.name,
         )
 
@@ -286,7 +317,7 @@ class DeckCardAdmin(ModelAdminUnfoldBase):
             return "Guarda la carta para ver la imagen."
         return format_html(
             '<img src="{}" alt="{}" style="width:180px;border-radius:.4rem;">',
-            static(f"cards/{obj.slug}.webp"),
+            static(card_image_path(obj.deck, obj.slug)),
             obj.name,
         )
 
@@ -395,7 +426,7 @@ class SpreadAdmin(ModelAdminUnfoldBase):
     def last_reading_cards(self, obj):
         # Reading.Meta orders newest first; the spread is a mold, the cards are real.
         reading = obj.readings.first()
-        return _card_strip(reading.cards) if reading else "—"
+        return _card_strip(reading.cards, reading.deck) if reading else "—"
 
     @admin.display(description="")
     def last_reading_preview(self, obj):
@@ -409,7 +440,7 @@ class SpreadAdmin(ModelAdminUnfoldBase):
             '<p style="margin:0 0 .5rem;">{} · {}</p>{}',
             reading.question or "Sin pregunta",
             when,
-            _card_images(reading.cards),
+            _card_images(reading.cards, reading.deck),
         )
 
     def get_urls(self):
@@ -503,7 +534,7 @@ class ReadingInline(TabularInline):
 
     @admin.display(description="Cartas")
     def card_images(self, obj):
-        return _card_images(obj.cards)
+        return _card_images(obj.cards, obj.deck)
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -561,6 +592,7 @@ class ReadingAdmin(ModelAdminUnfoldBase):
     list_display = (
         "origin",
         "conversation",
+        "deck",
         "spread",
         "product",
         "question_index",
@@ -574,7 +606,7 @@ class ReadingAdmin(ModelAdminUnfoldBase):
         ("spread", RelatedOnlyFieldListFilter),
         "created_at",
     )
-    list_select_related = ("conversation", "product", "spread")
+    list_select_related = ("conversation", "deck", "product", "spread")
     search_fields = (
         "conversation__phone",
         "conversation__name",
@@ -582,6 +614,7 @@ class ReadingAdmin(ModelAdminUnfoldBase):
         "question",
     )
     readonly_fields = (
+        "deck",
         "spread",
         "cards",
         "bubbles",
@@ -595,6 +628,7 @@ class ReadingAdmin(ModelAdminUnfoldBase):
             {
                 "fields": (
                     "conversation",
+                    "deck",
                     "spread",
                     "product",
                     "question_index",
@@ -615,11 +649,11 @@ class ReadingAdmin(ModelAdminUnfoldBase):
 
     @admin.display(description="Cartas")
     def card_strip(self, obj):
-        return _card_strip(obj.cards)
+        return _card_strip(obj.cards, obj.deck)
 
     @admin.display(description="Vista de las cartas")
     def card_images(self, obj):
-        return _card_images(obj.cards)
+        return _card_images(obj.cards, obj.deck)
 
 
 @admin.register(Job)

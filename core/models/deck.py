@@ -4,6 +4,45 @@ from django.db import models
 
 from core.constants import LEANS, RANKS, SUITS
 
+class DeckManager(models.Manager):
+    """Lets a fixture and `dumpdata` name a deck by its slug, not its id."""
+
+    def get_by_natural_key(self, slug):
+        return self.get(slug=slug)
+
+
+class Deck(models.Model):
+    """A deck: its own 78 cards and its own images.
+
+    A card slug is unique inside its deck, so two decks may share names
+    (`mayor-00-loco`). Stored readings cite the deck too.
+    """
+
+    slug = models.SlugField(
+        "identificador",
+        unique=True,
+        help_text="No cambia nunca: las lecturas guardadas lo citan.",
+    )
+    name = models.CharField("nombre", max_length=80)
+    description = models.TextField("nota", blank=True)
+    active = models.BooleanField(
+        "activa", default=True, help_text="Una baraja inactiva no se ofrece."
+    )
+
+    objects = DeckManager()
+
+    class Meta:
+        verbose_name = "baraja"
+        verbose_name_plural = "barajas"
+        ordering = ["id"]
+
+    def __str__(self):
+        return self.name
+
+    def natural_key(self):
+        return (self.slug,)
+
+
 class DeckCard(models.Model):
     """One of the 78 cards; the admin is the only editor after the seed."""
 
@@ -16,9 +55,14 @@ class DeckCard(models.Model):
         NO = "no", "No"
         DEPENDS = "depende", "Depende"
 
+    deck = models.ForeignKey(
+        Deck,
+        on_delete=models.PROTECT,
+        related_name="cards",
+        verbose_name="baraja",
+    )
     slug = models.SlugField(
         "identificador",
-        unique=True,
         help_text="No cambia nunca: las lecturas guardadas lo citan.",
     )
     name = models.CharField("nombre", max_length=80)
@@ -72,6 +116,9 @@ class DeckCard(models.Model):
         verbose_name_plural = "cartas"
         ordering = ["id"]
         constraints = [
+            models.UniqueConstraint(
+                fields=["deck", "slug"], name="deck_card_slug_unique"
+            ),
             models.CheckConstraint(
                 condition=models.Q(arcana__in=["mayor", "menor"]),
                 name="deck_card_arcana_valid",

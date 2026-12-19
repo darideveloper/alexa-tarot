@@ -128,6 +128,19 @@ def _usable_prompt(text):
     return text
 
 
+def _examples(agent):
+    """The voice examples of the agent's deck, or the generic ones."""
+    keys = []
+    if agent is not None and agent.deck_id:
+        keys.append(f"reading.examples.{agent.deck.slug}")
+    keys.append("reading.examples")
+    for key in keys:
+        text = _usable_prompt(prompts.prompt_text(key))
+        if text:
+            return text
+    return ""
+
+
 def system_prompt(agent):
     """The active prompts, the agent fallback, or the terminal fallback."""
     if agent is None:
@@ -139,7 +152,7 @@ def system_prompt(agent):
     base = "\n\n".join(part for part in parts if part)
     if not base:
         return DEFAULT_PROMPT
-    examples = _usable_prompt(prompts.prompt_text("reading.examples"))
+    examples = _examples(agent)
     if examples:
         base = f"{base}\n\nEjemplos de voz:\n{examples}"
     return base
@@ -187,7 +200,7 @@ def build_messages(
 ):
     """Return the system prompt plus one user turn carrying history and cards."""
     if cards and catalog is None:
-        catalog = deck.load()
+        raise ValueError("build_messages needs the deck catalog for drawn cards")
     lines = []
     if client:
         facts = _client_lines(client)

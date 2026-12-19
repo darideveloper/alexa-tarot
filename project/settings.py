@@ -256,6 +256,11 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {
+                        "title": _("Barajas"),
+                        "icon": "filter_vintage",
+                        "link": reverse_lazy("admin:core_deck_changelist"),
+                    },
+                    {
                         "title": _("Cartas"),
                         "icon": "style",
                         "link": reverse_lazy("admin:core_deckcard_changelist"),

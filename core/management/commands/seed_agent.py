@@ -11,7 +11,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from core.models import Agent, Prompt
+from core.models import Agent, Deck, Prompt
 from core.services.reading import DEFAULT_PROMPT
 
 READING_PROMPT = (
@@ -32,6 +32,13 @@ def fixture_fields():
         return data[0]["fields"]
     except (FileNotFoundError, json.JSONDecodeError, KeyError, IndexError, TypeError):
         return None
+
+
+def deck_from(fields):
+    """The fixture's deck, or `rws`, or whatever deck exists; the seed default."""
+    slugs = fields.get("deck") or []
+    slug = slugs[0] if slugs else "rws"
+    return Deck.objects.filter(slug=slug).first() or Deck.objects.order_by("id").first()
 
 
 def seed_agent_prompts(agent):
@@ -68,6 +75,8 @@ class Command(BaseCommand):
             agent.hours_start = fields.get("hours_start", agent.hours_start)
             agent.hours_end = fields.get("hours_end", agent.hours_end)
         agent.model = agent.model or "anthropic/claude-haiku-5.5"
+        if agent.deck_id is None:
+            agent.deck = deck_from(fixture_fields() or {})
         agent.active = True
         agent.save()
         seed_agent_prompts(agent)

@@ -6,6 +6,7 @@ from core.constants import TOTAL_CARDS
 from core.models import (
     Agent,
     Conversation,
+    Deck,
     DeckCard,
     Reading,
     Spread,
@@ -57,9 +58,12 @@ class DeckAdminTests(TestCase):
 
         request = RequestFactory().get("/admin/")
         model_admin = admin.site._registry[DeckCard]
-        card = DeckCard.objects.get(slug="mayor-00-loco")
+        card = DeckCard.objects.get(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco")
         self.assertNotIn("slug", model_admin.get_readonly_fields(request))
-        self.assertEqual(model_admin.get_readonly_fields(request, card), ("slug", "image_preview"))
+        self.assertEqual(
+            model_admin.get_readonly_fields(request, card),
+            ("deck", "slug", "image_preview"),
+        )
 
         html = self.client.get(
             reverse("admin:core_deckcard_change", args=[card.pk])
@@ -90,12 +94,12 @@ class DeckAdminTests(TestCase):
 
         request = RequestFactory().get("/admin/")
         model_admin = admin.site._registry[DeckCard]
-        cards = DeckCard.objects.filter(slug="mayor-00-loco")
+        cards = DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco")
 
         model_admin.deactivate(request, cards)
-        self.assertFalse(DeckCard.objects.get(slug="mayor-00-loco").active)
+        self.assertFalse(DeckCard.objects.get(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").active)
         model_admin.reactivate(request, cards)
-        self.assertTrue(DeckCard.objects.get(slug="mayor-00-loco").active)
+        self.assertTrue(DeckCard.objects.get(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").active)
 
     def test_spread_list_shows_the_position_count(self):
         from django.contrib import admin
@@ -174,27 +178,34 @@ class CardImageTests(TestCase):
     CARDS = Path(__file__).resolve().parents[2] / "static" / "cards"
 
     def test_every_active_card_has_an_image(self):
-        active = list(DeckCard.objects.filter(active=True))
-        self.assertEqual(len(active), TOTAL_CARDS)
-        for card in active:
-            path = self.CARDS / f"{card.slug}.webp"
-            self.assertTrue(path.exists(), card.slug)
-            self.assertGreater(path.stat().st_size, 0, card.slug)
-            header = path.read_bytes()[:12]
-            self.assertEqual(header[:4], b"RIFF", card.slug)
-            self.assertEqual(header[8:12], b"WEBP", card.slug)
+        for deck in Deck.objects.all():
+            active = list(DeckCard.objects.filter(deck=deck, active=True))
+            self.assertEqual(len(active), TOTAL_CARDS, deck.slug)
+            for card in active:
+                path = self.CARDS / deck.slug / f"{card.slug}.webp"
+                self.assertTrue(path.exists(), f"{deck.slug}/{card.slug}")
+                self.assertGreater(path.stat().st_size, 0, card.slug)
+                header = path.read_bytes()[:12]
+                self.assertEqual(header[:4], b"RIFF", card.slug)
+                self.assertEqual(header[8:12], b"WEBP", card.slug)
 
-    def test_the_deck_has_exactly_the_active_cards(self):
-        files = {path.stem for path in self.CARDS.glob("*.webp")}
-        expected = set(
-            DeckCard.objects.filter(active=True).values_list("slug", flat=True)
-        )
-        self.assertEqual(files, expected)
+    def test_each_deck_has_exactly_its_active_cards(self):
+        for deck in Deck.objects.all():
+            files = {path.stem for path in (self.CARDS / deck.slug).glob("*.webp")}
+            expected = set(
+                DeckCard.objects.filter(deck=deck, active=True).values_list(
+                    "slug", flat=True
+                )
+            )
+            self.assertEqual(files, expected, deck.slug)
 
     def test_sources_name_the_license(self):
-        text = (self.CARDS / "SOURCES.md").read_text(encoding="utf-8")
+        marsella = (self.CARDS / "marsella" / "SOURCES.md").read_text(encoding="utf-8")
         for needle in ("Lequart", "1890", "Public domain", "Wikimedia Commons"):
-            self.assertIn(needle, text)
+            self.assertIn(needle, marsella)
+        rws = (self.CARDS / "rws" / "SOURCES.md").read_text(encoding="utf-8")
+        for needle in ("Rider-Waite-Smith", "1909", "Public domain"):
+            self.assertIn(needle, rws)
 
 
 class CardPreviewTests(TestCase):
@@ -203,8 +214,8 @@ class CardPreviewTests(TestCase):
             "preview", "preview@example.com", "pw"
         )
         self.client.force_login(self.user)
-        self.card = DeckCard.objects.get(slug="mayor-00-loco")
-        agent = Agent.objects.create(
+        self.card = DeckCard.objects.get(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco")
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="preview-agent",
             name="Preview",
             persona_prompt="p",
@@ -213,7 +224,7 @@ class CardPreviewTests(TestCase):
         self.conversation = Conversation.objects.create(
             agent=agent, phone="5215512345678"
         )
-        self.reading = Reading.objects.create(
+        self.reading = Reading.objects.create(deck=Deck.objects.get(slug="marsella"), 
             conversation=self.conversation,
             cards=[
                 {
@@ -228,29 +239,59 @@ class CardPreviewTests(TestCase):
 
     def test_deckcard_list_shows_the_thumbnail(self):
         response = self.client.get(reverse("admin:core_deckcard_changelist"))
-        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "/static/cards/marsella/mayor-00-loco.webp")
 
     def test_deckcard_change_shows_the_preview(self):
         response = self.client.get(
             reverse("admin:core_deckcard_change", args=[self.card.pk])
         )
-        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "/static/cards/marsella/mayor-00-loco.webp")
 
     def test_reading_change_shows_the_drawn_cards(self):
         response = self.client.get(
             reverse("admin:core_reading_change", args=[self.reading.pk])
         )
-        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "/static/cards/marsella/mayor-00-loco.webp")
         self.assertContains(response, "invertida")
+
+    def test_reading_from_the_rws_deck_shows_its_own_images(self):
+        reading = Reading.objects.create(
+            deck=Deck.objects.get(slug="rws"),
+            conversation=self.conversation,
+            cards=[
+                {
+                    "id": "mayor-00-loco",
+                    "name": "El Loco",
+                    "position": "la situación",
+                    "reversed": False,
+                }
+            ],
+            bubbles=["ok"],
+        )
+        response = self.client.get(
+            reverse("admin:core_reading_change", args=[reading.pk])
+        )
+
+        self.assertContains(response, "/static/cards/rws/mayor-00-loco.webp")
+
+    def test_an_rws_card_thumbnail_uses_its_deck_folder(self):
+        rws_card = DeckCard.objects.get(
+            deck=Deck.objects.get(slug="rws"), slug="mayor-00-loco"
+        )
+        response = self.client.get(
+            reverse("admin:core_deckcard_change", args=[rws_card.pk])
+        )
+
+        self.assertContains(response, "/static/cards/rws/mayor-00-loco.webp")
 
     def test_conversation_inline_shows_the_drawn_cards(self):
         response = self.client.get(
             reverse("admin:core_conversation_change", args=[self.conversation.pk])
         )
-        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "/static/cards/marsella/mayor-00-loco.webp")
 
     def test_reading_without_cards_shows_a_dash(self):
-        reading = Reading.objects.create(
+        reading = Reading.objects.create(deck=Deck.objects.get(slug="marsella"), 
             conversation=self.conversation, cards=[], bubbles=[]
         )
         response = self.client.get(
@@ -306,7 +347,7 @@ class SpreadPositionAdminTests(TestCase):
         self.assertContains(response, "positions-0-label")
 
     def test_spread_change_shows_the_last_reading_cards(self):
-        Reading.objects.create(
+        Reading.objects.create(deck=Deck.objects.get(slug="marsella"), 
             spread=self.spread,
             question="¿Me quiere?",
             cards=[
@@ -324,7 +365,7 @@ class SpreadPositionAdminTests(TestCase):
         )
         self.assertContains(response, "Última lectura")
         self.assertContains(response, "¿Me quiere?")
-        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "/static/cards/marsella/mayor-00-loco.webp")
 
     def test_spread_change_without_readings_says_so(self):
         response = self.client.get(
@@ -333,22 +374,22 @@ class SpreadPositionAdminTests(TestCase):
         self.assertContains(response, "Sin lecturas todavía.")
 
     def test_spread_list_shows_the_last_reading_cards(self):
-        Reading.objects.create(
+        Reading.objects.create(deck=Deck.objects.get(slug="marsella"), 
             spread=self.spread,
             cards=[{"id": "mayor-00-loco", "name": "El Loco", "position": "la situación"}],
             bubbles=["ok"],
         )
         response = self.client.get(reverse("admin:core_spread_changelist"))
-        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "/static/cards/marsella/mayor-00-loco.webp")
 
     def test_reading_list_shows_the_cards(self):
-        Reading.objects.create(
+        Reading.objects.create(deck=Deck.objects.get(slug="marsella"), 
             spread=self.spread,
             cards=[{"id": "mayor-00-loco", "name": "El Loco", "position": "la situación"}],
             bubbles=["ok"],
         )
         response = self.client.get(reverse("admin:core_reading_changelist"))
-        self.assertContains(response, "/static/cards/mayor-00-loco.webp")
+        self.assertContains(response, "/static/cards/marsella/mayor-00-loco.webp")
 
     def test_inlines_use_unfold(self):
         from unfold.admin import StackedInline, TabularInline

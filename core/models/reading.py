@@ -2,7 +2,7 @@ from django.db import models
 
 from core.models.commerce import Product
 from core.models.conversation import Conversation
-from core.models.deck import Spread
+from core.models.deck import Deck, Spread
 
 class Reading(models.Model):
     class Verdict(models.TextChoices):
@@ -18,6 +18,13 @@ class Reading(models.Model):
         blank=True,
         related_name="readings",
         verbose_name="conversación",
+    )
+    deck = models.ForeignKey(
+        Deck,
+        on_delete=models.PROTECT,
+        related_name="readings",
+        verbose_name="baraja",
+        help_text="La baraja con la que se leyó; fija las imágenes.",
     )
     product = models.ForeignKey(
         Product,

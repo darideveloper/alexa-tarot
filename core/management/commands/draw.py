@@ -12,6 +12,11 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
+            "--deck",
+            default="marsella",
+            help="Baraja a tirar (por defecto, marsella).",
+        )
+        parser.add_argument(
             "--shape",
             default="muestra",
             help="Tirada activa a mostrar, por su identificador (por defecto muestra).",
@@ -26,14 +31,15 @@ class Command(BaseCommand):
         seed = options["seed"]
         rng = random.Random(seed) if seed is not None else None
         try:
-            drawn = deck.draw(options["shape"], rng)
+            deck_slug = deck.resolve(options["deck"]).slug
+            drawn = deck.draw(options["shape"], deck_slug, rng)
         except deck.DeckError as exc:
             raise CommandError(str(exc))
-        header = options["shape"]
+        header = f"{options['shape']} · {deck_slug}"
         if seed is not None:
             header += f" · semilla {seed}"
         self.stdout.write(header)
-        cards = deck.load()
+        cards = deck.load(deck_slug)
         for index, card in enumerate(drawn, start=1):
             orientation = "invertida" if card["reversed"] else "al derecho"
             lean = cards[card["id"]]["reversed_lean" if card["reversed"] else "lean"]

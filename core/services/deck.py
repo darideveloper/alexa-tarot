@@ -1,23 +1,37 @@
-"""Tarot deck: the 78 cards and the spreads, read from the database.
+"""Tarot decks: the 78 cards of a deck, read from the database.
 
-The data migration and `manage.py seed_deck` fill the rows; the admin edits
-them. Card slugs never change between releases because stored readings cite
-them (docs/plan-arquitectura.md §11).
+Two decks share one table: `marsella` and `rws`. A card slug is stable and
+unique inside its deck, because stored readings cite it. `data/deck.json` and
+`data/deck-rws.json` are the seed fixtures; the runtime never reads them.
 """
 
 import random
 
-from core.models import DeckCard, Spread
+from core.models import Deck, DeckCard, Spread
 
 LEAN_LABELS = {"si": "sí", "no": "no", "depende": "depende"}
+
+IMAGE_ROOT = "cards"
 
 
 class DeckError(Exception):
     """The deck or the spread is empty, missing or inactive."""
 
 
-def _catalog():
-    """Every active card keyed by slug, in the shape the reading engine uses."""
+def resolve(deck):
+    """A `Deck` row from a `Deck` or a slug. Inactive or unknown raises."""
+    if isinstance(deck, Deck):
+        if not deck.active:
+            raise DeckError(f"inactive deck: {deck.slug}")
+        return deck
+    found = Deck.objects.filter(slug=deck, active=True).first()
+    if found is None:
+        raise DeckError(f"unknown or inactive deck: {deck}")
+    return found
+
+
+def _catalog(deck):
+    """Every active card of one deck keyed by slug, in the reading engine shape."""
     return {
         card.slug: {
             "id": card.slug,
@@ -37,26 +51,35 @@ def _catalog():
             "lean": card.lean,
             "reversed_lean": card.reversed_lean,
         }
-        for card in DeckCard.objects.filter(active=True)
+        for card in DeckCard.objects.filter(deck=deck, active=True)
     }
 
 
-def load():
-    """Read every active card from the database; no cache."""
-    data = _catalog()
+def load(deck):
+    """Read every active card of one deck; no cache."""
+    deck = resolve(deck)
+    data = _catalog(deck)
     if not data:
         raise DeckError(
-            "the deck is empty: run `manage.py migrate` or `manage.py seed_deck`"
+            f"the deck {deck.slug} is empty: run "
+            f"`manage.py seed_deck --deck {deck.slug}`"
         )
     return data
 
 
-def card(slug):
-    data = load()
+def card(deck, slug):
+    """One card of one deck, in the catalog shape."""
+    data = load(deck)
     try:
         return data[slug]
     except KeyError:
-        raise DeckError(f"unknown or inactive card: {slug}")
+        raise DeckError(f"unknown or inactive card in {deck.slug}: {slug}")
+
+
+def card_image_path(deck, slug):
+    """The static path of a card image: `cards/<deck>/<slug>.webp`."""
+    deck_slug = deck.slug if isinstance(deck, Deck) else deck
+    return f"{IMAGE_ROOT}/{deck_slug}/{slug}.webp"
 
 
 def _resolve_spread(spread):
@@ -85,12 +108,13 @@ def positions(spread, question_index=None):
 REVERSED_CHANCE = 0.5
 
 
-def draw(positions, rng=None, exclude=()):
-    """Draw one spread (a slug) or an explicit list of positions.
+def draw(positions, deck, rng=None, exclude=()):
+    """Draw one position list of one deck.
 
     Cards are unique inside a draw and never come from `exclude`, so a session
     can pass the ids it already used.
     """
+    deck = resolve(deck)
     if isinstance(positions, str):
         positions = list(
             _resolve_spread(positions).positions.values_list("label", flat=True)
@@ -100,7 +124,7 @@ def draw(positions, rng=None, exclude=()):
         raise DeckError("a draw needs at least one position")
     if rng is None:
         rng = random.SystemRandom()
-    data = load()
+    data = load(deck)
     excluded = set(exclude or ())
     available = [slug for slug in data if slug not in excluded]
     if len(available) < len(positions):
@@ -119,10 +143,11 @@ def draw(positions, rng=None, exclude=()):
     ]
 
 
-def draw_spread(spread, question_index=None, exclude=(), rng=None):
+def draw_spread(spread, deck, question_index=None, exclude=(), rng=None):
     """Draw the whole spread, or only the positions of one question slot."""
     return draw(
         positions(spread, question_index),
+        deck,
         rng=rng,
         exclude=exclude,
     )

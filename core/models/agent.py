@@ -3,6 +3,8 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.formats import date_format
 
+from core.models.deck import Deck
+
 class Agent(models.Model):
     class Disclosure(models.TextChoices):
         NONE = "none", "Nunca menciona IA"
@@ -11,6 +13,13 @@ class Agent(models.Model):
 
     slug = models.SlugField("identificador", unique=True)
     name = models.CharField("nombre público", max_length=80)
+    deck = models.ForeignKey(
+        Deck,
+        on_delete=models.PROTECT,
+        related_name="agents",
+        verbose_name="baraja",
+        help_text="La baraja con la que lee este agente.",
+    )
     persona_prompt = models.TextField(
         "prompt de personalidad",
         help_text="Se edita desde el dashboard. Cada guardado conserva una versión anterior.",

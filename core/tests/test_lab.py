@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 from core.models import Agent, Reading, Spread
+from core.models import Deck
 from core.services import llm, reading
 
 class ReadingLabModelTests(TestCase):
@@ -24,7 +25,7 @@ class ReadingLabModelTests(TestCase):
             "bubbles": ["ok"],
         }
         values.update(overrides)
-        return Reading.objects.create(**values)
+        return Reading.objects.create(deck=Deck.objects.get(slug="marsella"), **values)
 
     def test_reading_can_have_no_conversation(self):
         reading = self._reading()
@@ -57,6 +58,13 @@ class ReadingLabViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_superuser("lab", "lab@example.com", "pw")
         self.client.force_login(self.user)
+        self.agent = Agent.objects.create(
+            deck=Deck.objects.get(slug="marsella"),
+            slug="lab-agent",
+            name="Lab",
+            persona_prompt="p",
+            reading_prompt="r",
+        )
 
     def test_lab_needs_staff(self):
         self.client.logout()
@@ -83,7 +91,7 @@ class ReadingLabViewTests(TestCase):
         self.assertContains(response, "lab-service-tab")
         self.assertContains(response, 'aria-current="page"')
         for slug in ("muestra", "sino", "consulta", "larga", "amor"):
-            self.assertContains(response, f'href="?spread={slug}"')
+            self.assertContains(response, f'href="?spread={slug}&agent=')
 
     def test_draw_stores_cards_in_the_session(self):
         response = self.client.post(
@@ -154,7 +162,7 @@ class ReadingLabChatTests(TestCase):
             "labchat", "labchat@example.com", "pw"
         )
         self.client.force_login(self.user)
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="lab-agent",
             name="Lab Agent",
             persona_prompt="PERSONA",
@@ -261,7 +269,7 @@ class ReadingLabDetailsTests(TestCase):
             "labdetails", "labdetails@example.com", "pw"
         )
         self.client.force_login(self.user)
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="lab-details",
             name="Lab Details",
             persona_prompt="PERSONA",

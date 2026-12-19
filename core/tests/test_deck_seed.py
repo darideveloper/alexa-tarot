@@ -4,6 +4,7 @@ from django.test import TestCase
 from core.management.commands import seed_deck
 from core.models import (
     Agent,
+    Deck,
     DeckCard,
     Product,
     Reading,
@@ -26,8 +27,13 @@ class DeckSeedTests(TestCase):
         output = self.seed()
 
         self.assertIn("78", output)
-        self.assertEqual(DeckCard.objects.count(), 78)
-        self.assertEqual(DeckCard.objects.filter(arcana="mayor").count(), 22)
+        marsella = Deck.objects.get(slug="marsella")
+        rws = Deck.objects.get(slug="rws")
+        self.assertEqual(DeckCard.objects.filter(deck=marsella).count(), 78)
+        self.assertEqual(DeckCard.objects.filter(deck=rws).count(), 78)
+        self.assertEqual(
+            DeckCard.objects.filter(deck=marsella, arcana="mayor").count(), 22
+        )
         self.assertEqual(Spread.objects.count(), 5)
         self.assertEqual(Spread.objects.get(is_sample=True).slug, "muestra")
 
@@ -74,24 +80,24 @@ class DeckSeedTests(TestCase):
     def test_seed_is_idempotent(self):
         output = self.seed()
 
-        self.assertIn("cartas: 0 nuevas, 0 actualizadas", output)
+        self.assertIn("marsella: 0 nuevas, 0 actualizadas", output)
+        self.assertIn("rws: 0 nuevas, 0 actualizadas", output)
         self.assertIn("tiradas: 0 nuevas, 0 actualizadas", output)
-        self.assertEqual(DeckCard.objects.count(), 78)
         self.assertEqual(Spread.objects.count(), 5)
         self.assertEqual(SpreadPosition.objects.count(), 24)
 
     def test_seed_keeps_edited_content(self):
-        DeckCard.objects.filter(slug="mayor-00-loco").update(name="El Loco editado")
+        DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").update(name="El Loco editado")
 
         output = self.seed()
 
-        self.assertIn("cartas: 0 nuevas, 0 actualizadas", output)
+        self.assertIn("marsella: 0 nuevas, 0 actualizadas", output)
         self.assertEqual(
-            DeckCard.objects.get(slug="mayor-00-loco").name, "El Loco editado"
+            DeckCard.objects.get(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").name, "El Loco editado"
         )
 
     def test_force_overwrites_the_rows_and_the_layout(self):
-        DeckCard.objects.filter(slug="mayor-00-loco").update(
+        DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").update(
             name="Editado", active=False
         )
         spread = Spread.objects.get(slug="consulta")
@@ -99,8 +105,8 @@ class DeckSeedTests(TestCase):
 
         output = self.seed(force=True)
 
-        self.assertIn("cartas: 0 nuevas, 78 actualizadas", output)
-        card = DeckCard.objects.get(slug="mayor-00-loco")
+        self.assertIn("marsella: 0 nuevas, 78 actualizadas", output)
+        card = DeckCard.objects.get(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco")
         self.assertEqual(card.name, "El Loco")
         self.assertTrue(card.active)
         spread.refresh_from_db()
@@ -108,11 +114,12 @@ class DeckSeedTests(TestCase):
         self.assertEqual(spread.positions.get(order=1).label, "pasado")
 
     def test_seed_counts_match_the_fixture(self):
-        fixture = seed_deck.load_fixture()
+        fixture = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
+        marsella = Deck.objects.get(slug="marsella")
 
         self.assertEqual(len(fixture), 78)
         self.assertEqual(
-            DeckCard.objects.filter(slug__in=fixture).count(), 78
+            DeckCard.objects.filter(deck=marsella, slug__in=fixture).count(), 78
         )
 
     def test_seeded_spreads_match_the_plan(self):
@@ -161,7 +168,7 @@ class DeckCommandsTests(TestCase):
         self.assertIn("5 tiradas", text)
 
     def test_an_inactive_card_is_only_a_warning(self):
-        DeckCard.objects.filter(slug="mayor-00-loco").update(active=False)
+        DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").update(active=False)
         out = StringIO()
 
         call_command("check_deck", stdout=out)
@@ -171,7 +178,7 @@ class DeckCommandsTests(TestCase):
     def test_a_missing_card_is_an_error(self):
         from django.core.management.base import CommandError
 
-        DeckCard.objects.filter(slug="mayor-00-loco").delete()
+        DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").delete()
 
         with self.assertRaises(CommandError):
             call_command("check_deck", stdout=StringIO(), stderr=StringIO())
@@ -179,7 +186,7 @@ class DeckCommandsTests(TestCase):
     def test_an_incoherent_card_is_an_error(self):
         from django.core.management.base import CommandError
 
-        DeckCard.objects.filter(slug="mayor-00-loco").update(meaning="")
+        DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").update(meaning="")
         err = StringIO()
 
         with self.assertRaises(CommandError):
@@ -205,7 +212,7 @@ class DeckCommandsTests(TestCase):
     def test_an_active_product_without_a_spread_is_an_error(self):
         from django.core.management.base import CommandError
 
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         Product.objects.create(

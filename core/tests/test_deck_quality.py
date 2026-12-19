@@ -138,3 +138,64 @@ class DeckQualityTests(TestCase):
                 words = len(self.cards[slug][field].split())
                 self.assertGreaterEqual(words, 15, f"{slug}.{field}")
                 self.assertLessEqual(words, 50, f"{slug}.{field}")
+
+
+class RwsQualityTests(TestCase):
+    """The RWS deck keeps its own contract: classic meanings, no forced action."""
+
+    def setUp(self):
+        self.cards = json.loads(
+            Path("data/deck-rws.json").read_text(encoding="utf-8")
+        )
+
+    def test_the_deck_is_complete(self):
+        self.assertEqual(len(self.cards), 78)
+        majors = [card for card in self.cards.values() if card["arcana"] == "mayor"]
+        self.assertEqual(len(majors), 22)
+        self.assertEqual({card["number"] for card in majors}, set(range(22)))
+        for suit in ("bastos", "copas", "espadas", "oros"):
+            cards = [
+                card
+                for card in self.cards.values()
+                if card.get("suit") == suit
+            ]
+            self.assertEqual(len(cards), 14, suit)
+
+    def test_meanings_stay_within_the_budget(self):
+        for slug, card in self.cards.items():
+            for field in ("meaning", "reversed_meaning"):
+                words = len(card[field].split())
+                self.assertGreaterEqual(words, 20, f"{slug}.{field}")
+                self.assertLessEqual(words, 60, f"{slug}.{field}")
+
+    def test_no_no_es_x_es_y_template(self):
+        for slug, card in self.cards.items():
+            for field in ("meaning", "reversed_meaning"):
+                self.assertNotRegex(
+                    card[field], TEMPLATE, f"{slug}.{field}: «no es X, es Y»"
+                )
+
+    def test_other_fields_do_not_assert_inner_states(self):
+        for slug, card in self.cards.items():
+            for field in ("other_meaning", "other_reversed_meaning"):
+                self.assertNotRegex(
+                    card[field], INNER_STATE, f"{slug}.{field}: estado interno"
+                )
+
+    def test_keywords_and_leans_are_closed(self):
+        from core.constants import LEANS
+
+        for slug, card in self.cards.items():
+            self.assertEqual(len(card["keywords"]), 3, f"{slug}.keywords")
+            self.assertEqual(
+                len(card["reversed_keywords"]), 3, f"{slug}.reversed_keywords"
+            )
+            self.assertIn(card["lean"], LEANS, f"{slug}.lean")
+            self.assertIn(card["reversed_lean"], LEANS, f"{slug}.reversed_lean")
+
+    def test_visual_descriptions_present_and_bounded(self):
+        for slug, card in self.cards.items():
+            for field in ("image_description", "image_description_reversed"):
+                words = len(card.get(field, "").split())
+                self.assertGreaterEqual(words, 10, f"{slug}.{field}")
+                self.assertLessEqual(words, 60, f"{slug}.{field}")

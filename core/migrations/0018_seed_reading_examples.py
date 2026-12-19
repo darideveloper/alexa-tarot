@@ -6,8 +6,10 @@ from core.services.prompts import DEFAULTS, PROMPT_RULES
 def seed_examples(apps, schema_editor):
     Prompt = apps.get_model("core", "Prompt")
     PromptVersion = apps.get_model("core", "PromptVersion")
-    key = "reading.examples"
-    rule = PROMPT_RULES[key]
+    key = "reading.examples.marsella"
+    rule = PROMPT_RULES.get(key)
+    if rule is None:
+        return
     prompt, created = Prompt.objects.get_or_create(
         key=key,
         defaults={

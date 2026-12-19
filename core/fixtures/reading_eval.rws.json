@@ -1,0 +1,399 @@
+[
+  {
+    "name": "Nadia (muestra)",
+    "steps": [
+      {
+        "question": "¿Me conviene aceptar la sociedad con mi hermano?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "mayor-19-sol",
+            "name": "El Sol",
+            "position": "la situación",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En El Sol veo a un niño que monta un caballo blanco y levanta un estandarte rojo, con los girasoles girados hacia el mismo lado. Esto quiere decir que lo que traen ya está a la vista y se sostiene.",
+            "El sol grande llena el cielo y deja poco rincón en sombra. Se inclina a que sí, con la condición de poner por escrito lo que hoy va de palabra.",
+            "Hoy se ve el camino más claro que ayer."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Nadia",
+      "product": "Muestra",
+      "situation": "sociedad con su hermano"
+    }
+  },
+  {
+    "name": "Iván (sí/no)",
+    "steps": [
+      {
+        "question": "¿Voy a poder pagar la deuda este año?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "mayor-18-luna",
+            "name": "La Luna",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "veredicto": "no_por_ahora",
+          "burbujas": [
+            "En La Luna veo un cangrejo que sale despacio del agua y dos animales que aúllan bajo una luna con cara. No es que no haya salida, es que hoy no la ves.",
+            "El sendero entre las torres se pierde en la penumbra y todavía no se distingue el final. Se inclina a no por ahora.",
+            "El agua quieta pide tiempo antes de moverse."
+          ]
+        }
+      },
+      {
+        "question": "¿Me conviene firmar el crédito?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "copas-08",
+            "name": "Ocho de Copas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "veredicto": "no_por_ayuda",
+          "burbujas": [
+            "En el Ocho de Copas invertido veo a alguien de espaldas que deja ocho copas alineadas y camina hacia las montañas. No firmes nada mientras sigas en esta bruma.",
+            "Bajo la luna, el bastón marca el paso pero el rumbo todavía no está claro.",
+            "Si nada cambia, esto se queda igual."
+          ]
+        }
+      },
+      {
+        "question": "¿Le doy otra oportunidad al negocio?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "bastos-06",
+            "name": "Seis de Bastos",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "veredicto": "si",
+          "burbujas": [
+            "En el Seis de Bastos veo a un jinete con una vara coronada de laurel que entra entre gente que levanta más varas. Eso quiere decir que el esfuerzo encuentra su premio.",
+            "El caballo va al paso, sin carrera: lo que se sostiene se sostiene a diario. Se inclina a sí.",
+            "Hoy se ve el reconocimiento después del trabajo."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Iván",
+      "product": "Sí o no",
+      "situation": "deuda y un crédito en el aire"
+    }
+  },
+  {
+    "name": "Camila (consulta)",
+    "steps": [
+      {
+        "time": true,
+        "question": "Lectura del bloque de tiempo (pasado, presente, futuro).",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "mayor-19-sol",
+            "name": "El Sol",
+            "position": "pasado",
+            "reversed": false
+          },
+          {
+            "id": "mayor-13-muerte",
+            "name": "La Muerte",
+            "position": "presente",
+            "reversed": false
+          },
+          {
+            "id": "mayor-18-luna",
+            "name": "La Luna",
+            "position": "futuro",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el pasado, El Sol muestra a un niño sobre un caballo blanco con un estandarte rojo: hubo un tiempo claro en el que las cosas se sostenían solas.",
+            "En el presente, La Muerte trae un jinete con armadura negra y un estandarte con una rosa blanca: algo termina y no hay vuelta atrás, aunque incomode.",
+            "En el futuro, La Luna deja un cangrejo saliendo del agua y un sendero sinuoso: queda un tramo de niebla antes de ver claro."
+          ]
+        }
+      },
+      {
+        "question": "¿Me conviene mudarme a otra ciudad?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "mayor-03-emperatriz",
+            "name": "La Emperatriz",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En La Emperatriz veo un campo de trigo bajo el trono y un escudo con el símbolo de Venus. Esto quiere decir que hay dónde crecer y con qué.",
+            "El agua corre detrás del asiento y el bosque da sombra. Se inclina a que sí, si te das el tiempo de echar raíces.",
+            "Hoy se ve una base que puede sostenerse."
+          ]
+        }
+      },
+      {
+        "question": "¿Se arregla lo de mi papá?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "copas-09",
+            "name": "Nueve de Copas",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Nueve de Copas veo a un hombre sentado y sonriente ante un arco de copas alineadas. Esto quiere decir que hay un bienestar que ya está puesto.",
+            "El suelo de madera y el fondo claro dejan ver que nada se esconde. Se inclina a que sí, sin apurarlo.",
+            "El gusto se sostiene mejor cuando se comparte."
+          ]
+        }
+      },
+      {
+        "question": "¿Le entro a ese proyecto?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "bastos-01",
+            "name": "As de Bastos",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el As de Bastos veo una mano que sale de una nube con una vara que ya tiene hojas. Esto quiere decir que la chispa viene con con qué crecer.",
+            "Al fondo hay un castillo sobre la colina y un río. Se inclina a que sí, con un primer paso concreto.",
+            "Hoy se ve el arranque, no la obra terminada."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Camila",
+      "product": "Consulta",
+      "situation": "trabajo, familia y una mudanza"
+    }
+  },
+  {
+    "name": "Héctor (consulta larga)",
+    "steps": [
+      {
+        "time": true,
+        "question": "Lectura del bloque de tiempo (pasado, presente, futuro).",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "bastos-08",
+            "name": "Ocho de Bastos",
+            "position": "pasado",
+            "reversed": false
+          },
+          {
+            "id": "espadas-04",
+            "name": "Cuatro de Espadas",
+            "position": "presente",
+            "reversed": false
+          },
+          {
+            "id": "oros-03",
+            "name": "Tres de Oros",
+            "position": "futuro",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el pasado, el Ocho de Bastos muestra ocho varas cruzando el aire: las cosas se movieron rápido y sin pausa.",
+            "En el presente, el Cuatro de Espadas tiene un caballero tallado que descansa con tres espadas sobre él: toca parar y reponer.",
+            "En el futuro, el Tres de Oros enseña a un cantero tallando con otros dos mirando el plano: el trabajo vuelve a ordenarse en equipo."
+          ]
+        }
+      },
+      {
+        "question": "¿Cómo va lo del negocio?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "oros-06",
+            "name": "Seis de Oros",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Seis de Oros veo a un comerciante con una balanza que reparte monedas a dos que las piden. Esto quiere decir que hay un intercambio justo.",
+            "El manto rojo y el pueblo al fondo muestran que el reparto se ve. Se inclina a que sí, con las cuentas claras.",
+            "Hoy se ve a quién se le da y cuánto."
+          ]
+        }
+      },
+      {
+        "question": "¿Meto a un socio?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "espadas-03",
+            "name": "Tres de Espadas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Tres de Espadas invertido veo tres filos clavados en un corazón bajo la lluvia que empieza a escampar. Esto quiere decir que la herida está de salida, no de entrada.",
+            "Las nubes siguen grises pero el agua cae menos. Se inclina a que sí, si el acuerdo no vuelve a abrir lo mismo.",
+            "Hoy se ve una herida cerrándose, no una puerta abierta."
+          ]
+        }
+      },
+      {
+        "question": "¿Cierro la sucursal?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "espadas-06",
+            "name": "Seis de Espadas",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Seis de Espadas veo un barquero que cruza el agua en calma con una mujer y un niño. Esto quiere decir que hay un tránsito hacia algo menos pesado.",
+            "Las seis espadas van clavadas en la proa y el agua no se mueve. Se inclina a que sí, con el cierre bien ordenado.",
+            "Hoy se ve la otra orilla, no el viaje entero."
+          ]
+        }
+      },
+      {
+        "question": "¿Le subo el precio?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "oros-09",
+            "name": "Nueve de Oros",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Nueve de Oros veo a una mujer con un halcón en la mano paseando por un jardín cargado de racimos. Esto quiere decir que lo construido da para vivir.",
+            "La casa señorial al fondo marca el esfuerzo de años. Se inclina a que sí, con la subida explicada.",
+            "Hoy se ve el fruto, no la siembra."
+          ]
+        }
+      },
+      {
+        "question": "¿Cómo queda mi salud?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "espadas-09",
+            "name": "Nueve de Espadas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Nueve de Espadas invertido veo a una mujer en la cama con las manos en la cara y nueve espadas colgadas. Esto quiere decir que la preocupación ocupa más de lo que el cuerpo sostiene.",
+            "El embozo bordado y el cuarto oscuro dejan ver que el desvelo es de noche. Se inclina a que baje, si le pones horario a lo que te quita el sueño.",
+            "Hoy se ve cansancio, no una sentencia."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Héctor",
+      "product": "Consulta larga",
+      "situation": "negocio, una sucursal y el descanso"
+    }
+  },
+  {
+    "name": "Paula (amor)",
+    "steps": [
+      {
+        "question": "Lectura de amor",
+        "kind": "narrative",
+        "cards": [
+          {
+            "id": "copas-02",
+            "name": "Dos de Copas",
+            "position": "Tú en la relación",
+            "reversed": false
+          },
+          {
+            "id": "espadas-reina",
+            "name": "Reina de Espadas",
+            "position": "La otra persona",
+            "reversed": false
+          },
+          {
+            "id": "mayor-06-enamorados",
+            "name": "Los Enamorados",
+            "position": "El vínculo",
+            "reversed": false
+          },
+          {
+            "id": "espadas-02",
+            "name": "Dos de Espadas",
+            "position": "Lo que no estás viendo",
+            "reversed": false
+          },
+          {
+            "id": "mayor-09-ermitano",
+            "name": "El Ermitaño",
+            "position": "El consejo",
+            "reversed": false
+          },
+          {
+            "id": "mayor-17-estrella",
+            "name": "La Estrella",
+            "position": "Hacia dónde va",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Dos de Copas te veo ofreciendo una copa y recibiendo otra. Esto quiere decir que pones de tu parte y esperas lo mismo.",
+            "En la Reina de Espadas la otra persona llega con la espada recta y la mirada de frente: se acerca sin adornos y dice lo que ve.",
+            "En Los Enamorados hay un ángel que bendice a dos que se miran entre dos árboles. El vínculo pide una elección, no una espera.",
+            "En el Dos de Espadas hay una venda en los ojos y dos filos cruzados. Lo que no estás viendo es que la duda también es una decisión.",
+            "El Ermitaño alumbra un solo paso con su linterna. El consejo es bajar el ritmo antes de pedir una respuesta.",
+            "En La Estrella una mujer vierte agua de dos jarras bajo un cielo lleno de estrellas. Se inclina a que la calma vuelve, paso a paso."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "name": "Paula",
+      "product": "Lectura de amor",
+      "situation": "una relación que se está enfriando"
+    }
+  }
+]

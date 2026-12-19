@@ -10,15 +10,26 @@
   {% if error %}<p class="errornote">{{ error }}</p>{% endif %}
 
   {% if spread %}
+    {% if agents|length > 1 %}
+      <nav class="lab-service-tabs" aria-label="Agente">
+        {% for item in agents %}
+          <a href="?agent={{ item.slug }}&spread={{ spread.slug }}" class="lab-service-tab lab-agent-tab{% if item.slug == agent.slug %} active{% endif %}"{% if item.slug == agent.slug %} aria-current="page"{% endif %}>{{ item.name }} · {{ item.deck.name }}</a>
+        {% endfor %}
+      </nav>
+    {% else %}
+      <p class="lab-deck-note">{{ agent.name }} · baraja {{ deck.name }}</p>
+    {% endif %}
+
     <nav class="lab-service-tabs" aria-label="Servicio">
       {% for item in spreads %}
-        <a href="?spread={{ item.slug }}" class="lab-service-tab{% if item.slug == spread.slug %} active{% endif %}"{% if item.slug == spread.slug %} aria-current="page"{% endif %}>{{ item.name }}</a>
+        <a href="?spread={{ item.slug }}&agent={{ agent.slug }}" class="lab-service-tab{% if item.slug == spread.slug %} active{% endif %}"{% if item.slug == spread.slug %} aria-current="page"{% endif %}>{{ item.name }}</a>
       {% endfor %}
     </nav>
 
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="spread" value="{{ spread.slug }}">
+      <input type="hidden" name="agent" value="{{ agent.slug }}">
       <input type="hidden" name="action" value="draw">
 
       {% if spread.kind == "narrative" %}
@@ -57,6 +68,7 @@
       <form method="post" class="lab-read">
         {% csrf_token %}
         <input type="hidden" name="spread" value="{{ spread.slug }}">
+      <input type="hidden" name="agent" value="{{ agent.slug }}">
         <label class="lab-fake"><input type="checkbox" name="fake"{% if fake %} checked{% endif %} class="lab-checkbox"> Sin coste</label>
         <button type="submit" name="action" value="read" class="button">Interpretar</button>
       </form>
@@ -90,6 +102,8 @@
 
 <style>
   .lab-service-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+  .lab-agent-tab { font-weight: 600; }
+  .lab-deck-note { margin: 1rem 0 .2rem; font-weight: 600; }
   .lab-service-tab {
     border: 1px solid var(--color-base-200);
     border-radius: .45rem;

@@ -10,6 +10,7 @@ from core.management.commands import seed_deck
 from core.models import (
     Agent,
     Conversation,
+    Deck,
     DeckCard,
     Product,
     Reading,
@@ -19,8 +20,12 @@ from core.models import (
 from core.services import deck
 
 class DeckModelTests(TestCase):
+    def setUp(self):
+        self.deck = Deck.objects.get(slug="marsella")
+
     def card(self, **overrides):
         data = {
+            "deck": self.deck,
             "slug": "qa-mayor-00",
             "name": "El Loco",
             "arcana": "mayor",
@@ -224,7 +229,7 @@ class DeckTests(TestCase):
             seed_deck.validate_card("copas-01", card)
 
     def test_majors_are_complete(self):
-        data = seed_deck.load_fixture()
+        data = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
         majors = {
             card_id: card
             for card_id, card in data.items()
@@ -238,7 +243,7 @@ class DeckTests(TestCase):
             seed_deck.validate_card(card_id, card)
 
     def test_minors_are_14_per_suit(self):
-        data = seed_deck.load_fixture()
+        data = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
         minors = {
             card_id: card
             for card_id, card in data.items()
@@ -260,14 +265,14 @@ class DeckTests(TestCase):
             seed_deck.validate_card(card_id, card)
 
     def test_lean_is_in_the_closed_set(self):
-        data = seed_deck.load_fixture()
+        data = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
         for card_id, card in data.items():
             self.assertIn(card["lean"], LEANS, card_id)
             self.assertIn(card["reversed_lean"], LEANS, card_id)
 
     def test_every_card_has_third_person(self):
         claims = ("siente", "piensa", "quiere", "esconde", "miente", "hará")
-        data = seed_deck.load_fixture()
+        data = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
         for card_id, card in data.items():
             for field in ("other_meaning", "other_reversed_meaning"):
                 text = card[field].strip()
@@ -294,7 +299,7 @@ class DeckTests(TestCase):
             "usa para controlar",
             "mueve los hilos",
         )
-        data = seed_deck.load_fixture()
+        data = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
         for card_id, card in data.items():
             for field in ("meaning", "reversed_meaning"):
                 text = card[field].lower()
@@ -302,13 +307,13 @@ class DeckTests(TestCase):
                     self.assertNotIn(claim, text, f"{card_id} {field}: {claim}")
 
     def test_keywords_are_three(self):
-        data = seed_deck.load_fixture()
+        data = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
         for card_id, card in data.items():
             for field in ("keywords", "reversed_keywords"):
                 self.assertEqual(len(card[field]), 3, f"{card_id} {field}")
 
     def test_sentence_count(self):
-        data = seed_deck.load_fixture()
+        data = seed_deck.load_fixture(seed_deck.fixture_path("deck.json"))
         for card_id, card in data.items():
             for field in ("meaning", "reversed_meaning"):
                 sentences = [
@@ -319,7 +324,7 @@ class DeckTests(TestCase):
                 self.assertIn(len(sentences), (2, 3), f"{card_id} {field}")
 
     def test_rejects_a_duplicated_card_id(self):
-        text = seed_deck.FIXTURE_PATH.read_text(encoding="utf-8")
+        text = seed_deck.fixture_path("deck.json").read_text(encoding="utf-8")
         duplicate = (
             ',\n  "mayor-00-loco": {"name": "Duplicado", "arcana": "mayor", '
             '"number": 0, "keywords": ["x"], "meaning": "x", '
@@ -336,13 +341,16 @@ class DeckTests(TestCase):
 
 
 class DrawTests(TestCase):
+    def setUp(self):
+        self.deck = Deck.objects.get(slug="marsella")
+
     def test_each_spread_draws_unique_cards_with_positions_and_orientation(self):
         expected = {"muestra": 1, "sino": 3, "consulta": 6, "larga": 8, "amor": 6}
-        catalog = deck.load()
+        catalog = deck.load(self.deck)
         rng = random.Random(7)
         for slug, size in expected.items():
             with self.subTest(spread=slug):
-                drawn = deck.draw(slug, rng)
+                drawn = deck.draw(slug, self.deck, rng)
                 self.assertEqual(len(drawn), size)
                 self.assertEqual(
                     [card["position"] for card in drawn], deck.positions(slug)
@@ -352,60 +360,60 @@ class DrawTests(TestCase):
                 for card in drawn:
                     self.assertIn(card["id"], catalog)
                     self.assertIsInstance(card["reversed"], bool)
-        first = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
-        second = [card["reversed"] for card in deck.draw("larga", random.Random(7))]
+        first = [card["reversed"] for card in deck.draw("larga", self.deck, random.Random(7))]
+        second = [card["reversed"] for card in deck.draw("larga", self.deck, random.Random(7))]
         self.assertEqual(first, second)
 
     def test_draw_fills_one_question_slot(self):
-        drawn = deck.draw_spread("consulta", 0, rng=random.Random(7))
+        drawn = deck.draw_spread("consulta", self.deck, 0, rng=random.Random(7))
         self.assertEqual(
             [card["position"] for card in drawn], ["pasado", "presente", "futuro"]
         )
 
-        drawn = deck.draw_spread("consulta", 1, rng=random.Random(7))
+        drawn = deck.draw_spread("consulta", self.deck, 1, rng=random.Random(7))
         self.assertEqual([card["position"] for card in drawn], ["respuesta"])
 
         spread = Spread.objects.get(slug="consulta")
-        drawn = deck.draw_spread(spread, 2, rng=random.Random(7))
+        drawn = deck.draw_spread(spread, self.deck, 2, rng=random.Random(7))
         self.assertEqual([card["position"] for card in drawn], ["respuesta"])
         with self.assertRaises(deck.DeckError):
-            deck.draw_spread(spread, 4, rng=random.Random(7))
+            deck.draw_spread(spread, self.deck, 4, rng=random.Random(7))
 
     def test_narrative_spread_is_one_slot_with_six_positions(self):
-        drawn = deck.draw_spread("amor", rng=random.Random(7))
+        drawn = deck.draw_spread("amor", self.deck, rng=random.Random(7))
 
         self.assertEqual(len(drawn), 6)
         self.assertEqual([card["position"] for card in drawn], deck.positions("amor"))
         self.assertEqual(deck.positions("amor", 0), deck.positions("amor"))
 
     def test_draw_accepts_a_position_list(self):
-        drawn = deck.draw(["pasado", "presente", "futuro"], random.Random(7))
+        drawn = deck.draw(["pasado", "presente", "futuro"], self.deck, random.Random(7))
         self.assertEqual(
             [card["position"] for card in drawn], ["pasado", "presente", "futuro"]
         )
         self.assertEqual(len({card["id"] for card in drawn}), 3)
         with self.assertRaises(deck.DeckError):
-            deck.draw(["pasado"] * (TOTAL_CARDS + 1), random.Random(7))
+            deck.draw(["pasado"] * (TOTAL_CARDS + 1), self.deck, random.Random(7))
 
     def test_draw_excludes_used_cards(self):
-        first = deck.draw(["pasado", "presente"], random.Random(7))
+        first = deck.draw(["pasado", "presente"], self.deck, random.Random(7))
         used = {card["id"] for card in first}
-        second = deck.draw(["pasado", "presente"], random.Random(7), exclude=used)
+        second = deck.draw(["pasado", "presente"], self.deck, random.Random(7), exclude=used)
         self.assertFalse(used & {card["id"] for card in second})
         with self.assertRaises(deck.DeckError):
-            deck.draw(["pasado"], random.Random(7), exclude=set(deck.load()))
+            deck.draw(["pasado"], self.deck, random.Random(7), exclude=set(deck.load(self.deck)))
 
     def test_inactive_cards_never_draw(self):
-        DeckCard.objects.filter(slug="mayor-00-loco").update(active=False)
+        DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").update(active=False)
 
-        self.assertNotIn("mayor-00-loco", deck.load())
+        self.assertNotIn("mayor-00-loco", deck.load(self.deck))
         with self.assertRaises(deck.DeckError):
-            deck.card("mayor-00-loco")
-        drawn = deck.draw_spread("larga", rng=random.Random(7))
+            deck.card(self.deck, "mayor-00-loco")
+        drawn = deck.draw_spread("larga", self.deck, rng=random.Random(7))
         self.assertNotIn("mayor-00-loco", {card["id"] for card in drawn})
 
     def test_a_stored_reading_citing_an_inactive_card_still_resolves(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         conversation = Conversation.objects.create(
@@ -419,9 +427,9 @@ class DrawTests(TestCase):
                 "reversed": False,
             }
         ]
-        stored = Reading.objects.create(conversation=conversation, cards=cards)
+        stored = Reading.objects.create(deck=Deck.objects.get(slug="marsella"), conversation=conversation, cards=cards)
 
-        DeckCard.objects.filter(slug="mayor-00-loco").update(active=False)
+        DeckCard.objects.filter(deck=Deck.objects.get(slug="marsella"), slug="mayor-00-loco").update(active=False)
 
         stored.refresh_from_db()
         self.assertEqual(stored.cards, cards)
@@ -430,17 +438,17 @@ class DrawTests(TestCase):
         with self.assertRaises(deck.DeckError):
             deck.positions("no-existe")
         with self.assertRaises(deck.DeckError):
-            deck.draw("no-existe", random.Random(7))
+            deck.draw("no-existe", self.deck, random.Random(7))
 
         Spread.objects.filter(slug="sino").update(active=False)
         with self.assertRaises(deck.DeckError):
-            deck.draw("sino", random.Random(7))
+            deck.draw("sino", self.deck, random.Random(7))
 
     def test_empty_deck_says_how_to_fix_it(self):
         DeckCard.objects.all().delete()
 
         with self.assertRaisesMessage(deck.DeckError, "seed_deck"):
-            deck.load()
+            deck.load(self.deck)
 
 
 class CommandTests(TestCase):
@@ -468,5 +476,64 @@ class CommandTests(TestCase):
         self.assertIn("Tú en la relación", first.getvalue())
         self.assertIn("Hacia dónde va", first.getvalue())
         self.assertIn("tendencia:", first.getvalue())
+
+
+class MultiDeckTests(TestCase):
+    """Two decks: a card slug is unique inside its own deck, not globally."""
+
+    def card(self, deck, slug):
+        return DeckCard(
+            deck=deck,
+            slug=slug,
+            name="El Loco",
+            arcana="mayor",
+            number=0,
+            keywords="comienzo, libertad",
+            reversed_keywords="miedo",
+            meaning="Un comienzo.",
+            reversed_meaning="Un aviso.",
+            lean="depende",
+            reversed_lean="no",
+        )
+
+    def test_the_two_decks_exist(self):
+        self.assertEqual(
+            list(Deck.objects.order_by("slug").values_list("slug", flat=True)),
+            ["marsella", "rws"],
+        )
+
+    def test_two_decks_can_share_a_card_slug(self):
+        marsella = Deck.objects.get(slug="marsella")
+        rws = Deck.objects.get(slug="rws")
+
+        self.card(marsella, "qa-mayor-00").save()
+        self.card(rws, "qa-mayor-00").save()
+
+        self.assertEqual(DeckCard.objects.filter(slug="qa-mayor-00").count(), 2)
+
+    def test_a_slug_is_unique_inside_one_deck(self):
+        from django.db import IntegrityError, transaction
+
+        marsella = Deck.objects.get(slug="marsella")
+        self.card(marsella, "qa-repetido").save()
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.card(marsella, "qa-repetido").save()
+
+    def test_an_agent_and_a_reading_keep_their_deck(self):
+        marsella = Deck.objects.get(slug="marsella")
+        rws = Deck.objects.get(slug="rws")
+
+        agent = Agent.objects.create(
+            deck=rws,
+            slug="qa-agent",
+            name="QA",
+            persona_prompt="p",
+            reading_prompt="r",
+        )
+        reading = Reading.objects.create(deck=marsella, cards=[])
+
+        self.assertEqual(agent.deck, rws)
+        self.assertEqual(reading.deck, marsella)
 
 

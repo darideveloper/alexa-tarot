@@ -5,6 +5,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from core.models import (
+    Deck,
     Agent,
     Conversation,
     Message,
@@ -45,7 +46,7 @@ class AdminTests(TestCase):
                     self.assertEqual(self.client.get(reverse(f"admin:{label}_add")).status_code, 200)
 
     def test_agent_change_form_renders(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="v1", reading_prompt="r"
         )
 
@@ -61,7 +62,7 @@ class AdminTests(TestCase):
         fields = json.loads(
             Path("core/fixtures/dev.json").read_text(encoding="utf-8")
         )[0]["fields"]
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="qa-agent",
             name="QA",
             persona_prompt=fields["persona_prompt"],
@@ -87,6 +88,7 @@ class AdminTests(TestCase):
             {
                 "name": agent.name,
                 "slug": agent.slug,
+                "deck": agent.deck_id,
                 "model": agent.model,
                 "disclosure": agent.disclosure,
                 "hours_start": agent.hours_start,
@@ -157,7 +159,7 @@ class AdminTests(TestCase):
         self.assertNotIn("After you've created a user", html)
 
     def test_conversation_change_hides_editable_json(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         product = Product.objects.create(
@@ -172,7 +174,7 @@ class AdminTests(TestCase):
             direction=Message.Direction.IN,
             body="hola",
         )
-        Reading.objects.create(
+        Reading.objects.create(deck=Deck.objects.get(slug="marsella"), 
             conversation=conversation, product=product, cards=[{"id": "mago"}]
         )
 
@@ -188,7 +190,7 @@ class AdminTests(TestCase):
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
 
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         product = Product.objects.create(
@@ -214,7 +216,7 @@ class AdminTests(TestCase):
         self.assertEqual(queries(), base)
 
     def test_product_add_post_creates_product(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         spread = Spread.objects.get(slug="consulta")
@@ -273,7 +275,7 @@ class AdminFilterTests(TestCase):
         get_user_model().objects.create_superuser("admin", "admin@example.com", "test-pass-123")
         self.client.force_login(get_user_model().objects.get(username="admin"))
 
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         self.human = Conversation.objects.create(

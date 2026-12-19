@@ -6,6 +6,7 @@ import requests
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from core.models import Agent, Prompt
+from core.models import Deck
 from core.services import deck, llm, prompts, reading, reading_guard
 
 class LlmClientTests(TestCase):
@@ -57,7 +58,21 @@ class LlmClientTests(TestCase):
         self.assertEqual(post.call_args.kwargs["json"]["max_tokens"], llm.MAX_OUTPUT_TOKENS)
 
 
-class ReadingCoreTests(TestCase):
+class DeckCatalogMixin:
+    """Hand the reading tests the Marsella catalog without repeating it."""
+
+    def marsella(self):
+        if not hasattr(self, "_catalog_cache"):
+            self._catalog_cache = deck.load(Deck.objects.get(slug="marsella"))
+        return self._catalog_cache
+
+    def read(self, question, cards, *args, **kwargs):
+        if cards:
+            kwargs.setdefault("catalog", self.marsella())
+        return reading.read(question, cards, *args, **kwargs)
+
+
+class ReadingCoreTests(DeckCatalogMixin, TestCase):
     PROMPT = "eres tarotista"
 
     def cards(self, reversed=False):
@@ -89,7 +104,7 @@ class ReadingCoreTests(TestCase):
         for kind in ("questions", "binary", "narrative"):
             verdict = '"veredicto": "si", ' if kind == "binary" else ""
             reply = f'{{{verdict}"burbujas": ["una", "dos"]}}'
-            got = reading.read(
+            got = self.read(
                 "¿qué hago?",
                 self.cards(),
                 kind,
@@ -100,7 +115,7 @@ class ReadingCoreTests(TestCase):
             self.assertEqual(bool(got.verdict), kind == "binary")
 
     def test_no_es_formula_is_split(self):
-        got = reading.read(
+        got = self.read(
             "¿qué hago?",
             self.cards(),
             "questions",
@@ -117,7 +132,7 @@ class ReadingCoreTests(TestCase):
         )
 
     def test_read_drops_professional_advice(self):
-        got = reading.read(
+        got = self.read(
             "¿qué hago?",
             self.cards(),
             "questions",
@@ -139,7 +154,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿y después?",
             self.cards(),
             "questions",
@@ -164,7 +179,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿y después?",
             self.cards(),
             "questions",
@@ -192,7 +207,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿qué hago?",
             self.cards(),
             "questions",
@@ -217,7 +232,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿qué hago?",
             self.cards(),
             "questions",
@@ -233,7 +248,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿qué hago?",
             self.cards(reversed=True),
             "questions",
@@ -253,7 +268,7 @@ class ReadingCoreTests(TestCase):
 
         with patch("core.services.reading.llm.complete", side_effect=fake):
             for kind in ("questions", "binary", "narrative"):
-                reading.read(
+                self.read(
                     "¿sí?", self.cards(), kind, prompt=self.PROMPT, retry=False
                 )
         self.assertEqual(calls, [False, False, False])
@@ -265,7 +280,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"veredicto": "si", "burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿sí?",
             self.cards(),
             "binary",
@@ -284,7 +299,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"veredicto": "no", "burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿sí?",
             self.cards(reversed=True),
             "binary",
@@ -313,7 +328,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿cómo va?",
             cards,
             "narrative",
@@ -340,7 +355,7 @@ class ReadingCoreTests(TestCase):
             seen["text"] = messages[-1]["content"]
             return '{"burbujas": ["ok"]}'
 
-        reading.read(
+        self.read(
             "¿cómo va?",
             cards,
             "narrative",
@@ -354,7 +369,7 @@ class ReadingCoreTests(TestCase):
         self.assertIn("5-6", seen["text"])
 
         seen.clear()
-        reading.read(
+        self.read(
             "¿qué hago?",
             self.cards(),
             "questions",
@@ -367,7 +382,7 @@ class ReadingCoreTests(TestCase):
     def test_binary_verdict_is_one_of_four(self):
         for verdict in reading.VERDICTS:
             reply = f'{{"veredicto": "{verdict}", "burbujas": ["ok"]}}'
-            got = reading.read(
+            got = self.read(
                 "¿sí?",
                 self.cards(),
                 "binary",
@@ -376,7 +391,7 @@ class ReadingCoreTests(TestCase):
             )
             self.assertEqual(got.verdict, verdict)
 
-        bad = reading.read(
+        bad = self.read(
             "¿sí?",
             self.cards(),
             "binary",
@@ -394,7 +409,7 @@ class ReadingCoreTests(TestCase):
             ("no", "no_por_ahora"),
         ):
             reply = f'{{"veredicto": "{raw}", "burbujas": ["ok"]}}'
-            got = reading.read(
+            got = self.read(
                 "¿sí?",
                 self.cards(),
                 "binary",
@@ -404,7 +419,7 @@ class ReadingCoreTests(TestCase):
             self.assertEqual(got.verdict, expected)
 
     def test_broken_json_degrades_to_paragraphs(self):
-        got = reading.read(
+        got = self.read(
             "¿qué hago?",
             self.cards(),
             "questions",
@@ -414,7 +429,7 @@ class ReadingCoreTests(TestCase):
         self.assertEqual(got.bubbles, ["Primera parte.", "Segunda parte."])
 
     def test_malformed_json_still_returns_bubbles(self):
-        got = reading.read(
+        got = self.read(
             "¿qué hago?",
             self.cards(),
             "questions",
@@ -428,7 +443,7 @@ class ReadingCoreTests(TestCase):
             '```json {"burbujas": ["uno", "dos"]} ```',
             '```json\n{"burbujas": ["uno", "dos"]}\n```',
         ):
-            got = reading.read(
+            got = self.read(
                 "¿qué hago?",
                 self.cards(),
                 "questions",
@@ -438,7 +453,7 @@ class ReadingCoreTests(TestCase):
             self.assertEqual(got.bubbles, ["uno", "dos"])
 
 
-class ReadingPromptTests(TestCase):
+class ReadingPromptTests(DeckCatalogMixin, TestCase):
     def _agent(self, **overrides):
         values = {
             "slug": "prompt-test",
@@ -448,10 +463,10 @@ class ReadingPromptTests(TestCase):
             "model": "test/model",
         }
         values.update(overrides)
-        return Agent.objects.create(**values)
+        return Agent.objects.create(deck=Deck.objects.get(slug="marsella"), **values)
 
     def test_system_prompt_joins_persona_and_reading(self):
-        examples = prompts.prompt_text("reading.examples")
+        examples = prompts.prompt_text("reading.examples.marsella")
         expected = "PERSONA\n\nLECTURA"
         if examples:
             expected += f"\n\nEjemplos de voz:\n{examples}"
@@ -474,7 +489,7 @@ class ReadingPromptTests(TestCase):
             text="DB LECTURA",
         )
 
-        examples = prompts.prompt_text("reading.examples")
+        examples = prompts.prompt_text("reading.examples.marsella")
         expected = "DB PERSONA\n\nDB LECTURA"
         if examples:
             expected += f"\n\nEjemplos de voz:\n{examples}"
@@ -499,7 +514,7 @@ class ReadingPromptTests(TestCase):
     @patch("core.services.llm.complete", return_value='{"burbujas": ["ok"]}')
     def test_read_passes_the_model_to_the_client(self, complete):
         agent = self._agent()
-        result = reading.read(
+        result = self.read(
             "¿sí?",
             [],
             "questions",
@@ -530,7 +545,7 @@ class ReadingPromptTests(TestCase):
             '{"burbujas": ["Hay niebla y conviene mirar los datos antes de decidir. Hoy escribe una pregunta concreta."]}',
             '{"veredicto": "no_por_ahora", "burbujas": ["Hay niebla en La Luna y conviene mirar los datos antes de decidir. A mí me suena a que el miedo está agrandando las sombras y te frena.", "Hoy mismo, siéntate con tu estado de cuenta y escribe cuánto debes, cuánto entra y cuánto sale. No decidas hasta tener esos números.", "Con el número en la mano, la conversación cambia y puedes elegir el siguiente paso con más calma. Esta semana, da solo ese paso."]}',
         ]
-        got = reading.read(
+        got = self.read(
             "¿qué hago?",
             [
                 {
@@ -564,19 +579,19 @@ class ReadingPromptTests(TestCase):
         self.assertEqual(kwargs["model"], "test/model")
 
 
-class ReadingCatalogTests(TestCase):
+class ReadingCatalogTests(DeckCatalogMixin, TestCase):
     CARDS = [
         {"id": "mayor-00-loco", "name": "El Loco", "position": "Pasado", "reversed": False},
         {"id": "mayor-01-bateleur", "name": "El Bateleur", "position": "Presente", "reversed": True},
         {"id": "mayor-02-papisa", "name": "La Papisa", "position": "Futuro", "reversed": False},
     ]
 
-    def test_build_messages_reads_the_deck_once(self):
-        with self.assertNumQueries(2):
+    def test_build_messages_needs_a_catalog_for_drawn_cards(self):
+        with self.assertRaises(ValueError):
             reading.build_messages("q", self.CARDS, "questions", prompt="P")
 
     def test_build_messages_with_a_catalog_only_reads_the_prompt(self):
-        catalog = deck.load()
+        catalog = self.marsella()
         with self.assertNumQueries(1):
             reading.build_messages(
                 "q", self.CARDS, "questions", prompt="P", catalog=catalog
@@ -640,7 +655,7 @@ class ReadingCatalogTests(TestCase):
 
     def test_read_without_cards_does_not_touch_the_deck(self):
         with self.assertNumQueries(1):
-            reading.read(
+            self.read(
                 "q",
                 [],
                 "questions",

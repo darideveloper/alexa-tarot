@@ -1,4 +1,4 @@
-"""Admin reading lab: choose a service, draw its cards and interpret them."""
+"""Admin reading lab: choose an agent, draw its deck and interpret the cards."""
 
 import json
 import time
@@ -12,6 +12,7 @@ from core.models import Agent, Reading, Spread
 from core.services import deck, reading
 
 SESSION_KEYS = (
+    "lab_agent",
     "lab_spread",
     "lab_questions",
     "lab_situation",
@@ -30,6 +31,10 @@ def _active_spreads():
     return list(Spread.objects.filter(active=True))
 
 
+def _active_agents():
+    return list(Agent.objects.filter(active=True).order_by("id"))
+
+
 def _selected(request, spreads, stored):
     slug = request.GET.get("spread") or request.POST.get("spread") or stored
     for spread in spreads:
@@ -38,26 +43,34 @@ def _selected(request, spreads, stored):
     return spreads[0] if spreads else None
 
 
+def _selected_agent(request, agents, stored):
+    slug = request.GET.get("agent") or request.POST.get("agent") or stored
+    for agent in agents:
+        if agent.slug == slug:
+            return agent
+    return agents[0] if agents else None
+
+
 def _question_fields(spread):
     return [f"question_{index}" for index in range(1, spread.question_count() + 1)]
 
 
-def _draw(spread):
+def _draw(spread, deck_obj):
     used = set()
     if spread.kind == Spread.Kind.NARRATIVE:
-        cards = deck.draw_spread(spread, exclude=used)
+        cards = deck.draw_spread(spread, deck_obj, exclude=used)
         for card in cards:
             card["question_index"] = 0
         return cards
     cards = []
     if 0 in set(spread.positions.values_list("question_index", flat=True)):
-        drawn = deck.draw_spread(spread, 0, exclude=used)
+        drawn = deck.draw_spread(spread, deck_obj, 0, exclude=used)
         used.update(card["id"] for card in drawn)
         for card in drawn:
             card["question_index"] = 0
         cards.extend(drawn)
     for index in range(1, spread.question_count() + 1):
-        drawn = deck.draw_spread(spread, index, exclude=used)
+        drawn = deck.draw_spread(spread, deck_obj, index, exclude=used)
         used.update(card["id"] for card in drawn)
         for card in drawn:
             card["question_index"] = index
@@ -99,9 +112,10 @@ def _stored_cards(cards):
     return [{key: card[key] for key in keys} for card in cards]
 
 
-def _save(spread, index, question, cards, result):
+def _save(spread, deck_obj, index, question, cards, result):
     Reading.objects.create(
         conversation=None,
+        deck=deck_obj,
         spread=spread,
         question_index=index,
         question=question,
@@ -124,12 +138,9 @@ def _fake_complete(kind):
     return complete
 
 
-def _read(spread, cards, questions, situation, fake=False):
-    agent = Agent.objects.filter(active=True).order_by("id").first()
-    if agent is None:
-        raise RuntimeError("No hay un agente activo.")
+def _read(agent, deck_obj, spread, cards, questions, situation, fake=False):
     prompt = reading.system_prompt(agent)
-    catalog = deck.load()
+    catalog = deck.load(deck_obj)
     history = []
     results = []
 
@@ -171,7 +182,7 @@ def _read(spread, cards, questions, situation, fake=False):
 
     if not fake:
         for index, question, group, result, trace in results:
-            _save(spread, index, question, group, result)
+            _save(spread, deck_obj, index, question, group, result)
 
     verdicts = dict(Reading.Verdict.choices)
     return [
@@ -188,12 +199,16 @@ def _read(spread, cards, questions, situation, fake=False):
 def lab_view(request):
     spreads = _active_spreads()
     spread = _selected(request, spreads, request.session.get("lab_spread"))
-    if spread is None:
+    agents = _active_agents()
+    agent = _selected_agent(request, agents, request.session.get("lab_agent"))
+    if spread is None or agent is None:
+        missing = "No hay tiradas activas." if spread is None else "No hay un agente activo."
         context = admin.site.each_context(request)
         context.update(
-            {"spreads": [], "spread": None, "error": "No hay tiradas activas."}
+            {"spreads": [], "agents": [], "spread": None, "agent": None, "error": missing}
         )
         return render(request, "core/lab.html", context)
+    deck_obj = agent.deck
 
     questions = request.session.get("lab_questions", {})
     situation = request.session.get("lab_situation", "")
@@ -206,7 +221,9 @@ def lab_view(request):
         action = request.POST.get("action", "draw")
         if action == "clear":
             _clear(request)
-            return redirect(f"{reverse('admin:core_lab')}?spread={spread.slug}")
+            return redirect(
+                f"{reverse('admin:core_lab')}?spread={spread.slug}&agent={agent.slug}"
+            )
         if action == "read":
             fake = request.POST.get("fake") == "on"
             if request.session.get("lab_spread") != spread.slug or not cards:
@@ -215,7 +232,7 @@ def lab_view(request):
             else:
                 try:
                     chat = _read(
-                        spread, cards, questions, situation, fake=fake
+                        agent, deck_obj, spread, cards, questions, situation, fake=fake
                     )
                 except reading.llm.LlmError:
                     error = "El modelo no respondió; intenta de nuevo en un momento."
@@ -238,11 +255,12 @@ def lab_view(request):
                 cards = []
             else:
                 try:
-                    cards = _draw(spread)
+                    cards = _draw(spread, deck_obj)
                 except deck.DeckError as exc:
                     error = str(exc)
                     cards = []
                 else:
+                    request.session["lab_agent"] = agent.slug
                     request.session["lab_spread"] = spread.slug
                     request.session["lab_questions"] = questions
                     request.session["lab_situation"] = situation
@@ -257,13 +275,16 @@ def lab_view(request):
     if not questions:
         questions = {field: "" for field in _question_fields(spread)}
     for card in cards:
-        card["image"] = static(f"cards/{card['id']}.webp")
+        card["image"] = static(deck.card_image_path(deck_obj, card["id"]))
 
     context = admin.site.each_context(request)
     context.update(
         {
             "spreads": spreads,
             "spread": spread,
+            "agents": agents,
+            "agent": agent,
+            "deck": deck_obj,
             "error": error,
             "question_rows": [
                 (field, questions.get(field, "")) for field in _question_fields(spread)

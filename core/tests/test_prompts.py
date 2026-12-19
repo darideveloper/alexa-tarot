@@ -9,6 +9,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase
 
 from core.models import Agent, Prompt, PromptVersion
+from core.models import Deck
 from core.services import prompts, reading
 
 FIXTURE = Path("core/fixtures/dev.json")
@@ -71,8 +72,8 @@ class PromptTests(TestCase):
         self.assertIn("en la lectura, el formato", persona)
 
     def test_examples_prompt_is_seeded(self):
-        prompt = Prompt.objects.get(key="reading.examples")
-        prompts.validate_prompt("reading.examples", prompt.text)
+        prompt = Prompt.objects.get(key="reading.examples.marsella")
+        prompts.validate_prompt("reading.examples.marsella", prompt.text)
         self.assertIn("Ejemplo bueno", prompt.text)
         self.assertIn("Ejemplo malo", prompt.text)
 
@@ -125,7 +126,7 @@ class PromptTests(TestCase):
         self.assertEqual(prompt.versions.count(), 3)
 
     def test_prompt_text_falls_back_to_the_agent(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="qa", name="QA", persona_prompt="persona", reading_prompt="lectura"
         )
         self.assertEqual(
@@ -136,7 +137,7 @@ class PromptTests(TestCase):
         )
 
     def test_prompt_text_prefers_the_active_row(self):
-        agent = Agent.objects.create(
+        agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="qa", name="QA", persona_prompt="persona", reading_prompt="lectura"
         )
         Prompt.objects.create(

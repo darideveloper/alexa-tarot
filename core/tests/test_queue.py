@@ -5,12 +5,13 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 from core.models import Agent, Conversation, Job, Message
+from core.models import Deck
 from core.channels import gowa
 from core.services.queue import next_run_at
 
 class WorkerTests(TestCase):
     def setUp(self):
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota",
             name="Tarota",
             persona_prompt="persona",
@@ -149,7 +150,7 @@ class WorkerTests(TestCase):
 
 class ScheduleTests(TestCase):
     def setUp(self):
-        self.agent = Agent.objects.create(
+        self.agent = Agent.objects.create(deck=Deck.objects.get(slug="marsella"), 
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r", hours_start=8, hours_end=22
         )
 
