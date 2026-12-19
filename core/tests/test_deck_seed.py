@@ -229,4 +229,25 @@ class DeckCommandsTests(TestCase):
 
         self.assertIn("reversed", help_text)
 
+    def test_audit_of_rws_does_not_apply_marsella_labels(self):
+        out = StringIO()
+
+        call_command("check_deck", deck="rws", audit=True, stdout=out)
+
+        text = out.getvalue()
+        self.assertNotIn("LA MAISON DIEU", text)
+        self.assertNotIn("variante asumida", text)
+        self.assertIn(
+            "auditoría rws: 78 cartas · 0 sin imagen · 0 variantes", text
+        )
+
+    def test_audit_of_marsella_still_reports_the_lequart_variant(self):
+        out = StringIO()
+
+        call_command("check_deck", deck="marsella", audit=True, stdout=out)
+
+        text = out.getvalue()
+        self.assertIn("variante asumida: mayor-16-torre", text)
+        self.assertIn("LA MAISON DIEU", text)
+
 

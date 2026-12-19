@@ -216,14 +216,14 @@ flowchart LR
 flowchart LR
     OP["🧑‍💼 Operadora"] --> VIEW["🖥️ /admin/core/spread/lab/"]
     VIEW --> SPR["🗄️ Spread + SpreadPosition<br/>5 tiradas"]
-    VIEW --> AG["🗄️ Agent<br/>persona_prompt + reading_prompt + model"]
+    VIEW --> AG["🗄️ Agent<br/>persona_prompt + reading_prompt + model + deck"]
     SPR --> DRAW["🎲 deck.draw_spread"]
-    DRAW --> IMG["🃏 78 cartas + static/cards/*.webp"]
+    DRAW --> IMG["🃏 78 cartas de la baraja + static/cards/{marsella,rws}/*.webp"]
     IMG --> RD["📖 reading.read<br/>prompt exacto + modelo"]
     AG --> RD
     RD --> LLM["🧠 OpenRouter"]
     LLM --> CHAT["🫧 chat estilo WhatsApp"]
-    CHAT --> R[("🗄️ Reading<br/>conversation NULL · spread")]
+    CHAT --> R[("🗄️ Reading<br/>conversation NULL · spread · deck")]
     R --> ADM["🖥️ Lecturas · Origen Laboratorio"]
 
     classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
@@ -237,17 +237,17 @@ flowchart LR
 | Pieza | Cómo funciona |
 |---|---|
 | Entrada | `Mazo > Laboratorio`, vista `admin_view` en `/admin/core/spread/lab/` |
-| Servicio | Las 5 `Spread` activas; no usa `Product` ni precios |
-| Formulario | Pestañas de servicio con clases de Unfold; sin `<select>` nativo |
+| Servicio | Las 5 `Spread` activas; selector de agente activo y la baraja sale de su `Agent.deck`; no usa `Product` ni precios |
+| Formulario | Pestañas de agente (si hay más de uno) y de servicio con clases de Unfold; sin `<select>` nativo |
 | Posiciones | `Mazo > Posiciones`: lista de lectura que enlaza a la tirada; el inline sigue editando y validando |
 | Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
-| Imágenes | `static/cards/<slug>.webp`, 78 cartas Lequart 1890 de dominio público; invertida por CSS |
-| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces, tiempo y `reading.examples` (3 lecturas buenas + 2 anti). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval` corre el baseline/real; `reading.read` recibe los hechos del cliente, sanea el historial, normaliza el veredicto y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
+| Imágenes | `static/cards/<baraja>/<slug>.webp`, 78 cartas Lequart 1890 y 78 RWS 1909 de dominio público; invertida por CSS |
+| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces, tiempo y `reading.examples.marsella` / `reading.examples.rws` (3 lecturas buenas + 2 anti cada uno). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja; `reading.read` recibe los hechos del cliente, sanea el historial, normaliza el veredicto y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
 | Modelo | El laboratorio exige agente y pasa `Agent.model` (Haiku por defecto); `chat` cae a `settings.LLM_MODEL` si no hay agente activo |
 | Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto con su etiqueta legible |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
-| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
+| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `deck`, `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
 | Rastro | `reading.read(trace=...)` expone mensajes exactos, modelo, latencia y respuesta cruda en el panel de detalles |
 | Sin coste | Completion simulada: no llama a OpenRouter y **no guarda** `Reading` |
 
@@ -568,7 +568,7 @@ flowchart LR
 |---|---|
 | Ver conversaciones y mensajes | ✅ |
 | Editar personalidad con historial | ✅ (`AgentVersion`) |
-| Editar prompts con historial | ✅ persona, lectura, instrucciones, voces, tiempo y `reading.examples` (`Prompt` + `PromptVersion`); atajo editable en Agentes |
+| Editar prompts con historial | ✅ persona, lectura, instrucciones, voces, tiempo y `reading.examples.marsella` / `reading.examples.rws` (`Prompt` + `PromptVersion`); atajo editable en Agentes |
 | Exportar y sincronizar prompts | ✅ `dump_prompts` / `sync_prompts` con dry-run, validación y versiones |
 | Catálogo editable | ⚠️ `Product` se edita y valida contra su tirada, pero el runtime no lo lee |
 | Historial de lecturas | ✅ laboratorio escribe con Origen; WhatsApp no |
@@ -608,13 +608,13 @@ ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsAp
 | motor de lectura → mazo y tiradas | `deck.py` lee `DeckCard` / `Spread` de Postgres | ✅ terminal y laboratorio |
 | admin → Postgres | ORM | ✅ |
 | admin → posiciones | `SpreadPositionAdmin` de lectura; enlace a la tirada | ✅ #16537 |
-| admin → previews | `static/cards` en `DeckCard` y `Reading` | ✅ #16537 |
+| admin → previews | `static/cards/<baraja>/` en `DeckCard` y `Reading` | ✅ #16537 |
 | admin → agente | `seed_agent` crea Alexa y sus prompts solo si no existe | ✅ #16412 |
 | admin → laboratorio | `/admin/core/spread/lab/` con `admin_view` | ✅ #16537 |
 | laboratorio → mazo y tiradas | `deck.draw_spread` sobre `DeckCard` / `Spread` | ✅ #16537 |
 | laboratorio → motor / OpenRouter | `reading.read` + `llm.complete` con `Agent.model` | ✅ #16537 |
-| laboratorio → Postgres | `Reading` con `spread` y `conversation=NULL` | ✅ #16537 |
-| laboratorio → imágenes | `static/cards/<slug>.webp` | ✅ #16537 |
+| laboratorio → Postgres | `Reading` con `spread`, `deck` y `conversation=NULL` | ✅ #16537 |
+| laboratorio → imágenes | `static/cards/<baraja>/<slug>.webp` | ✅ #16537 |
 | admin → mazo y tiradas | `DeckCard`, `Spread` + inline de `SpreadPosition`; se desactiva, no se borra | ✅ #16493 |
 | admin → producto | `Product.spread` + `clean()` (kind y preguntas == huecos) | ✅ validación; el runtime aún no lo lee |
 | admin → worker | marcar pagado, forzar entrega | ❌ no existe |

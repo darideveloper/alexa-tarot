@@ -13,6 +13,16 @@ from core.services import deck, reading
 
 SESSION_KEYS = (
     "lab_agent",
+    "lab_deck",
+    "lab_spread",
+    "lab_questions",
+    "lab_situation",
+    "lab_cards",
+    "lab_chat",
+    "lab_fake",
+)
+DRAW_KEYS = (
+    "lab_deck",
     "lab_spread",
     "lab_questions",
     "lab_situation",
@@ -24,6 +34,12 @@ SESSION_KEYS = (
 
 def _clear(request):
     for key in SESSION_KEYS:
+        request.session.pop(key, None)
+
+
+def _clear_draw(request):
+    """Drop the drawn cards and the reading, keeping the selected agent."""
+    for key in DRAW_KEYS:
         request.session.pop(key, None)
 
 
@@ -209,6 +225,11 @@ def lab_view(request):
         )
         return render(request, "core/lab.html", context)
     deck_obj = agent.deck
+    session_ok = (
+        request.session.get("lab_spread") == spread.slug
+        and request.session.get("lab_agent") == agent.slug
+        and request.session.get("lab_deck") == deck_obj.slug
+    )
 
     questions = request.session.get("lab_questions", {})
     situation = request.session.get("lab_situation", "")
@@ -226,9 +247,14 @@ def lab_view(request):
             )
         if action == "read":
             fake = request.POST.get("fake") == "on"
-            if request.session.get("lab_spread") != spread.slug or not cards:
+            if not session_ok or not cards:
                 error = "Tira las cartas primero."
                 cards = []
+                questions = {}
+                situation = ""
+                chat = []
+                _clear_draw(request)
+                request.session["lab_agent"] = agent.slug
             else:
                 try:
                     chat = _read(
@@ -261,11 +287,14 @@ def lab_view(request):
                     cards = []
                 else:
                     request.session["lab_agent"] = agent.slug
+                    request.session["lab_deck"] = deck_obj.slug
                     request.session["lab_spread"] = spread.slug
                     request.session["lab_questions"] = questions
                     request.session["lab_situation"] = situation
                     request.session["lab_cards"] = cards
-    elif request.session.get("lab_spread") != spread.slug:
+    elif not session_ok:
+        _clear_draw(request)
+        request.session["lab_agent"] = agent.slug
         questions = {}
         situation = ""
         cards = []

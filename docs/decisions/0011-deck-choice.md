@@ -14,3 +14,5 @@ Decision:
 - The audit lives in `docs/records/evidence/marseille-audit.md`.
 
 Consequence: `data/deck.json`, the seed and the deck quality test follow this. The image files are unchanged.
+
+Update 2026-12-19: the single-deck part is superseded by [0012-multi-deck.md](0012-multi-deck.md). The Rider-Waite-Smith 1909 deck is added; Marsella keeps its Lequart cards and text.

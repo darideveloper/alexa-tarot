@@ -13,7 +13,7 @@ from django.core.management.base import BaseCommand, CommandError
 from core.constants import TOTAL_CARDS
 from core.models import Deck, DeckCard, Product, Spread
 
-# The three Lequart scans carry a label that differs from the standard name.
+# Marsella only: its three Lequart scans carry a label that differs from the standard name.
 MAJOR_LABELS = {
     "mayor-02-papisa": "JUNON",
     "mayor-05-papa": "JVPITER",
@@ -47,6 +47,7 @@ class Command(BaseCommand):
 
     def _audit(self, deck, cards):
         image_dir = Path(settings.BASE_DIR) / "static" / "cards" / deck.slug
+        is_marsella = deck.slug == "marsella"
         missing = []
         variants = []
         for card in cards:
@@ -54,11 +55,18 @@ class Command(BaseCommand):
             exists = image.is_file() and image.stat().st_size > 0
             if not exists:
                 missing.append(card.slug)
-            label = MAJOR_LABELS.get(card.slug, "")
-            standard = STANDARD_LABELS.get(card.slug)
-            if standard and label != standard:
-                variants.append((card.slug, card.name, label, standard))
-            shown = label or "sin rótulo" if card.arcana == "mayor" else "palo"
+            if is_marsella:
+                label = MAJOR_LABELS.get(card.slug, "")
+                standard = STANDARD_LABELS.get(card.slug)
+                if standard and label != standard:
+                    variants.append((card.slug, card.name, label, standard))
+                shown = label or "sin rótulo" if card.arcana == "mayor" else "palo"
+            else:
+                shown = (
+                    "arcano mayor"
+                    if card.arcana == "mayor"
+                    else f"{card.suit} {card.rank}"
+                )
             self.stdout.write(
                 f"{deck.slug} · {card.slug} · {card.name} · {shown} · "
                 f"{'imagen OK' if exists else 'FALTA imagen'}"

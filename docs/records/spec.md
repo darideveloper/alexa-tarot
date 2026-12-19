@@ -1,6 +1,6 @@
 # Spec — alexa-tarot (working plan)
 
-Updated: 2026-12-13
+Updated: 2026-12-19
 
 This file is the order of work. It supersedes the phase order in
 `docs/plan-arquitectura.md` section 21; the rest of that document (catalog, data model,

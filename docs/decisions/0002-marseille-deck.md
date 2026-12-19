@@ -40,3 +40,5 @@ Consequence:
   `deck.card`, so a missing id fails loudly.
 - `core/services/deck.py` validates the leans and both third-person texts; `data/deck.json` is the
   content.
+
+Update 2026-12-19: superseded in part by [0012-multi-deck.md](0012-multi-deck.md). Marsella is now one of two decks; the Rider-Waite-Smith deck lives alongside it and each agent chooses.

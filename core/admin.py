@@ -114,6 +114,7 @@ class AgentAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "psychology"
     list_display = ("name", "slug", "deck", "disclosure", "active")
     list_filter = ("active", "deck", "disclosure")
+    list_select_related = ("deck",)
     search_fields = ("name", "slug")
     form = AgentAdminForm
     fieldsets = (
@@ -282,6 +283,7 @@ class DeckCardAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "style"
     list_display = ("thumbnail", "name", "deck", "arcana", "suit", "rank", "active")
     list_filter = ("deck", "arcana", "suit", "active")
+    list_select_related = ("deck",)
     search_fields = ("name", "slug")
     fieldsets = (
         ("Imagen", {"fields": ("image_preview",)}),

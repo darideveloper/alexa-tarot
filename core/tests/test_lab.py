@@ -93,6 +93,30 @@ class ReadingLabViewTests(TestCase):
         for slug in ("muestra", "sino", "consulta", "larga", "amor"):
             self.assertContains(response, f'href="?spread={slug}&agent=')
 
+    def test_switching_agent_clears_the_drawn_cards(self):
+        other = Agent.objects.create(
+            deck=Deck.objects.get(slug="rws"),
+            slug="other-agent",
+            name="Other",
+            persona_prompt="p",
+            reading_prompt="r",
+        )
+        self.client.post(
+            reverse("admin:core_lab"),
+            {"action": "draw", "spread": "muestra", "question_1": "a"},
+        )
+        self.assertIn("lab_cards", self.client.session)
+
+        response = self.client.get(
+            reverse("admin:core_lab"),
+            {"agent": other.slug, "spread": "muestra"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("lab_cards", self.client.session)
+        self.assertEqual(self.client.session["lab_agent"], other.slug)
+        self.assertNotContains(response, "Interpretar")
+
     def test_draw_stores_cards_in_the_session(self):
         response = self.client.post(
             reverse("admin:core_lab"),
@@ -243,6 +267,38 @@ class ReadingLabChatTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Tira las cartas primero")
         self.assertEqual(Reading.objects.count(), 0)
+
+    @patch("core.lab.reading.read")
+    def test_read_with_another_agent_needs_a_new_draw(self, read):
+        other = Agent.objects.create(
+            deck=Deck.objects.get(slug="rws"),
+            slug="other-agent",
+            name="Other",
+            persona_prompt="P",
+            reading_prompt="R",
+        )
+        self._draw("muestra", question_1="a")
+
+        response = self.client.post(
+            reverse("admin:core_lab"),
+            {"action": "read", "spread": "muestra", "agent": other.slug},
+        )
+
+        self.assertContains(response, "Tira las cartas primero")
+        self.assertEqual(Reading.objects.count(), 0)
+        read.assert_not_called()
+
+    @patch("core.lab.reading.read")
+    def test_read_after_changing_the_agent_deck_needs_a_new_draw(self, read):
+        self._draw("muestra", question_1="a")
+        self.agent.deck = Deck.objects.get(slug="rws")
+        self.agent.save()
+
+        response = self._read("muestra")
+
+        self.assertContains(response, "Tira las cartas primero")
+        self.assertEqual(Reading.objects.count(), 0)
+        read.assert_not_called()
 
     @patch("core.lab.reading.read")
     def test_read_without_an_agent_is_an_error(self, read):
