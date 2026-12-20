@@ -1,3 +1,4 @@
+import json
 import random
 import re
 from io import StringIO
@@ -95,7 +96,6 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "professional_advice",
             "third_party",
             "gender",
-            "verdict",
         }
         self.assertTrue(banned <= reading.RETRY_CODES)
         self.assertTrue(structural <= reading.RETRY_CODES)
@@ -286,6 +286,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "binary",
             prompt=self.PROMPT,
             complete=fake,
+            binary_ab=True,
         )
         text = seen["text"]
         self.assertIn("3-4 burbujas", text)
@@ -305,6 +306,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "binary",
             prompt=self.PROMPT,
             complete=fake,
+            binary_ab=True,
         )
         text = seen["text"]
         self.assertIn("Tendencia: no", text)
@@ -312,6 +314,62 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         self.assertIn("favorable", text)
         self.assertIn("3-4 burbujas", text)
         self.assertIn("70-100", text)
+
+    def test_binary_organic_by_default(self):
+        seen = {}
+
+        def fake(messages):
+            seen["text"] = messages[-1]["content"]
+            return '{"burbujas": ["ok"]}'
+
+        self.read(
+            "¿sí?",
+            self.cards(),
+            "binary",
+            prompt=self.PROMPT,
+            complete=fake,
+        )
+        text = seen["text"]
+        self.assertNotIn('"veredicto"', text)
+        self.assertNotIn("Tendencia:", text)
+        self.assertIn("no lo veo claro en las cartas", text)
+        self.assertIn("70-100", text)
+
+    def test_non_binary_cards_carry_no_lean(self):
+        for kind in ("questions", "narrative"):
+            messages = reading.build_messages(
+                "q", self.cards(), kind, prompt="P", catalog=self.marsella()
+            )
+            self.assertNotIn("Tendencia:", messages[1]["content"], kind)
+
+    def test_time_block_uses_only_the_time_instructions(self):
+        messages = reading.build_messages(
+            reading.TIME_QUESTION,
+            self.cards(),
+            "questions",
+            prompt="P",
+            catalog=self.marsella(),
+        )
+        user = messages[1]["content"]
+        self.assertIn("Instrucción del bloque de tiempo:", user)
+        self.assertNotIn("80-120", user)
+
+    def test_synthesis_closes_a_questions_reading(self):
+        bubbles = [
+            "En El Loco veo a un joven con una rosa blanca y un bulto al hombro, caminando hacia el borde de un acantilado con un perro blanco a su lado.",
+            "Esto quiere decir que hay un primer paso por dar con lo justo y sin garantías, y que el impulso pide mirar el borde antes de saltar.",
+        ]
+        replies = [
+            json.dumps({"burbujas": bubbles}),
+            "En las cartas se ve que sí es momento de dar ese primer paso, con cuidado y sin prisa.",
+        ]
+        with patch("core.services.reading.llm.complete", side_effect=replies) as complete:
+            got = self.read(
+                "¿qué hago?", self.cards(), "questions", prompt=self.PROMPT
+            )
+        self.assertEqual(got.bubbles, bubbles)
+        self.assertTrue(got.synthesis.startswith("En las cartas"))
+        self.assertEqual(complete.call_count, 2)
 
     def test_other_person_reads_its_own_text(self):
         cards = [
@@ -363,7 +421,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             complete=fake,
         )
         self.assertIn("tercera persona", seen["text"])
-        self.assertIn("tendencia", seen["text"])
+        self.assertNotIn("tendencia", seen["text"].lower())
         self.assertIn("destino", seen["text"])
         self.assertIn("350-450", seen["text"])
         self.assertIn("5-6", seen["text"])

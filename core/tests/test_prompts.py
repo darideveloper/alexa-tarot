@@ -52,13 +52,15 @@ class PromptTests(TestCase):
         reading = fields["reading_prompt"]
         persona = fields["persona_prompt"]
         for term in (
-            "tendencia",
+            "sin saludos",
+            "solo digo «invertida» cuando lo está",
             "sin markdown",
             "nombro la carta una vez",
             "no anuncies",
             "límites",
         ):
             self.assertIn(term.lower(), reading.lower())
+        self.assertNotIn("tendencia", reading.lower())
         for old in (
             "máximo un",
             "si nada cambia",

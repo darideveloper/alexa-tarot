@@ -41,7 +41,8 @@ RETRY_CODES = {
     "third_party",
     "coverage",
     "gender",
-    "verdict",
+    "tendencia_label",
+    "verdict_phrase",
 }
 RETRY_ATTEMPTS = 3
 ACTION_START = re.compile(
@@ -115,10 +116,16 @@ TIME_QUESTION = prompts.DEFAULTS["reading.instructions.time"]
 class Reading:
     bubbles: list[str]
     verdict: str = ""
+    synthesis: str = ""
 
 
-def _instructions(kind):
-    return prompts.prompt_text(f"reading.instructions.{kind}")
+def _instructions(kind, binary_ab=False):
+    key = (
+        "reading.instructions.binary_ab"
+        if kind == "binary" and binary_ab
+        else f"reading.instructions.{kind}"
+    )
+    return prompts.prompt_text(key)
 
 
 def _usable_prompt(text):
@@ -196,7 +203,15 @@ def _sanitize_history(bubble):
 
 
 def build_messages(
-    question, cards, kind, prompt, history=(), catalog=None, client=None, compact=False
+    question,
+    cards,
+    kind,
+    prompt,
+    history=(),
+    catalog=None,
+    client=None,
+    compact=False,
+    binary_ab=False,
 ):
     """Return the system prompt plus one user turn carrying history and cards."""
     if cards and catalog is None:
@@ -249,9 +264,9 @@ def build_messages(
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
         visible = "" if compact else _visible_segment(meaning, card["reversed"])
+        suffix = f" Tendencia: {lean}." if kind == "binary" and binary_ab else ""
         lines.append(
-            f"- {card['name']} ({card['position']}, {orientation}): {visible}{text} "
-            f"Tendencia: {lean}."
+            f"- {card['name']} ({card['position']}, {orientation}): {visible}{text}{suffix}"
         )
     if time_block:
         lines += [
@@ -267,7 +282,8 @@ def build_messages(
     voice = [entry for entry in voice if entry]
     if voice:
         lines += [""] + voice
-    lines += ["", _instructions(kind)]
+    if not time_block:
+        lines += ["", _instructions(kind, binary_ab)]
     return [{"role": "system", "content": prompt}, {"role": "user", "content": "\n".join(lines)}]
 
 
@@ -368,6 +384,45 @@ def _parse(text, kind):
     return Reading(bubbles)
 
 
+SYNTHESIS_INSTRUCTION = (
+    "Escribe el cierre de esta lectura: responde la pregunta del cliente en 2-3 "
+    "frases, en un solo párrafo de texto plano, desde lo que muestran las cartas. "
+    "Sin decir «la tendencia», sin veredicto seco, sin tarea ni consejo operativo; "
+    "si algo no se ve claro, dilo con tus palabras desde las cartas."
+)
+
+
+def _synthesize(question, bubbles, prompt, model):
+    """One closing bubble that answers the question; best-effort."""
+    if not bubbles:
+        return ""
+    display = (
+        "qué dicen las cartas sobre el pasado, el presente y el futuro"
+        if question == TIME_QUESTION
+        else question
+    )
+    lines = [
+        f"Pregunta: {display}",
+        "",
+        "Lectura:",
+        *bubbles,
+        "",
+        SYNTHESIS_INSTRUCTION,
+    ]
+    messages = [
+        {"role": "system", "content": prompt},
+        {"role": "user", "content": "\n".join(lines)},
+    ]
+    try:
+        text = llm.complete(messages, model=model)
+    except Exception:
+        return ""
+    parsed = _parse(text, "questions")
+    if parsed.bubbles:
+        text = parsed.bubbles[0]
+    return " ".join(text.split()).strip()
+
+
 def read(
     question,
     cards,
@@ -381,12 +436,20 @@ def read(
     catalog=None,
     client=None,
     retry=True,
+    binary_ab=False,
 ):
     """Ask the model for a reading; the caller supplies prompt and completion."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind: {kind}")
     messages = build_messages(
-        question, cards, kind, prompt, history, catalog=catalog, client=client
+        question,
+        cards,
+        kind,
+        prompt,
+        history,
+        catalog=catalog,
+        client=client,
+        binary_ab=binary_ab,
     )
     time_block = question == TIME_QUESTION
     if complete is not None:
@@ -397,7 +460,7 @@ def read(
     if complete is None and retry:
         block = "time" if time_block else None
         issues = reading_guard.check(
-            result.bubbles, cards, kind, result.verdict, catalog, block=block
+            result.bubbles, cards, kind, catalog, block=block
         )
         for _ in range(RETRY_ATTEMPTS):
             if not any(issue.code in RETRY_CODES for issue in issues):
@@ -413,6 +476,7 @@ def read(
                     catalog=catalog,
                     client=client,
                     compact=True,
+                    binary_ab=binary_ab,
                 ) + [{"role": "user", "content": _repair_prompt(issues, fresh=True)}]
             else:
                 retry_messages = messages + [
@@ -428,7 +492,6 @@ def read(
                 retry_result.bubbles,
                 cards,
                 kind,
-                retry_result.verdict,
                 catalog,
                 block=block,
             )
@@ -438,6 +501,15 @@ def read(
                 result, text, issues = retry_result, retry_text, retry_issues
         if trace is not None:
             trace["issues"] = [issue.code for issue in issues]
+    if complete is None and retry and kind != "binary":
+        result.synthesis = _synthesize(question, result.bubbles, prompt, model)
     if trace is not None:
-        trace.update({"messages": messages, "raw": text, "model": model})
+        trace.update(
+            {
+                "messages": messages,
+                "raw": text,
+                "model": model,
+                "synthesis": result.synthesis,
+            }
+        )
     return result

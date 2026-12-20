@@ -91,7 +91,6 @@ class Command(BaseCommand):
                     result.bubbles,
                     cards,
                     kind,
-                    result.verdict,
                     catalog,
                     block="time" if step.get("time") else None,
                 )

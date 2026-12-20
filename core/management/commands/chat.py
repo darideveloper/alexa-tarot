@@ -17,9 +17,7 @@ def _fake(cards):
     ids = " ".join(card["id"] for card in cards)
 
     def complete(messages):
-        return json.dumps(
-            {"veredicto": "si", "burbujas": [f"Cartas: {len(cards)} | {ids}"]}
-        )
+        return json.dumps({"burbujas": [f"Cartas: {len(cards)} | {ids}"]})
 
     return complete
 
@@ -113,5 +111,8 @@ class Command(BaseCommand):
                 continue
             for bubble in result.bubbles:
                 self.stdout.write(bubble)
+                self.stdout.write("")
+            if result.synthesis:
+                self.stdout.write(result.synthesis)
                 self.stdout.write("")
             history.append({"question": question, "bubbles": result.bubbles})

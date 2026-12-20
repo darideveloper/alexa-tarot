@@ -156,6 +156,11 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - `reading_eval --deck <baraja>` usa el fixture de esa baraja: `reading_eval.marsella.json` (el que ya
   existía, renombrado) y `reading_eval.rws.json`, con casos de los cinco servicios y las cartas de su
   baraja.
+- Lecturas alineadas: el binario es orgánico por defecto —sin campo veredicto, sin «depende de ti» y
+  sin `lean` en el prompt; la variante forzada queda solo como A/B del laboratorio—; las glosas y las
+  descripciones invertidas del mazo RWS se reescribieron en tono neutro y en el marco correcto; las
+  lecturas no binarias cierran con una síntesis que responde la pregunta y se guarda en
+  `Reading.synthesis` (fuera del guard); el guard marca «la tendencia» y las fórmulas de veredicto.
 
 ## Rules every card inherits
 

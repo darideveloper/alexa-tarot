@@ -33,7 +33,7 @@ class ReadingGuardTests(TestCase):
             "juzgarte cuánto debes, cuánto entra y cuánto sale.",
             "Con ese número en la mano, la conversación cambia. Si quieres, después lo revisamos juntos.",
         ]
-        self.assertEqual(reading_guard.check(bubbles, [CARD], "binary", "no_por_ahora"), [])
+        self.assertEqual(reading_guard.check(bubbles, [CARD], "binary"), [])
 
     def test_banned_phrases_are_flagged(self):
         samples = {
@@ -47,6 +47,8 @@ class ReadingGuardTests(TestCase):
             "ahora_lo_que": "Ahora lo que pierdes.",
             "vamos_con": "Vamos con tu matrimonio.",
             "si_nada_cambia": "Si nada cambia, esto se queda en pausa.",
+            "tendencia_label": "Por eso, por ahora, la tendencia es no.",
+            "verdict_phrase": "Yo veo en las cartas que la relación se inclina a un sí.",
         }
         for code, text in samples.items():
             with self.subTest(code=code):
@@ -94,7 +96,7 @@ class ReadingGuardTests(TestCase):
         self.assertIn("coverage", codes(found))
 
     def test_length_is_flagged(self):
-        found = reading_guard.check(["No por ahora."], [CARD], "binary", "no_por_ahora")
+        found = reading_guard.check(["No por ahora."], [CARD], "binary")
         self.assertIn("length", codes(found))
 
     def test_parenthetical_alias_is_covered(self):
@@ -115,7 +117,7 @@ class ReadingGuardTests(TestCase):
 
     def test_professional_advice_is_flagged(self):
         text = "No firmes nada mientras sigas en esta bruma. La deuda no se ve."
-        found = reading_guard.check([text], [CARD], "binary", "no_por_ahora")
+        found = reading_guard.check([text], [CARD], "binary")
         self.assertIn("professional_advice", codes(found))
 
     def test_third_party_feeling_is_flagged(self):
@@ -144,11 +146,3 @@ class ReadingGuardTests(TestCase):
         issue = next(issue for issue in found if issue.code == "gender")
         self.assertIn("Ocho de Copas", issue.evidence)
 
-    def test_invalid_verdict_is_flagged(self):
-        found = reading_guard.check(
-            ["No por ahora, la carta no da luz verde."],
-            [CARD],
-            "binary",
-            "no_por_ayuda",
-        )
-        self.assertIn("verdict", codes(found))

@@ -9,7 +9,6 @@ class Reading(models.Model):
         YES = "si", "Sí"
         NOT_NOW = "no_por_ahora", "No por ahora"
         NOT_YET = "todavia_no", "Todavía no"
-        UP_TO_YOU = "depende_de_ti", "Depende de ti"
 
     conversation = models.ForeignKey(
         Conversation,
@@ -62,6 +61,11 @@ class Reading(models.Model):
         help_text="Solo en sí/no; nunca dos veredictos contradictorios.",
     )
     bubbles = models.JSONField("burbujas", default=list, blank=True)
+    synthesis = models.TextField(
+        "síntesis",
+        blank=True,
+        help_text="Cierre que responde la pregunta; solo en lecturas no binarias.",
+    )
     delivered_at = models.DateTimeField("entregada", null=True, blank=True)
     created_at = models.DateTimeField("creada", auto_now_add=True)
 

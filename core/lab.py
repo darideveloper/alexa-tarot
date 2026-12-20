@@ -20,6 +20,7 @@ SESSION_KEYS = (
     "lab_cards",
     "lab_chat",
     "lab_fake",
+    "lab_ab",
 )
 DRAW_KEYS = (
     "lab_deck",
@@ -138,23 +139,19 @@ def _save(spread, deck_obj, index, question, cards, result):
         cards=_stored_cards(cards),
         verdict=result.verdict,
         bubbles=result.bubbles,
+        synthesis=result.synthesis,
     )
 
 
 def _fake_complete(kind):
     def complete(messages):
         bubbles = ["Simulación sin coste: esta lectura no llamó a OpenRouter."]
-        if kind == "binary":
-            return json.dumps(
-                {"veredicto": "depende_de_ti", "burbujas": bubbles},
-                ensure_ascii=False,
-            )
         return json.dumps({"burbujas": bubbles}, ensure_ascii=False)
 
     return complete
 
 
-def _read(agent, deck_obj, spread, cards, questions, situation, fake=False):
+def _read(agent, deck_obj, spread, cards, questions, situation, fake=False, binary_ab=False):
     prompt = reading.system_prompt(agent)
     catalog = deck.load(deck_obj)
     history = []
@@ -174,6 +171,7 @@ def _read(agent, deck_obj, spread, cards, questions, situation, fake=False):
             trace=trace,
             catalog=catalog,
             client={"situation": situation} if situation else None,
+            binary_ab=binary_ab,
         )
         trace["seconds"] = round(time.monotonic() - started, 2)
         return result, trace
@@ -206,6 +204,7 @@ def _read(agent, deck_obj, spread, cards, questions, situation, fake=False):
             "question": question,
             "bubbles": result.bubbles,
             "verdict": verdicts.get(result.verdict, ""),
+            "synthesis": result.synthesis,
             "trace": trace,
         }
         for _, question, _, result, trace in results
@@ -236,6 +235,7 @@ def lab_view(request):
     cards = request.session.get("lab_cards", [])
     chat = request.session.get("lab_chat", [])
     fake = request.session.get("lab_fake", False)
+    binary_ab = request.session.get("lab_ab", False)
     error = ""
 
     if request.method == "POST":
@@ -247,6 +247,7 @@ def lab_view(request):
             )
         if action == "read":
             fake = request.POST.get("fake") == "on"
+            binary_ab = request.POST.get("binary_ab") == "on"
             if not session_ok or not cards:
                 error = "Tira las cartas primero."
                 cards = []
@@ -258,7 +259,14 @@ def lab_view(request):
             else:
                 try:
                     chat = _read(
-                        agent, deck_obj, spread, cards, questions, situation, fake=fake
+                        agent,
+                        deck_obj,
+                        spread,
+                        cards,
+                        questions,
+                        situation,
+                        fake=fake,
+                        binary_ab=binary_ab,
                     )
                 except reading.llm.LlmError:
                     error = "El modelo no respondió; intenta de nuevo en un momento."
@@ -267,6 +275,7 @@ def lab_view(request):
                 else:
                     request.session["lab_chat"] = chat
                     request.session["lab_fake"] = fake
+                    request.session["lab_ab"] = binary_ab
         else:
             _clear(request)
             chat = []
@@ -322,6 +331,7 @@ def lab_view(request):
             "groups": _groups(spread, cards, questions),
             "chat": chat,
             "fake": fake,
+            "binary_ab": binary_ab,
         }
     )
     return render(request, "core/lab.html", context)

@@ -48,7 +48,6 @@ PROMPT_RULES = {
         max_words=240,
         required=(
             "cercana",
-            "tendencia",
             "sin markdown",
             "yo veo en las cartas",
             "a mí me suena",
@@ -77,10 +76,18 @@ PROMPT_RULES = {
             "máximo un",
             "si nada cambia",
             "no es X, es Y",
+            "la tendencia es",
         ),
     ),
     "reading.instructions.binary": PromptRule(
         name="Instrucciones · Sí o no",
+        kind="instruccion",
+        max_words=160,
+        required=("70-100", "3-4 burbujas", "firma/no firmes"),
+        forbidden=("depende_de_ti",),
+    ),
+    "reading.instructions.binary_ab": PromptRule(
+        name="Instrucciones · Sí o no (A/B forzada)",
         kind="instruccion",
         max_words=160,
         required=("veredicto", "70-100", "3-4 burbujas", "tendencia", "firma/no firmes"),
@@ -89,7 +96,7 @@ PROMPT_RULES = {
         name="Instrucciones · Preguntas",
         kind="instruccion",
         max_words=100,
-        required=("80-120", "2-3", "tendencia", "firma/no firmes"),
+        required=("80-120", "2-3", "firma/no firmes"),
     ),
     "reading.instructions.narrative": PromptRule(
         name="Instrucciones · Narrativa",
@@ -100,7 +107,7 @@ PROMPT_RULES = {
     "reading.instructions.time": PromptRule(
         name="Instrucciones · Bloque de tiempo",
         kind="instruccion",
-        max_words=40,
+        max_words=90,
         required=("pasado", "presente", "futuro"),
     ),
     "reading.voice.other_person": PromptRule(
@@ -113,7 +120,7 @@ PROMPT_RULES = {
         name="Voz · Hacia dónde va",
         kind="voz",
         max_words=40,
-        required=("tendencia", "destino"),
+        required=("destino",),
     ),
     "reading.examples.marsella": PromptRule(
         name="Ejemplos de voz · Marsella",
@@ -132,6 +139,21 @@ PROMPT_RULES = {
 
 DEFAULTS = {
     "reading.instructions.binary": (
+        'Devuelve solo JSON: {"burbujas": ["...", "..."]}. Normalmente 3-4 burbujas y '
+        "70-100 palabras, con una guía de unas 25 palabras por burbuja y sin markdown; "
+        "si la interpretación da para más o para menos, no fuerces el largo. Abre "
+        "nombrando el tema con un elemento visible de la carta en palabras simples. "
+        "Di con claridad, integrado en la lectura, hacia dónde se inclina la respuesta: "
+        "sí, no por ahora, todavía no, o que las cartas no lo dejan claro; en ese "
+        "caso dilo a tu manera desde las cartas («no lo veo claro en las cartas»), "
+        "adaptado al contexto, sin usar la fórmula «depende de ti». Nunca dejes la "
+        "respuesta implícita ni la encierres en una burbuja seca. Después traduce la "
+        "imagen en lenguaje cotidiano y di qué se mueve; cierra con una frase que "
+        "salga de las cartas, sin ejercicio ni tarea. Si es financiera, legal o "
+        "médica, responde sin decir «firma/no firmes», «demanda/no demandes», "
+        "«toma/no tomes»."
+    ),
+    "reading.instructions.binary_ab": (
         'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
         '"burbujas": ["...", "..."]}. Normalmente 3-4 burbujas y 70-100 palabras, con una '
         "guía de unas 25 palabras por burbuja y sin markdown; si la interpretación da "
@@ -148,51 +170,55 @@ DEFAULTS = {
     ),
     "reading.instructions.questions": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. Normalmente 80-120 palabras '
-        "por pregunta en 2-3 burbujas, con una guía de unas 40 palabras por burbuja y "
+        "por pregunta en 2-3 burbujas, unas 40 por burbuja y "
         "sin markdown; si la interpretación da para más o para menos, no fuerces el "
         "largo. Abre con una frase simple de lo visible y el tema, sin repetir la "
-        "pregunta completa ni numerar. Traduce la imagen en lenguaje cotidiano, di una "
-        "sola tendencia natural y termina ahí, sin ejercicio ni tarea. Si es financiera, "
-        "legal o médica, da la tendencia sin decir «firma/no firmes», "
-        "«demanda/no demandes», «toma/no tomes»."
+        "pregunta completa ni numerar. Traduce la imagen en lenguaje cotidiano y "
+        "deja que la lectura responda la pregunta desde las cartas; termina ahí, sin "
+        "ejercicio ni tarea. No repitas frases de respuestas anteriores. Si es "
+        "financiera, legal o médica, responde sin decir "
+        "«firma/no firmes», «demanda/no demandes», «toma/no tomes»."
     ),
     "reading.instructions.narrative": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. Normalmente 350-450 palabras '
-        "en 5-6 burbujas, con una guía de unas 75 palabras por burbuja y sin markdown; "
-        "si una posición da para más o para menos, no fuerces el largo. Cubre cada "
-        "posición en orden, una burbuja por posición; abre cada una desde un elemento "
-        "visible en palabras simples y nombra cada carta una vez. Termina en la "
-        "tendencia de la última posición, sin ejercicio ni tarea."
+        "en 5-6 burbujas, unas 75 por burbuja y sin markdown; si una posición da para "
+        "más o para menos, no fuerces el largo. Cubre cada posición en orden, una por "
+        "burbuja; abre cada una desde un elemento visible en palabras simples y "
+        "nombra cada carta una vez. La última muestra hacia dónde sigue la situación "
+        "con las condiciones actuales, sin destino ni tarea."
     ),
     "reading.instructions.time": (
-        "Explica qué dicen las cartas sobre el pasado, el presente y el futuro, "
-        "una posición por burbuja y en orden."
+        'Devuelve solo JSON: {"burbujas": ["...", "..."]}: tres burbujas, una por '
+        "posición y en orden — pasado, presente y futuro. Unas 40-60 palabras por "
+        "burbuja, sin markdown. Abre cada burbuja desde un elemento visible y di solo "
+        "lo que la carta muestra de ese momento: sin veredictos, sin «tendencias» y "
+        "sin consejos; el pasado se explica, no se juzga."
     ),
     "reading.voice.other_person": (
         "La otra persona se describe en tercera persona: lo que la carta muestra "
         "de cómo llega, nunca lo que siente, piensa, esconde o hará."
     ),
     "reading.voice.toward": (
-        "La última posición describe la tendencia que sigue la situación con las "
-        "condiciones actuales; no es un destino. Dilo con tus palabras, sin frases "
-        "hechas."
+        "La última posición muestra hacia dónde va la situación con las condiciones "
+        "actuales; no es un destino. Dilo desde las cartas, con tus palabras, sin "
+        "frases hechas."
     ),
     "reading.examples.marsella": (
         "Ejemplo bueno 1 (sí/no): Sobre empezar ese proyecto, en El Sol veo dos niños "
-        "jugando dentro de un muro y una cara que mira de frente, y la respuesta se "
-        "inclina a sí. Esto quiere decir que hay algo que ya está a la vista y se puede "
-        "sostener. No está todo resuelto, pero hoy se ve el camino más claro que "
+        "jugando dentro de un muro y una cara que mira de frente. Esto quiere decir "
+        "que hoy lo principal ya está a la vista y se puede sostener: en las cartas la "
+        "respuesta es sí. No está todo resuelto, pero el camino se ve más claro que "
         "ayer.\n\n"
         "Ejemplo bueno 2 (consulta): En lo de tu trabajo, en La Luna veo dos animales "
         "que aúllan frente a una luna con cara y gotas de colores cayendo sobre el "
         "agua. Esto quiere decir que todavía no ves claro qué pesa más: el miedo "
-        "agranda las sombras y la decisión queda en pausa. No se ve un sí ni un no; se "
-        "ve una duda que pide tiempo.\n\n"
+        "agranda las sombras y la decisión queda en pausa. En las cartas no se ve un "
+        "sí ni un no; se ve una duda que pide tiempo.\n\n"
         "Ejemplo bueno 3 (amor): En el Seis de Bastos invertido veo bastos con flores y "
         "una figura que levanta algo sin terminar de sentirlo suyo. Esto quiere decir "
         "que hay un logro que por dentro no se siente tuyo. En la Sota de Bastos veo a "
         "alguien joven con un basto en la mano, como si empezara a probar. Su llegada "
-        "se inclina a la prueba, no a una apuesta firme. Hoy no se ve claro para quién "
+        "se siente de prueba, no de apuesta firme; hoy no se ve claro para quién "
         "es el triunfo.\n\n"
         "Ejemplo malo 1: «No es que no haya salida, es que hoy no la ves. La tensión "
         "está en que... La frase que se sostiene sola: la claridad también se "
@@ -205,20 +231,21 @@ DEFAULTS = {
         "Ejemplo bueno 1 (sí/no): Sobre empezar ese proyecto, en El Sol veo a un niño "
         "desnudo que monta un caballo blanco y levanta un estandarte rojo, con los "
         "girasoles girados hacia el mismo lado y un sol grande que llena el cielo. Esto "
-        "quiere decir que la respuesta se inclina a sí: hay claridad y ganas, y lo que "
-        "ayer se veía turbio hoy se ve entero. No está todo hecho, pero el camino se "
-        "abre.\n\n"
+        "quiere decir que hoy se ve el camino entero: hay claridad y ganas, y en las "
+        "cartas la respuesta es sí. No está todo hecho, pero se ve por dónde se "
+        "anda.\n\n"
         "Ejemplo bueno 2 (consulta): En lo de tu trabajo, en La Luna veo dos animales que "
         "aúllan bajo una luna con cara y un cangrejo que sale despacio del agua, con dos "
         "torres al fondo y un sendero que se pierde. Esto quiere decir que todavía no ves "
         "claro qué pesa más: el miedo agranda las sombras y la decisión queda en pausa. "
-        "No se ve un sí ni un no, se ve una duda que pide tiempo.\n\n"
+        "En las cartas no se ve un sí ni un no; se ve una duda que pide tiempo.\n\n"
         "Ejemplo bueno 3 (amor): En el Ocho de Copas veo a alguien de espaldas que deja "
         "ocho copas alineadas y camina hacia las montañas con un bastón, bajo una luna. "
         "Esto quiere decir que ya no busca más de lo mismo: el vaso está lleno y no "
         "sacia. En la Reina de Copas veo a una mujer que sostiene una copa cerrada frente "
-        "al mar y la mira con calma. Su llegada se inclina a la ternura que sostiene, no "
-        "a la que se derrama. Hoy se ve a alguien que se cuida antes de entregarse.\n\n"
+        "al mar y la mira con calma. Su llegada es tranquila y contenida, más de "
+        "sostener que de derramar. Hoy se ve a alguien que se cuida antes de "
+        "entregarse.\n\n"
         "Ejemplo malo 1: «No es que no haya salida, es que hoy no la ves. La tensión "
         "está en que... La frase que se sostiene sola: la claridad también se "
         "entrena.» Así no: fórmula, etiqueta y aforismo.\n\n"

@@ -243,13 +243,14 @@ flowchart LR
 | Previews | Miniatura en `DeckCard`; cartas de la última lectura en `Spread` (ficha y lista); miniaturas en `Reading` (lista, ficha e inline) |
 | Tirada | Mismas reglas que la terminal: sin repetir, orientación 50 %, una carta por hueco |
 | Imágenes | `static/cards/<baraja>/<slug>.webp`, 78 cartas Lequart 1890 y 78 RWS 1909 de dominio público; invertida por CSS |
-| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones, voces, tiempo y `reading.examples.marsella` / `reading.examples.rws` (3 lecturas buenas + 2 anti cada uno). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja; `reading.read` recibe los hechos del cliente, sanea el historial, normaliza el veredicto y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
+| Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones (binario orgánico y variante A/B forzada), voces, tiempo y `reading.examples.marsella` / `reading.examples.rws` (3 lecturas buenas + 2 anti cada uno). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja; `reading.read` recibe los hechos del cliente, sanea el historial y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
 | Modelo | El laboratorio exige agente y pasa `Agent.model` (Haiku por defecto); `chat` cae a `settings.LLM_MODEL` si no hay agente activo |
-| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto con su etiqueta legible |
+| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda; el veredicto con etiqueta solo aparece en el A/B forzado, y la síntesis no binaria se muestra destacada tras las burbujas |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
-| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `deck`, `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
+| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `deck`, `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`, `synthesis`; `conversation=NULL`; `delivered_at=NULL` |
 | Rastro | `reading.read(trace=...)` expone mensajes exactos, modelo, latencia y respuesta cruda en el panel de detalles |
 | Sin coste | Completion simulada: no llama a OpenRouter y **no guarda** `Reading` |
+| A/B binario | ✅ Casilla en «Interpretar»: con ella corre la instrucción forzada (campo `veredicto` en el JSON + `lean` de cada carta en el prompt); sin ella, el binario orgánico decide sí/no/no claro desde la pregunta y las cartas. Ambas variantes leen las mismas cartas de la sesión; el experimento de diciembre de 2026 dejó el orgánico como predeterminado |
 
 **Las cinco tiradas que el laboratorio sabe correr:** Muestra (1 pregunta, 1 carta), Sí o no (3
 preguntas, 3 cartas), Consulta (3 preguntas, 6 cartas: tiempo de 3 + 1 por pregunta), Consulta
@@ -347,7 +348,7 @@ flowchart TB
     ADM2["🖥️ Mazo > Tiradas<br/>inline de posiciones"] --> SPR
     DRAW --> CARDS["🃏 [{id, name, position, reversed}]"]
     CARDS --> RD["📖 reading.read()"]
-    RD --> PROMPT["📝 prompt con descripción visible, significado,<br/>orientación y lean; ejemplos de la baraja"]
+    RD --> PROMPT["📝 prompt con descripción visible y significado<br/>lean solo en el A/B binario del lab; ejemplos de la baraja"]
     RD --> SAVED[("🗄️ Reading<br/>deck · spread")]
 
     PROD["🗄️ Product<br/>spread · kind · questions"] -->|"clean(): kind y preguntas == huecos"| SPR
@@ -367,15 +368,21 @@ flowchart TB
 - Cada carta: `name`, `arcana`, `suit`/`rank` o `number`, `keywords`, `meaning`, `lean`,
   `reversed_keywords`, `reversed_meaning`, `reversed_lean`, `other_meaning`,
   `other_reversed_meaning`, `image_description` / `image_description_reversed`.
-- `lean` / `reversed_lean` solo pueden ser `si`, `no`, `depende`. Son el punto de partida del
-  veredicto binario, nunca la respuesta completa; miden favorabilidad al resultado que el cliente
-  desea, y una pregunta en negativo invierte la redacción, no el lean.
+- `lean` / `reversed_lean` solo pueden ser `si`, `no`, `depende`. Ya no alimentan el prompt por
+  defecto: solo viajan en la variante A/B forzada del binario en el laboratorio (`binary_ab`),
+  donde siguen siendo el punto de partida del veredicto parseado. En el binario orgánico y en
+  todas las lecturas no binarias el modelo decide desde la pregunta y las cartas; en la base
+  quedan como metadato de favorabilidad (una pregunta en negativo invierte la redacción, no el lean).
 - `other_meaning` / `other_reversed_meaning` describen en tercera persona cómo llega la otra
   persona; la posición "La otra persona" lee solo esos campos (ADR 0003).
 - `image_description` / `image_description_reversed` describen lo que se ve en la imagen. El prompt
   las manda como «Lo visible» antes del significado y el guard vigila que la lectura no las copie.
+  Las invertidas se escriben en el marco de la carta invertida (lo que quedaba arriba en la derecha
+  queda cerca del borde inferior, verificado contra `static/cards/rws/` en diciembre de 2026).
 - Contrato de texto, distinto por baraja: Marsella cierra cada significado con una acción concreta
-  (15–50 palabras); RWS usa el significado clásico adaptado y **sin acción forzada** (20–60 palabras).
+  (15–50 palabras); RWS usa el significado clásico reescrito en diciembre de 2026 en tono neutro
+  —sin coloquialismos marcados, sin fraseo propio de un solo dominio (amor/dinero) y sin cierres de
+  consejo— y **sin acción forzada** (20–60 palabras).
   Las dos prohíben «no es X, es Y» y los estados internos en `other_*`; `test_deck_quality` valida
   cada baraja con su regla.
 - Validación estricta antes de tocar la base (`seed_deck.load_fixture`): 78 claves, 22 mayores, 14
@@ -468,7 +475,7 @@ sequenceDiagram
         OR-->>L: texto
         L-->>R: texto
         R->>R: limpia fences, parsea JSON, repara o degrada
-        R-->>CLI: burbujas + veredicto
+        R-->>CLI: burbujas + síntesis (no binario)
         CLI-->>O: imprime burbujas
     end
     Note over CLI,R: nada de esto escribe en Postgres
@@ -478,11 +485,11 @@ sequenceDiagram
 
 | Pieza | Detalle |
 |---|---|
-| Contexto | Prompt de sistema + los ejemplos de la baraja (`reading.examples.<baraja>`) + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado + lean, con la acción de ejemplo del mazo recortada) |
+| Contexto | Prompt de sistema + los ejemplos de la baraja (`reading.examples.<baraja>`) + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado, con la acción de ejemplo del mazo recortada; el `lean` solo viaja en la variante A/B forzada del binario del laboratorio) |
 | Catálogo | `build_messages` recibe el catálogo ya cargado y lo exige si hay cartas; `lab._read` y `chat` hacen un solo `deck.load(deck)` por sesión, con la baraja del agente |
-| Voz | "La otra persona" en tercera persona; "Hacia dónde va" como tendencia, no destino, sin la frase «si nada cambia» |
-| Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 + veredicto, narrative 350–450/5–6); el bloque de tiempo recibe la instrucción de preguntas más la suya (una posición por burbuja; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra |
-| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas, largo, límites, terceros, género y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
+| Voz | "La otra persona" en tercera persona; "Hacia dónde va" como hacia dónde sigue la situación, no destino, sin la frase «si nada cambia» ni la palabra «tendencia» |
+| Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 **sin campo veredicto** —orgánico; la variante A/B forzada sí lo pide y parsea—, narrative 350–450/5–6); el bloque de tiempo usa solo su instrucción (tres burbujas, una por posición; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra; las lecturas no binarias cierran con una segunda llamada de síntesis que responde la pregunta del cliente y se guarda en `Reading.synthesis`, fuera del guard |
+| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas («la tendencia», «se inclina a un sí/no»), largo, límites, terceros, género y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
 | Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
 | Testabilidad | `reading.read` recibe `complete` inyectado; la suite usa `--fake` y nunca toca la red |
@@ -503,9 +510,10 @@ mantiene. `LlmClientTests` y `ReadingCoreTests` prueban ese contrato sin cambios
   no llama al motor.
 - **`Product` no entra en la lectura**: el `kind` sale de `Spread.kind`; el producto vendido, su
   precio y su `intake` siguen fuera del sorteo y del prompt.
-- **El bloque de tiempo no pide su largo**: `reading.instructions.time` no lleva el objetivo
-  120–180/3 de ADR 0010; `read()` le suma la instrucción de preguntas (80–120/2–3) y el guard acepta
-  90–220/3. Alinear el prompt sigue abierto.
+- **El bloque de tiempo usa solo su instrucción** (cerrado en diciembre de 2026):
+  `reading.instructions.time` lleva su propio contrato (tres burbujas de 40–60 palabras, sin
+  veredictos ni «tendencias») y `read()` ya no le suma la instrucción de preguntas; el guard lo
+  valida en su banda 90–220/3.
 - **No hay entrega por WhatsApp**: el worker no llama a `reading.read`, no parte la respuesta en
   mensajes espaciados y no escribe `Reading.delivered_at`.
 

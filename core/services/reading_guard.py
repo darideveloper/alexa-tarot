@@ -7,8 +7,6 @@ the lab can show them and a later retry can decide what to do.
 import re
 from dataclasses import dataclass
 
-VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
-
 RANGES = {
     "binary": (40, 140, 2, 5),
     "questions": (50, 160, 2, 4),
@@ -27,6 +25,8 @@ BANNED = (
     ("ahora_lo_que", re.compile(r"ahora lo que", re.I), "No anuncies la siguiente sección."),
     ("vamos_con", re.compile(r"\bvamos con\b", re.I), "No anuncies la siguiente sección."),
     ("si_nada_cambia", re.compile(r"si nada cambia", re.I), "La idea va con tus palabras, no con la frase hecha."),
+    ("tendencia_label", re.compile(r"\bla tendencia\b", re.I), "No uses «la tendencia»; di lo que ves en las cartas."),
+    ("verdict_phrase", re.compile(r"\bse inclina a (un )?(sí|no)\b|\bse inclina a que (sí|no)\b", re.I), "No declares el sí o el no con esa fórmula; deja que la lectura lo diga desde las cartas."),
 )
 
 PROFESSIONAL = (
@@ -185,7 +185,7 @@ def _gender(text, cards):
     return found
 
 
-def check(bubbles, cards=(), kind="questions", verdict="", catalog=None, block=None):
+def check(bubbles, cards=(), kind="questions", catalog=None, block=None):
     """Return every issue found in one reading."""
     text = " ".join(bubbles)
     issues = []
@@ -201,8 +201,5 @@ def check(bubbles, cards=(), kind="questions", verdict="", catalog=None, block=N
     issues.extend(_professional(text))
     issues.extend(_third_party(text))
     issues.extend(_gender(text, cards))
-
-    if kind == "binary" and verdict not in VERDICTS:
-        issues.append(Issue("verdict", f"Veredicto inválido: {verdict!r}."))
 
     return issues

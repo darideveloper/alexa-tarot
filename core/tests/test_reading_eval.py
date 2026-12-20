@@ -58,9 +58,10 @@ class ReadingEvalTests(TestCase):
                 ],
             }
         )
-        for code in ("si_nada_cambia", "verdict", "length"):
+        for code in ("si_nada_cambia", "length"):
             with self.subTest(code=code):
                 self.assertIn(code, text)
+        self.assertNotIn("verdict", text)
         # The engine sanitizes these two before the guard sees the bubbles.
         self.assertNotIn("no_es_x_es_y", text)
         self.assertNotIn("professional_advice", text)
