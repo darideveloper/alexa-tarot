@@ -83,14 +83,8 @@ PROMPT_RULES = {
         name="Instrucciones · Sí o no",
         kind="instruccion",
         max_words=160,
-        required=("70-100", "3-4 burbujas", "firma/no firmes"),
+        required=("veredicto", "70-100", "3-4 burbujas", "firma/no firmes"),
         forbidden=("depende_de_ti",),
-    ),
-    "reading.instructions.binary_ab": PromptRule(
-        name="Instrucciones · Sí o no (A/B forzada)",
-        kind="instruccion",
-        max_words=160,
-        required=("veredicto", "70-100", "3-4 burbujas", "tendencia", "firma/no firmes"),
     ),
     "reading.instructions.questions": PromptRule(
         name="Instrucciones · Preguntas",
@@ -139,34 +133,13 @@ PROMPT_RULES = {
 
 DEFAULTS = {
     "reading.instructions.binary": (
-        'Devuelve solo JSON: {"burbujas": ["...", "..."]}. Normalmente 3-4 burbujas y '
-        "70-100 palabras, con una guía de unas 25 palabras por burbuja y sin markdown; "
-        "si la interpretación da para más o para menos, no fuerces el largo. Abre "
-        "nombrando el tema con un elemento visible de la carta en palabras simples. "
-        "Di con claridad, integrado en la lectura, hacia dónde se inclina la respuesta: "
-        "sí, no por ahora, todavía no, o que las cartas no lo dejan claro; en ese "
-        "caso dilo a tu manera desde las cartas («no lo veo claro en las cartas»), "
-        "adaptado al contexto, sin usar la fórmula «depende de ti». Nunca dejes la "
-        "respuesta implícita ni la encierres en una burbuja seca. Después traduce la "
-        "imagen en lenguaje cotidiano y di qué se mueve; cierra con una frase que "
-        "salga de las cartas, sin ejercicio ni tarea. Si es financiera, legal o "
-        "médica, responde sin decir «firma/no firmes», «demanda/no demandes», "
-        "«toma/no tomes»."
-    ),
-    "reading.instructions.binary_ab": (
-        'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no|depende_de_ti", '
-        '"burbujas": ["...", "..."]}. Normalmente 3-4 burbujas y 70-100 palabras, con una '
-        "guía de unas 25 palabras por burbuja y sin markdown; si la interpretación da "
-        "para más o para menos, no fuerces el largo. Abre nombrando el tema con un "
-        "elemento visible de la carta en palabras simples, y di el veredicto en "
-        "palabras integrado con el tema o la imagen en algún lugar de la lectura, sin "
-        "dejarlo implícito; nunca el código interno ni una burbuja seca solo con el "
-        "veredicto. Después traduce la imagen en lenguaje cotidiano y di qué se mueve; "
-        "termina en la tendencia, sin ejercicio ni tarea. Usa exactamente uno de los "
-        "cuatro veredictos, y que la frase coincida con el campo. La tendencia sale de "
-        "la carta, favorable a lo que el cliente desea. Si es financiera, legal o "
-        "médica, da la tendencia sin decir «firma/no firmes», «demanda/no demandes», "
-        "«toma/no tomes»."
+        'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no", "burbujas": ["...", "..."]}. '
+        "Normalmente 3-4 burbujas y 70-100 palabras, unas 25 por burbuja y sin markdown; sin forzar si da para más o menos. "
+        "Abre nombrando el tema con lo visible, y di el veredicto integrado con el tema o la imagen, sin dejarlo implícito: «la respuesta es sí», «no por ahora» o «todavía no»; nunca una burbuja seca con el veredicto. "
+        "La inclinación de la carta es tu punto de partida, favorable a lo que el cliente desea; en negativo se invierte la redacción, no la lectura. "
+        "Si las cartas no dan un sí ni un no, dilo desde ellas («no lo veo claro en las cartas») sin la fórmula «depende de ti», y marca el más cercano. "
+        "Traduce la imagen en lenguaje cotidiano, di qué se mueve y cierra desde las cartas, sin ejercicio ni tarea. "
+        "Si es financiera, legal o médica, responde sin decir «firma/no firmes», «demanda/no demandes», «toma/no tomes»."
     ),
     "reading.instructions.questions": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}. Normalmente 80-120 palabras '

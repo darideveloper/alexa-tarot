@@ -161,6 +161,10 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   descripciones invertidas del mazo RWS se reescribieron en tono neutro y en el marco correcto; las
   lecturas no binarias cierran con una síntesis que responde la pregunta y se guarda en
   `Reading.synthesis` (fuera del guard); el guard marca «la tendencia» y las fórmulas de veredicto.
+- Corrección del mismo día, tras el experimento A/B en el laboratorio (6 preguntas, dos evaluaciones
+  ciegas): el binario volvió a la variante con veredicto parseado y `lean` como único camino —tres
+  valores, sin «depende de ti», con la duda dicha desde las cartas—; la variante orgánica y el toggle
+  A/B se eliminaron del motor, los prompts y el laboratorio.
 
 ## Rules every card inherits
 

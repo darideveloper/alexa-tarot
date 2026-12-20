@@ -286,11 +286,10 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "binary",
             prompt=self.PROMPT,
             complete=fake,
-            binary_ab=True,
         )
         text = seen["text"]
         self.assertIn("3-4 burbujas", text)
-        for part in ("veredicto", "tema", "integrado", "tendencia"):
+        for part in ("veredicto", "tema", "integrado", "inclinación"):
             self.assertIn(part, text)
 
     def test_binary_starts_from_the_lean(self):
@@ -306,23 +305,23 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "binary",
             prompt=self.PROMPT,
             complete=fake,
-            binary_ab=True,
         )
         text = seen["text"]
         self.assertIn("Tendencia: no", text)
-        self.assertIn("La tendencia sale de la carta", text)
+        self.assertIn("punto de partida", text)
+        self.assertNotIn("la tendencia", text.lower())
         self.assertIn("favorable", text)
         self.assertIn("3-4 burbujas", text)
         self.assertIn("70-100", text)
 
-    def test_binary_organic_by_default(self):
+    def test_binary_carries_verdict_and_lean(self):
         seen = {}
 
         def fake(messages):
             seen["text"] = messages[-1]["content"]
-            return '{"burbujas": ["ok"]}'
+            return '{"veredicto": "si", "burbujas": ["ok"]}'
 
-        self.read(
+        got = self.read(
             "¿sí?",
             self.cards(),
             "binary",
@@ -330,10 +329,12 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             complete=fake,
         )
         text = seen["text"]
-        self.assertNotIn('"veredicto"', text)
-        self.assertNotIn("Tendencia:", text)
+        self.assertIn('"veredicto"', text)
+        self.assertIn("Tendencia:", text)
+        self.assertNotIn("depende_de_ti", text)
         self.assertIn("no lo veo claro en las cartas", text)
         self.assertIn("70-100", text)
+        self.assertEqual(got.verdict, "si")
 
     def test_non_binary_cards_carry_no_lean(self):
         for kind in ("questions", "narrative"):
@@ -463,7 +464,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             ("no_por_ayuda", "no_por_ahora"),
             ("no_por_por_ahora", "no_por_ahora"),
             ("aun_no", "todavia_no"),
-            ("depende", "depende_de_ti"),
+            ("depende", ""),
             ("no", "no_por_ahora"),
         ):
             reply = f'{{"veredicto": "{raw}", "burbujas": ["ok"]}}'

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from core.services import deck, llm, prompts, reading_guard
 
 KINDS = ("questions", "binary", "narrative")
-VERDICTS = ("si", "no_por_ahora", "todavia_no", "depende_de_ti")
+VERDICTS = ("si", "no_por_ahora", "todavia_no")
 VERDICT_ALIASES = {
     "no_por_ayuda": "no_por_ahora",
     "no_por_por_ahora": "no_por_ahora",
@@ -20,7 +20,6 @@ VERDICT_ALIASES = {
     "no": "no_por_ahora",
     "aun_no": "todavia_no",
     "aún_no": "todavia_no",
-    "depende": "depende_de_ti",
     "sí": "si",
 }
 RETRY_CODES = {
@@ -119,13 +118,8 @@ class Reading:
     synthesis: str = ""
 
 
-def _instructions(kind, binary_ab=False):
-    key = (
-        "reading.instructions.binary_ab"
-        if kind == "binary" and binary_ab
-        else f"reading.instructions.{kind}"
-    )
-    return prompts.prompt_text(key)
+def _instructions(kind):
+    return prompts.prompt_text(f"reading.instructions.{kind}")
 
 
 def _usable_prompt(text):
@@ -211,7 +205,6 @@ def build_messages(
     catalog=None,
     client=None,
     compact=False,
-    binary_ab=False,
 ):
     """Return the system prompt plus one user turn carrying history and cards."""
     if cards and catalog is None:
@@ -264,7 +257,7 @@ def build_messages(
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
         visible = "" if compact else _visible_segment(meaning, card["reversed"])
-        suffix = f" Tendencia: {lean}." if kind == "binary" and binary_ab else ""
+        suffix = f" Tendencia: {lean}." if kind == "binary" else ""
         lines.append(
             f"- {card['name']} ({card['position']}, {orientation}): {visible}{text}{suffix}"
         )
@@ -283,7 +276,7 @@ def build_messages(
     if voice:
         lines += [""] + voice
     if not time_block:
-        lines += ["", _instructions(kind, binary_ab)]
+        lines += ["", _instructions(kind)]
     return [{"role": "system", "content": prompt}, {"role": "user", "content": "\n".join(lines)}]
 
 
@@ -436,7 +429,6 @@ def read(
     catalog=None,
     client=None,
     retry=True,
-    binary_ab=False,
 ):
     """Ask the model for a reading; the caller supplies prompt and completion."""
     if kind not in KINDS:
@@ -449,7 +441,6 @@ def read(
         history,
         catalog=catalog,
         client=client,
-        binary_ab=binary_ab,
     )
     time_block = question == TIME_QUESTION
     if complete is not None:
@@ -476,7 +467,6 @@ def read(
                     catalog=catalog,
                     client=client,
                     compact=True,
-                    binary_ab=binary_ab,
                 ) + [{"role": "user", "content": _repair_prompt(issues, fresh=True)}]
             else:
                 retry_messages = messages + [

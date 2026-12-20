@@ -70,7 +70,6 @@
         <input type="hidden" name="spread" value="{{ spread.slug }}">
       <input type="hidden" name="agent" value="{{ agent.slug }}">
         <label class="lab-fake"><input type="checkbox" name="fake"{% if fake %} checked{% endif %} class="lab-checkbox"> Sin coste</label>
-        <label class="lab-fake"><input type="checkbox" name="binary_ab"{% if binary_ab %} checked{% endif %} class="lab-checkbox"> A/B: veredicto forzado + lean</label>
         <button type="submit" name="action" value="read" class="button">Interpretar</button>
       </form>
     {% endif %}
