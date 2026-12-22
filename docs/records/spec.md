@@ -165,6 +165,12 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   ciegas): el binario volvió a la variante con veredicto parseado y `lean` como único camino —tres
   valores, sin «depende de ti», con la duda dicha desde las cartas—; la variante orgánica y el toggle
   A/B se eliminaron del motor, los prompts y el laboratorio.
+- Segunda pasada de calidad el mismo día: los `other_*` de RWS se reescribieron en neutro
+  (concuerdan con «la otra persona») y la dirección del Tres de Espadas invertido quedó explícita;
+  persona/lectura suman las cláusulas de género sin antecedente y de solo-describir «Lo visible»
+  (presupuestos 330/275) y el `READING_PROMPT` de respaldo de `seed_agent` quedó alineado; el guard
+  marca «tendencia» en cualquier forma y el género asumido; el fixture de evaluación trae los cinco
+  casos de regresión observados en vivo y la corrida real quedó puntuada como evidencia temporal.
 
 ## Rules every card inherits
 

@@ -96,6 +96,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "professional_advice",
             "third_party",
             "gender",
+            "gender_assumption",
         }
         self.assertTrue(banned <= reading.RETRY_CODES)
         self.assertTrue(structural <= reading.RETRY_CODES)

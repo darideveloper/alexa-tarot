@@ -25,7 +25,7 @@ BANNED = (
     ("ahora_lo_que", re.compile(r"ahora lo que", re.I), "No anuncies la siguiente sección."),
     ("vamos_con", re.compile(r"\bvamos con\b", re.I), "No anuncies la siguiente sección."),
     ("si_nada_cambia", re.compile(r"si nada cambia", re.I), "La idea va con tus palabras, no con la frase hecha."),
-    ("tendencia_label", re.compile(r"\bla tendencia\b", re.I), "No uses «la tendencia»; di lo que ves en las cartas."),
+    ("tendencia_label", re.compile(r"\btendencia\b", re.I), "No uses la palabra «tendencia» en ninguna forma; di lo que ves en las cartas."),
     ("verdict_phrase", re.compile(r"\bse inclina a (un )?(sí|no)\b|\bse inclina a que (sí|no)\b", re.I), "No declares el sí o el no con esa fórmula; deja que la lectura lo diga desde las cartas."),
 )
 
@@ -41,6 +41,15 @@ THIRD_PARTY = re.compile(
     r"\b(él|ella)\s+(ya\s+)?(siente|piensa|teme|quiere|esconde|hará|hace|busca)\b",
     re.I,
 )
+GENDERED_FEM = re.compile(
+    r"\b(esposa|esposita|novia|mujer|ella|mamá|madre|hija|hermana)\b", re.I
+)
+GENDERED_MASC = re.compile(
+    r"\b(esposo|marido|novio|hombre|él|papá|padre|hijo|hermano)\b", re.I
+)
+PRONOUN_FEM = re.compile(r"\bella\b", re.I)
+PRONOUN_MASC = re.compile(r"\bél\b", re.I)
+
 THIRD_PARTY_DENIED = re.compile(
     r"\b(no\s+(me\s+)?(habla|dice|sé|sabemos|afirmo|veo)|"
     r"sin\s+(pensar|mirar|contar|saber))\b",
@@ -164,6 +173,27 @@ def _third_party(text):
     return []
 
 
+def _gender_assumption(text, question):
+    found = []
+    if PRONOUN_FEM.search(text) and not GENDERED_FEM.search(question or ""):
+        found.append(
+            Issue(
+                "gender_assumption",
+                "Usas «ella» sin antecedente en la pregunta; di «tu pareja» o «esa persona».",
+                "ella",
+            )
+        )
+    if PRONOUN_MASC.search(text) and not GENDERED_MASC.search(question or ""):
+        found.append(
+            Issue(
+                "gender_assumption",
+                "Usas «él» sin antecedente en la pregunta; di «tu pareja» o «esa persona».",
+                "él",
+            )
+        )
+    return found
+
+
 def _gender(text, cards):
     found = []
     lowered = text.lower()
@@ -185,7 +215,7 @@ def _gender(text, cards):
     return found
 
 
-def check(bubbles, cards=(), kind="questions", catalog=None, block=None):
+def check(bubbles, cards=(), kind="questions", catalog=None, block=None, question=""):
     """Return every issue found in one reading."""
     text = " ".join(bubbles)
     issues = []
@@ -201,5 +231,6 @@ def check(bubbles, cards=(), kind="questions", catalog=None, block=None):
     issues.extend(_professional(text))
     issues.extend(_third_party(text))
     issues.extend(_gender(text, cards))
+    issues.extend(_gender_assumption(text, question))
 
     return issues

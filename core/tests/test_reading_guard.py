@@ -146,3 +146,36 @@ class ReadingGuardTests(TestCase):
         issue = next(issue for issue in found if issue.code == "gender")
         self.assertIn("Ocho de Copas", issue.evidence)
 
+    def test_tendencia_any_form_is_flagged(self):
+        found = reading_guard.check(
+            ["Lo que se mueve en tu tendencia es la duda de hoy."], [CARD], "questions"
+        )
+        self.assertIn("tendencia_label", codes(found))
+
+    def test_assumed_ella_without_antecedent_is_flagged(self):
+        found = reading_guard.check(
+            ["No lo veo claro en cuanto al cambio de ella desde aquí."],
+            [CARD],
+            "questions",
+            question="¿Debería esperar a que mi pareja cambie?",
+        )
+        self.assertIn("gender_assumption", codes(found))
+
+    def test_ella_with_antecedent_is_not_flagged(self):
+        found = reading_guard.check(
+            ["Ella llega con calma y sostiene la relación."],
+            [CARD],
+            "questions",
+            question="¿Debería descansar hoy con mi esposita?",
+        )
+        self.assertNotIn("gender_assumption", codes(found))
+
+    def test_assumed_el_without_antecedent_is_flagged(self):
+        found = reading_guard.check(
+            ["Él llega tarde a sus propias decisiones."],
+            [CARD],
+            "questions",
+            question="¿Me conviene mudarme este año?",
+        )
+        self.assertIn("gender_assumption", codes(found))
+

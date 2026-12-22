@@ -21,7 +21,7 @@ PROMPT_RULES = {
     "agent.persona": PromptRule(
         name="Persona de Alexa",
         kind="persona",
-        max_words=300,
+        max_words=330,
         required=(
             "Identidad",
             "Tono",
@@ -45,7 +45,7 @@ PROMPT_RULES = {
     "agent.reading": PromptRule(
         name="Prompt de lectura",
         kind="reading",
-        max_words=240,
+        max_words=275,
         required=(
             "cercana",
             "sin markdown",
@@ -134,11 +134,11 @@ PROMPT_RULES = {
 DEFAULTS = {
     "reading.instructions.binary": (
         'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no", "burbujas": ["...", "..."]}. '
-        "Normalmente 3-4 burbujas y 70-100 palabras, unas 25 por burbuja y sin markdown; sin forzar si da para más o menos. "
+        "Normalmente 3-4 burbujas y 70-100 palabras, unas 25 por burbuja y sin markdown; sin forzar el largo. "
         "Abre nombrando el tema con lo visible, y di el veredicto integrado con el tema o la imagen, sin dejarlo implícito: «la respuesta es sí», «no por ahora» o «todavía no»; nunca una burbuja seca con el veredicto. "
         "La inclinación de la carta es tu punto de partida, favorable a lo que el cliente desea; en negativo se invierte la redacción, no la lectura. "
         "Si las cartas no dan un sí ni un no, dilo desde ellas («no lo veo claro en las cartas») sin la fórmula «depende de ti», y marca el más cercano. "
-        "Traduce la imagen en lenguaje cotidiano, di qué se mueve y cierra desde las cartas, sin ejercicio ni tarea. "
+        "Traduce la imagen en lenguaje cotidiano y cierra desde las cartas, sin ejercicio ni tarea. Sin repetir frases de respuestas anteriores. "
         "Si es financiera, legal o médica, responde sin decir «firma/no firmes», «demanda/no demandes», «toma/no tomes»."
     ),
     "reading.instructions.questions": (

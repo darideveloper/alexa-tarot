@@ -40,7 +40,7 @@
     "reversed_lean": "no",
     "meaning": "Tiene sobre la mesa todo lo que hace falta: copa, espada, vara y disco. El infinito sobre la cabeza indica que el recurso ya está; falta usar lo que hay y empezar con eso.",
     "reversed_meaning": "Los mismos recursos, mal usados: promesas que no se sostienen, astucia que se vuelve trampa o energía repartida en todo a la vez. Improvisar de más tapa lo que ya se tiene.",
-    "other_meaning": "Llega con recursos y con verbo: alguien que propone y sabe moverse. Su energía es de iniciativa.",
+    "other_meaning": "Llega con recursos y con verbo: propone y sabe moverse. Su energía es de iniciativa.",
     "other_reversed_meaning": "Llega con mucha labia y poco fondo: promete más de lo que sostiene. Su energía es de cálculo.",
     "image_description": "De pie tras una mesa, un joven con túnica blanca y manto rojo levanta una vara hacia el cielo y señala el suelo con la otra mano; sobre la mesa hay copa, espada, vara y disco de oro, entre rosas y lirios.",
     "image_description_reversed": "La misma figura con la vara apuntando al suelo y la mano hacia arriba; la mesa con los cuatro objetos queda cerca del borde superior."
@@ -63,8 +63,8 @@
     "reversed_lean": "no",
     "meaning": "Hay algo que todavía no se dice y que pide ser escuchado antes de actuar. Entre una columna negra y una blanca, la carta habla de mirar hacia dentro y dejar que el tiempo muestre lo velado.",
     "reversed_meaning": "El mismo silencio, pero como bloqueo: lo que se siente se guarda y la voz se apaga. Esperar sin decidir deja lo pendiente intacto; lo que no se nombra no desaparece, solo se guarda.",
-    "other_meaning": "Llega reservada y con agenda propia: muestra poco y observa mucho. Su energía es de distancia.",
-    "other_reversed_meaning": "Llega cerrada o escurridiza: se guarda lo suyo y se pierde en evasivas. Su energía es de confusión.",
+    "other_meaning": "Llega con reserva y con agenda propia: muestra poco y observa mucho. Su energía es de distancia.",
+    "other_reversed_meaning": "Llega cerrada al diálogo o escurridiza: guarda lo suyo y se pierde en evasivas. Su energía es de confusión.",
     "image_description": "Una mujer con corona de cuernos y túnica azul se sienta entre una columna negra marcada con una B y una blanca marcada con una J; un velo con granadas cuelga detrás, hay una luna creciente a sus pies y sostiene un rollo con las letras TORA.",
     "image_description_reversed": "La figura con la luna cerca del borde superior y el rollo apuntando hacia arriba; las columnas y el velo quedan invertidos."
   },
@@ -86,7 +86,7 @@
     "reversed_lean": "no",
     "meaning": "Lo que se cuida crece: hay campo, agua y trigo bajo el trono. La carta habla de nutrir algo con constancia y disfrutar lo que ya da fruto, en vez de forzar la siguiente cosecha.",
     "reversed_meaning": "El mismo cuidado, vuelto exceso o abandono: dar sin medida, ahogar lo que se cuida o descuidar lo propio. El crecimiento pide medida, no entrega total.",
-    "other_meaning": "Llega cálida y atenta: cuida, alimenta y se queda. Su energía es de presencia.",
+    "other_meaning": "Llega con calidez y atención: cuida, alimenta y se queda. Su energía es de presencia.",
     "other_reversed_meaning": "Llega absorbente o desatendida: da de más o se olvida de sí misma. Su energía es de cansancio.",
     "image_description": "Una mujer con corona de doce estrellas se sienta en un trono en medio de un campo de trigo, con un cetro y un escudo con el símbolo de Venus; detrás hay un bosque y un río bajo un cielo claro.",
     "image_description_reversed": "La misma figura bajo el trigo, con el escudo de Venus hacia arriba y la corona de estrellas cerca del borde inferior."
@@ -156,7 +156,7 @@
     "meaning": "Dos caminos y una decisión que se toma con el corazón, no solo con la cabeza. Un ángel bendice desde arriba: lo que se elige marca el rumbo, y elegir también es renunciar.",
     "reversed_meaning": "La misma encrucijada, vuelta confusión: mirar dos lados a la vez o elegir lo que no conviene. No decidir también es una decisión, y suele ser la más costosa.",
     "other_meaning": "Llega con deseo claro y ganas de elegir: se acerca con intención. Su energía es de vínculo.",
-    "other_reversed_meaning": "Llega dividido: duda entre dos o se deja llevar por la tentación. Su energía es de indecisión.",
+    "other_reversed_meaning": "Llega dividida entre opciones: duda o se deja llevar por la tentación. Su energía es de indecisión.",
     "image_description": "Bajo un ángel de grandes alas extendidas, un hombre y una mujer se miran; detrás de la mujer hay un árbol con una serpiente y detrás del hombre un árbol en llamas, con una montaña entre ambos.",
     "image_description_reversed": "Los dos amantes invertidos, con el ángel hacia el borde inferior y los árboles apuntando hacia abajo, cada uno a un lado."
   },
@@ -178,8 +178,8 @@
     "reversed_lean": "no",
     "meaning": "El carro avanza cuando se sostienen las riendas: dos fuerzas opuestas tiran a la vez y hay quien las conduce. La carta habla de tomar el mando y moverse con dirección clara.",
     "reversed_meaning": "El mismo carro, sin riendas: fuerzas que tiran cada una a su lado, prisa sin dirección o un frenazo. La voluntad sin rumbo cansa y no llega.",
-    "other_meaning": "Llega decidido y con dirección: empuja y toma el mando. Su energía es de conquista.",
-    "other_reversed_meaning": "Llega desbocado o detenido: impone su ritmo o no arranca. Su energía es de descontrol.",
+    "other_meaning": "Llega decidida y con dirección: empuja y toma el mando. Su energía es de conquista.",
+    "other_reversed_meaning": "Llega sin rumbo o se detiene: impone su ritmo o no arranca. Su energía es de descontrol.",
     "image_description": "Un auriga con armadura y corona de estrella se alza en un carro de toldo estrellado, sosteniendo una vara; dos esfinges, una negra y otra blanca, tiran en direcciones opuestas, y detrás se ve una muralla.",
     "image_description_reversed": "El auriga y el carro invertidos, con las dos esfinges cerca del borde superior y el toldo estrellado hacia abajo."
   },
@@ -201,8 +201,8 @@
     "reversed_lean": "no",
     "meaning": "No se vence al león con la espada, sino con la mano abierta. La carta habla de una fuerza serena que no fuerza: aguantar, calmar y ganarse lo que se quiere sin romperlo.",
     "reversed_meaning": "La misma fuerza, vuelta exceso o miedo: arrebatos difíciles de frenar o una inseguridad que hace creer que no se puede. La energía está, pero no encuentra salida.",
-    "other_meaning": "Llega sereno y seguro: acerca sin empujar. Su energía es de calma.",
-    "other_reversed_meaning": "Llega tenso o a la defensiva: le cuesta medirse. Su energía es de esfuerzo.",
+    "other_meaning": "Llega con serenidad y seguridad: acerca sin empujar. Su energía es de calma.",
+    "other_reversed_meaning": "Llega con tensión o a la defensiva: le cuesta medirse. Su energía es de esfuerzo.",
     "image_description": "Una mujer con túnica blanca y guirnalda de flores cierra suavemente las fauces de un león rojo; sobre su cabeza flota el infinito y detrás hay montañas bajo un cielo amarillo.",
     "image_description_reversed": "La mujer y el león invertidos, con el infinito y las montañas cerca del borde inferior."
   },
@@ -225,7 +225,7 @@
     "meaning": "La linterna alumbra un solo paso, no todo el camino. La carta habla de retirarse a pensar, mirar atrás con calma y bajar el ritmo para encontrar la propia respuesta.",
     "reversed_meaning": "La misma retirada, vuelta encierro: alejarse más de lo que conviene, aferrarse a una idea o dejarse apagar por el desánimo. La soledad que alumbra no es la que esconde.",
     "other_meaning": "Llega desde la distancia y la calma: mide sus palabras. Su energía es de prudencia.",
-    "other_reversed_meaning": "Llega distante o terco: se aparta o no cede. Su energía es de aislamiento.",
+    "other_reversed_meaning": "Llega distante o con terquedad: se aparta o no cede. Su energía es de aislamiento.",
     "image_description": "Un anciano encorvado con capa gris y capucha sostiene un bastón y una linterna con una estrella de seis puntas; avanza sobre la nieve, con un pico de montaña al fondo y un cielo oscuro.",
     "image_description_reversed": "El anciano invertido, con el bastón y la linterna hacia abajo y el pico nevado cerca del borde inferior."
   },
@@ -270,7 +270,7 @@
     "reversed_lean": "no",
     "meaning": "La balanza pide peso y la espada corta lo falso. La carta habla de mirar los hechos sin exagerarlos, decidir con la cabeza fría y aceptar que cada acto trae lo suyo.",
     "reversed_meaning": "La misma balanza, desequilibrada: mirar solo un lado, esquivar lo que toca o creerse con ventaja. Lo que no se resuelve con verdad se resuelve solo, y peor.",
-    "other_meaning": "Llega recto y sin adornos: dice lo que ve y sostiene lo que dice. Su energía es de claridad.",
+    "other_meaning": "Llega con rectitud y sin adornos: dice lo que ve y sostiene lo que dice. Su energía es de claridad.",
     "other_reversed_meaning": "Llega sesgado o evasivo: mira por su interés o escurre el bulto. Su energía es de desequilibrio.",
     "image_description": "Una figura coronada con manto rojo se sienta entre dos columnas grises; levanta una espada en la mano derecha y sostiene una balanza en la izquierda, con un velo púrpura detrás.",
     "image_description_reversed": "La figura con la balanza hacia el borde de arriba y la espada hacia abajo, entre las columnas invertidas."
@@ -339,7 +339,7 @@
     "reversed_lean": "no",
     "meaning": "El agua pasa de una copa a otra sin derramarse: todo a su tiempo y en su medida. La carta habla de combinar lo que parecía opuesto con calma, sin prisa y sin exceso.",
     "reversed_meaning": "La misma mezcla, desbordada: prisas, extremos o falta de medida. Juntar las cosas a la fuerza rompe lo que la calma habría unido.",
-    "other_meaning": "Llega paciente y ecuánime: va al equilibrio. Su energía es de calma.",
+    "other_meaning": "Llega con paciencia y ecuanimidad: va al equilibrio. Su energía es de calma.",
     "other_reversed_meaning": "Llega con prisa o exagerando: se pasa de la raya. Su energía es de desequilibrio.",
     "image_description": "Un ángel con alas y túnica blanca vierte agua de una copa a otra; un pie está en la tierra y el otro en el agua, a un lado crece un lirio y un sendero sube hacia una corona luminosa tras las montañas.",
     "image_description_reversed": "El ángel invertido, con las copas cerca del borde inferior y el sendero hacia el borde de abajo."
@@ -386,7 +386,7 @@
     "meaning": "Un rayo parte lo que estaba mal armado. La carta habla de un golpe que derriba lo falso, incómodo pero honesto: lo que cae no sostenía.",
     "reversed_meaning": "El mismo derrumbe, pero ya pasando: se recoge lo que queda y empieza la reconstrucción. Lo que cayó deja ver el suelo real.",
     "other_meaning": "Llega con un cambio de golpe: rompe lo establecido. Su energía es de sacudida.",
-    "other_reversed_meaning": "Llega en plena caída o temiéndola: el cambio ya está en marcha. Su energía es de temblor.",
+    "other_reversed_meaning": "Llega en plena caída o temiendo el golpe: el cambio ya está en marcha. Su energía es de temblor.",
     "image_description": "Una torre de piedra sobre una roca es golpeada por un rayo; salen llamas por las ventanas, una corona cae y dos figuras se precipitan al vacío bajo un cielo oscuro.",
     "image_description_reversed": "La torre invertida, con las llamas hacia abajo y las dos figuras cayendo cerca del borde inferior."
   },
@@ -409,7 +409,7 @@
     "meaning": "Después de la tormenta queda el agua quieta y una luz que guía. La carta habla de recuperar la fe con calma, sin forzar: lo que parecía perdido empieza a volver.",
     "reversed_meaning": "La misma luz, opacada: el desánimo gana, se duda de que valga la pena o el cansancio impide verla. La estrella sigue ahí aunque hoy no se mire.",
     "other_meaning": "Llega desde la calma y la confianza: abre sin exigir. Su energía es de serenidad.",
-    "other_reversed_meaning": "Llega desanimado o dudando: le falta fe en lo suyo. Su energía es de cansancio.",
+    "other_reversed_meaning": "Llega con desánimo o duda: le falta fe en lo suyo. Su energía es de cansancio.",
     "image_description": "Una mujer desnuda se arrodilla junto a un estanque y vierte agua de dos jarras, una sobre la tierra y otra sobre el agua; brilla una gran estrella de ocho puntas y siete estrellas menores, con un árbol y un pájaro cerca.",
     "image_description_reversed": "La figura invertida, con las jarras y el agua cerca del borde superior y las estrellas hacia abajo."
   },
@@ -431,7 +431,7 @@
     "reversed_lean": "no",
     "meaning": "A media luz todo parece más grande y más raro; el camino se ve a tramos. La carta habla de lo que todavía no se entiende bien y de las sombras que el miedo agranda.",
     "reversed_meaning": "La misma niebla, empezando a abrir: se ve por dónde salir y el miedo va quedando atrás. Lo que asustaba pierde forma con la luz.",
-    "other_meaning": "Llega envuelto en duda: muestra poco y deja dudas. Su energía es de misterio.",
+    "other_meaning": "Llega envuelta en duda: muestra poco y deja dudas. Su energía es de misterio.",
     "other_reversed_meaning": "Llega aclarándose: empieza a ver y a decidir. Su energía es de salida.",
     "image_description": "Bajo una luna con rostro, un perro y un lobo aúllan; de un estanque sale un cangrejo, dos torres flanquean un sendero sinuoso y el paisaje queda en penumbra.",
     "image_description_reversed": "La luna con rostro cerca del borde inferior y el cangrejo y el estanque hacia arriba, con el sendero invertido."
@@ -454,7 +454,7 @@
     "reversed_lean": "no",
     "meaning": "Todo se ve a plena luz y lo que estaba trabado se destraba. La carta habla de un momento claro y cálido: avance visible, buen ánimo y ganas de compartirlo.",
     "reversed_meaning": "El mismo sol, con nubes de paso: el resultado tarda o el ánimo se calienta de más. La claridad no se ha ido, solo está cubierta.",
-    "other_meaning": "Llega luminoso y directo: contagia claridad. Su energía es de apertura.",
+    "other_meaning": "Llega luminosa y directa: contagia claridad y se muestra sin rodeos. Su energía es de apertura.",
     "other_reversed_meaning": "Llega con demora o exceso: el brillo se nubla un poco. Su energía es de pausa.",
     "image_description": "Un niño desnudo monta un caballo blanco sin silla y sostiene un estandarte rojo; detrás hay un muro con girasoles y un gran sol con rostro llena el cielo.",
     "image_description_reversed": "La figura y el caballo invertidos, con el estandarte hacia abajo y los girasoles cerca del borde inferior."
@@ -478,7 +478,7 @@
     "meaning": "Una trompeta llama y algo que estaba quieto se levanta. La carta habla de un momento en que toca responder: revisar lo hecho y volver a empezar con la lección aprendida.",
     "reversed_meaning": "El mismo llamado, desoído: esquivar la decisión, posponerla o dudar de que toque responderla. La llamada no se apaga; solo espera ser contestada.",
     "other_meaning": "Llega con un despertar: se levanta y responde. Su energía es de llamado.",
-    "other_reversed_meaning": "Llega posponiendo: todavía no contesta. Su energía es de espera.",
+    "other_reversed_meaning": "Llega posponiendo la respuesta: todavía no contesta el llamado. Su energía es de espera.",
     "image_description": "Un ángel con grandes alas toca una trompeta con un estandarte; de varios sepulcros abiertos se alzan hombres, mujeres y niños con los brazos extendidos, ante las montañas y el agua.",
     "image_description_reversed": "El ángel invertido, con la trompeta hacia el borde de abajo y las figuras alzadas cerca del borde superior."
   },
@@ -500,8 +500,8 @@
     "reversed_lean": "no",
     "meaning": "El ciclo se cierra y todo encaja: lo que empezó llega a su fin. La carta habla de un logro completo, de ocupar el propio lugar y de celebrar antes de abrir el capítulo siguiente.",
     "reversed_meaning": "El mismo cierre, a medias: falta la última pieza o algo se atora antes del final. El logro está cerca y pide quedar rematado.",
-    "other_meaning": "Llega en su mejor momento: completo y disponible. Su energía es de plenitud.",
-    "other_reversed_meaning": "Llega cerca del final pero atorado: le falta cerrar algo. Su energía es de atraso.",
+    "other_meaning": "Llega en su mejor momento: completa y disponible. Su energía es de plenitud.",
+    "other_reversed_meaning": "Llega cerca del final pero sin cerrar: le falta rematar algo. Su energía es de atraso.",
     "image_description": "Una figura desnuda danza dentro de una corona ovalada sosteniendo dos varas; en las esquinas aparecen un ángel, un águila, un toro y un león, todos alados.",
     "image_description_reversed": "La figura danzante invertida dentro de la corona, con los cuatro seres alados de las esquinas invertidos."
   },
@@ -549,7 +549,7 @@
     "meaning": "Con una vara ya clavada, se mira el mundo desde lo alto con otra en la mano: es momento de elegir hacia dónde. La carta habla de planear con calma antes de moverse.",
     "reversed_meaning": "El mismo mirador, pero sin decidir: temerle al cambio, quedarse en lo seguro o dar vueltas al plan sin dar el paso. Ver el horizonte no equivale a caminar hacia él.",
     "other_meaning": "Llega evaluando: mantiene distancia y mira opciones. Su energía es de cálculo.",
-    "other_reversed_meaning": "Llega indeciso o instalado: se queda donde está. Su energía es de estancamiento.",
+    "other_reversed_meaning": "Llega indecisa o instalada: se queda donde está. Su energía es de estancamiento.",
     "image_description": "Un hombre de pie sobre una muralla sostiene una esfera del mundo en una mano y una vara en la otra; a su lado hay otra vara fijada y al fondo se ven el mar y unas colinas.",
     "image_description_reversed": "La figura sobre la muralla invertida, con la esfera cerca del borde inferior y el mar hacia abajo."
   },
@@ -572,7 +572,7 @@
     "reversed_lean": "no",
     "meaning": "De espaldas al frente, se mira el mar desde el risco con tres varas clavadas: lo sembrado empieza a llegar. La carta habla de ampliar el horizonte con lo que ya se puso en marcha.",
     "reversed_meaning": "El mismo puesto de mira, pero con la espera larga: lo que se esperaba se atrasa o cuesta ver más allá de lo de siempre. Lo que se invierte aquí es el tiempo, no el esfuerzo.",
-    "other_meaning": "Llega mirando lejos: abre el horizonte. Su energía es de expansión.",
+    "other_meaning": "Llega mirando lejos: abre el horizonte y marca rumbo. Su energía es de expansión.",
     "other_reversed_meaning": "Llega con retraso: las cosas tardan más de lo previsto. Su energía es de demora.",
     "image_description": "Una figura de espaldas, con manto rojo y verde, mira al mar desde un risco con tres varas clavadas junto a ella, bajo un cielo amarillo.",
     "image_description_reversed": "La figura y las tres varas invertidas sobre el risco, con el mar hacia arriba y el cielo cerca del borde inferior."
@@ -644,7 +644,7 @@
     "reversed_lean": "no",
     "meaning": "El jinete corona su vara con laurel y la gente lo recibe: un esfuerzo encuentra su premio. La carta habla de una victoria que se nota y que toca aceptar con la cabeza alta.",
     "reversed_meaning": "La misma entrada, sin reconocimiento: el logro no se ve, el orgullo se sube o el mérito todavía no llega. La corona está puesta, pero no se nota.",
-    "other_meaning": "Llega reconocido y seguro: se muestra con mérito. Su energía es de triunfo.",
+    "other_meaning": "Llega reconocida y segura: se muestra con mérito. Su energía es de triunfo.",
     "other_reversed_meaning": "Llega sin aplausos o con el ego pesado: espera un mérito que no llega. Su energía es de deslucido.",
     "image_description": "Un jinete sobre un caballo blanco lleva una vara coronada con una guirnalda de laurel; camina entre gente que levanta más varas en señal de recibimiento.",
     "image_description_reversed": "El jinete y el caballo invertidos, con la guirnalda cerca del borde inferior y los acompañantes arriba."
@@ -668,8 +668,8 @@
     "reversed_lean": "no",
     "meaning": "Desde lo alto se defiende el puesto mientras suben varas por todos lados: hay presión y no es poca. La carta habla de sostener una posición que ha costado.",
     "reversed_meaning": "El mismo cerco, ya sin fuerzas: rendirse, agobiarse con lo que llega de fuera o repartir la atención en demasiados frentes. Defenderlo todo es no defender nada.",
-    "other_meaning": "Llega poniendo límites: aguanta su posición. Su energía es de firmeza.",
-    "other_reversed_meaning": "Llega agobiado: responde a presión por todos lados. Su energía es de presión.",
+    "other_meaning": "Llega poniendo límites con firmeza: sostiene su posición. Su energía es de firmeza.",
+    "other_reversed_meaning": "Llega agobiada: responde a presión por todos lados. Su energía es de presión.",
     "image_description": "Un joven sobre una colina levanta una vara con la que rechaza otras seis que asoman desde abajo; el gesto es de esfuerzo y la boca está abierta.",
     "image_description_reversed": "El joven y la vara invertidos sobre la colina, con las seis varas subiendo desde el borde superior."
   },
@@ -693,7 +693,7 @@
     "meaning": "Ocho varas cruzan el aire en una dirección: las cosas se mueven rápido y llega noticia. La carta habla de un avance ligero, casi sin esfuerzo, que no conviene frenar.",
     "reversed_meaning": "Las mismas varas, detenidas: lo que iba rápido se atora o llega tanta noticia a la vez que no se alcanza a verla. Ordenar lo que llega antes de responder.",
     "other_meaning": "Llega ágil y con novedades: se mueve rápido. Su energía es de prisa.",
-    "other_reversed_meaning": "Llega atorado: las cosas tardan o se enredan. Su energía es de demora.",
+    "other_reversed_meaning": "Llega atascada: las cosas tardan o se enredan. Su energía es de demora.",
     "image_description": "Ocho varas vuelan en paralelo sobre un río y un paisaje verde, inclinadas en una misma dirección; a un lado se ve una casa y colinas.",
     "image_description_reversed": "Las ocho varas invertidas sobre el río, apuntando hacia el borde inferior."
   },
@@ -716,8 +716,8 @@
     "reversed_lean": "no",
     "meaning": "Vendado y cansado, aguanta el último tramo apoyado en una vara: la batalla no ha terminado. La carta habla de estar cerca del final y no bajar la guardia todavía.",
     "reversed_meaning": "El mismo cansancio, ya de más: la desconfianza agota, entregarse antes de tiempo o medir mal las fuerzas. Cuidar el descanso también es aguantar.",
-    "other_meaning": "Llega golpeado pero de pie: sigue sosteniendo. Su energía es de resistencia.",
-    "other_reversed_meaning": "Llega desgastado o receloso: está cerca de soltar. Su energía es de cansancio.",
+    "other_meaning": "Llega golpeada pero de pie: sigue sosteniendo. Su energía es de resistencia.",
+    "other_reversed_meaning": "Llega desgastada o recelosa: está cerca de soltar. Su energía es de cansancio.",
     "image_description": "Un hombre con la cabeza vendada se apoya en una vara, delante de otras ocho alineadas como una empalizada; el cielo es claro y el suelo pedregoso.",
     "image_description_reversed": "El hombre apoyado en la vara invertido, con la empalizada invertida detrás."
   },
@@ -740,8 +740,8 @@
     "reversed_lean": "depende",
     "meaning": "Diez varas cargadas sobre la espalda y el pueblo a la vista: el peso es real y ya casi se llega. La carta habla de una carga que se lleva por deber, no por gusto.",
     "reversed_meaning": "Las mismas varas, dejadas en el suelo: repartir el peso, delegar o por fin soltar lo que no toca. La recta final se aligera cuando se deja de cargar todo.",
-    "other_meaning": "Llega cargado de encargos: asume de más. Su energía es de peso.",
-    "other_reversed_meaning": "Llega soltando: reparte o se descarga. Su energía es de alivio.",
+    "other_meaning": "Llega cargada de encargos: asume de más. Su energía es de peso.",
+    "other_reversed_meaning": "Llega soltando carga: reparte o se descarga por fin. Su energía es de alivio.",
     "image_description": "Un hombre encorvado carga diez varas atadas en un bulto y camina hacia un pueblo; delante queda un campo abierto y al fondo unas casas.",
     "image_description_reversed": "El hombre y su carga invertidos, con las varas hacia el borde inferior y el pueblo hacia abajo."
   },
@@ -764,8 +764,8 @@
     "reversed_lean": "no",
     "meaning": "Un joven contempla su vara como quien descubre algo nuevo: hay ganas de probar y de contarlo. La carta habla de un entusiasmo joven que aún no tiene plan.",
     "reversed_meaning": "El mismo entusiasmo, sin dirección: se encienden muchas cosas y ninguna toma forma, o la noticia llega antes que el hecho. Las ganas piden foco.",
-    "other_meaning": "Llega curioso y con ganas: prueba y cuenta. Su energía es de descubrimiento.",
-    "other_reversed_meaning": "Llega disperso: se entusiasma y se olvida. Su energía es de tanteo.",
+    "other_meaning": "Llega curiosa y con ganas: prueba y cuenta. Su energía es de descubrimiento.",
+    "other_reversed_meaning": "Llega dispersa: se entusiasma y se olvida. Su energía es de tanteo.",
     "image_description": "Un joven de pie en un terreno árido sostiene una vara con las dos manos y la mira de cerca; lleva plumas en el sombrero y al fondo se ven montañas y un cielo claro.",
     "image_description_reversed": "El joven y la vara invertidos, con las plumas cerca del borde inferior y el desierto arriba."
   },
@@ -788,8 +788,8 @@
     "reversed_lean": "no",
     "meaning": "Un jinete lanza su caballo hacia delante con la vara en alto: hay arranque y ganas de ir. La carta habla de una energía que se mueve rápido y sin mucha paciencia.",
     "reversed_meaning": "El mismo galope, sin freno: precipitarse, chocar con lo que no tocaba o que el arranque se quede en amago. La velocidad pide dirección.",
-    "other_meaning": "Llega decidido y rápido: arranca sin esperar. Su energía es de impulso.",
-    "other_reversed_meaning": "Llega precipitado o parado: se lanza sin medir o no arranca. Su energía es de prisa.",
+    "other_meaning": "Llega decidida y rápida: arranca sin esperar. Su energía es de impulso.",
+    "other_reversed_meaning": "Llega precipitada o parada: se lanza sin medir o no arranca. Su energía es de prisa.",
     "image_description": "Un jinete con armadura y un caballo alzado en dos patas sostiene una vara; el penacho vuela y al fondo hay pirámides y un cielo de atardecer.",
     "image_description_reversed": "El jinete y el caballo alzado invertidos, con la vara y el penacho cerca del borde inferior."
   },
@@ -837,7 +837,7 @@
     "meaning": "En su trono con leones y lagartos, el rey mira al frente con la vara firme: manda porque ve lejos. La carta habla de un liderazgo con iniciativa y visión clara.",
     "reversed_meaning": "El mismo rey, de más: soberbia, decisiones por impulso o rigidez que no admite corrección. La fuerza sin escucha termina sola.",
     "other_meaning": "Llega con visión y empuje: lidera y decide. Su energía es de mando.",
-    "other_reversed_meaning": "Llega soberbio o impulsivo: impone sin escuchar. Su energía es de rigidez.",
+    "other_reversed_meaning": "Llega con soberbia o impulsividad: impone sin escuchar. Su energía es de rigidez.",
     "image_description": "Un rey con corona y manto naranja se sienta en un trono con cabezas de león y lagartos grabados; sostiene una vara y junto a sus pies descansa un lagarto, sobre un fondo amarillo.",
     "image_description_reversed": "El rey invertido en su trono, con el lagarto y la vara cerca del borde superior."
   },
@@ -860,8 +860,8 @@
     "reversed_lean": "no",
     "meaning": "De una nube sale una copa colmada y una paloma trae una forma de pan: el sentimiento llega completo. La carta habla de un corazón que se abre y de aceptar lo que se da.",
     "reversed_meaning": "La misma copa, volcada: el sentimiento se cierra, se seca o asusta la entrega. Lo que hoy no se puede sentir se guarda sin romperlo.",
-    "other_meaning": "Llega abierto y dispuesto: ofrece afecto. Su energía es de ternura.",
-    "other_reversed_meaning": "Llega cerrado: le cuesta dar o recibir. Su energía es de cautela.",
+    "other_meaning": "Llega abierta y dispuesta al vínculo: ofrece afecto sin reservas. Su energía es de ternura.",
+    "other_reversed_meaning": "Llega cerrada: le cuesta dar o recibir. Su energía es de cautela.",
     "image_description": "Una mano sale de una nube y sostiene una copa de la que brota agua por cinco chorros; una paloma con una forma de pan en el pico baja hacia ella, entre lirios y hierba.",
     "image_description_reversed": "La copa y el agua cerca del borde inferior, con la paloma hacia abajo y los lirios hacia arriba."
   },
@@ -884,7 +884,7 @@
     "reversed_lean": "no",
     "meaning": "Dos personas se ofrecen una copa y se miran: hay un intercambio que sostiene a los dos. La carta habla de un acuerdo o un vínculo donde ambas partes ponen.",
     "reversed_meaning": "El mismo brindis, enfrentado: el acuerdo se rompe, se malinterpreta o alguien pone más que el otro. Un vínculo se cuida escuchando, no suponiendo.",
-    "other_meaning": "Llega a unirse: propone el encuentro. Su energía es de vínculo.",
+    "other_meaning": "Llega a unirse con intención clara: propone el encuentro de frente. Su energía es de vínculo.",
     "other_reversed_meaning": "Llega con distancia: hay un desacuerdo por resolver. Su energía es de ruptura.",
     "image_description": "Un hombre y una mujer se miran y se ofrecen cada uno una copa; sobre ellos aparece un símbolo alado con cabeza de león sobre un bastón, y detrás hay una casa y una colina.",
     "image_description_reversed": "La pareja y las copas invertidas, con el símbolo alado cerca del borde inferior."
@@ -909,7 +909,7 @@
     "meaning": "Tres mujeres bailan con las copas en alto: hay motivos para celebrar en grupo. La carta habla de una alegría compartida que suma cuando se reparte.",
     "reversed_meaning": "La misma fiesta, de más o de menos: el exceso desluce el encuentro, la habladuría lo enreda o uno se aparta del grupo. Celebrar también pide cuidado.",
     "other_meaning": "Llega abierta al grupo: comparte y celebra. Su energía es de compañía.",
-    "other_reversed_meaning": "Llega excedida o apartada: el grupo pesa más que alegra. Su energía es de exceso.",
+    "other_reversed_meaning": "Llega pasando de la medida o apartándose: el grupo pesa más que alegra. Su energía es de exceso.",
     "image_description": "Tres mujeres con túnicas de colores danzan en círculo levantando una copa cada una, entre flores y racimos de uva madura.",
     "image_description_reversed": "Las tres bailarinas invertidas, con las copas cerca del borde inferior y los racimos arriba."
   },
@@ -932,8 +932,8 @@
     "reversed_lean": "depende",
     "meaning": "Sentado bajo un árbol, con los brazos cruzados, no mira las copas: hay desgana o cansancio. La carta habla de un momento en que nada apetece y toca revisar por qué.",
     "reversed_meaning": "El mismo desgano, soltándose: vuelve el interés, se acepta lo que se ofrece o se sale de la pausa. Lo que se rechazaba puede ser justo lo que faltaba.",
-    "other_meaning": "Llega desganado: poco le entusiasma. Su energía es de pausa.",
-    "other_reversed_meaning": "Llega volviendo a interesarse: algo despierta. Su energía es de apertura.",
+    "other_meaning": "Llega con desgana y distancia: poco le entusiasma hoy. Su energía es de pausa.",
+    "other_reversed_meaning": "Llega volviendo a interesarse poco a poco: algo despierta. Su energía es de apertura.",
     "image_description": "Un joven sentado al pie de un árbol cruza los brazos ante tres copas en el suelo; una cuarta copa le sale al paso desde una nube, y el cielo es claro.",
     "image_description_reversed": "El joven y las tres copas invertidos, con la copa de la nube cerca del borde inferior."
   },
@@ -1004,7 +1004,7 @@
     "reversed_lean": "no",
     "meaning": "Siete copas flotan entre nubes, cada una con una promesa distinta: hay mucho donde elegir y no todo es real. La carta habla de distinguir el deseo de lo posible.",
     "reversed_meaning": "Las mismas copas, vistas de cerca: se cae la ilusión y se elige con los pies en la tierra, o uno se dispersa entre todas. Elegir una es renunciar al resto.",
-    "other_meaning": "Llega con muchas cartas: ofrece posibilidades. Su energía es de abanico.",
+    "other_meaning": "Llega con muchas cartas sobre la mesa: ofrece posibilidades distintas. Su energía es de abanico.",
     "other_reversed_meaning": "Llega entre el deseo y lo real: cuesta elegir. Su energía es de ilusión.",
     "image_description": "Una figura de espaldas contempla siete copas que flotan en las nubes, cada una con un símbolo distinto: una cara, un castillo, joyas, una corona, un dragón y serpientes.",
     "image_description_reversed": "Las siete copas y sus símbolos cerca del borde inferior, con la figura invertida arriba."
@@ -1028,7 +1028,7 @@
     "reversed_lean": "no",
     "meaning": "Deja ocho copas bien alineadas y camina hacia la montaña: lo que se tiene ya no llena. La carta habla de marcharse a buscar algo más hondo, aunque el camino sea solo.",
     "reversed_meaning": "El mismo camino, a medio andar: volver, temerle a lo desconocido o arrastrar lo que se dejó. Partir sin cerrar deja el equipaje pesando.",
-    "other_meaning": "Llega alejándose: va por otra cosa. Su energía es de búsqueda.",
+    "other_meaning": "Llega alejándose en silencio: va por otra cosa distinta. Su energía es de búsqueda.",
     "other_reversed_meaning": "Llega dudando: ronda la idea de volver. Su energía es de miedo.",
     "image_description": "Una figura con capa roja y bastón camina de espaldas a ocho copas apiladas, hacia unas montañas; en el cielo hay una luna y el terreno es agreste.",
     "image_description_reversed": "La figura caminante invertida, con las ocho copas cerca del borde superior y la luna abajo."
@@ -1052,8 +1052,8 @@
     "reversed_lean": "no",
     "meaning": "Sentado y satisfecho, con nueve copas alineadas detrás, saborea lo que tiene. La carta habla de un deseo cumplido y de permitirse disfrutarlo sin culpa.",
     "reversed_meaning": "El mismo banquete, sin sabor: se pierde la medida, nada llena o el orgullo aísla. Tenerlo todo y no sentirlo pide revisar qué se busca de verdad.",
-    "other_meaning": "Llega cómodo y contento: disfruta lo suyo. Su energía es de placer.",
-    "other_reversed_meaning": "Llega excedido o insatisfecho: algo le falta aunque lo tenga. Su energía es de exceso.",
+    "other_meaning": "Llega cómoda y contenta: disfruta lo suyo. Su energía es de placer.",
+    "other_reversed_meaning": "Llega excedida o insatisfecha: algo falta aunque lo tenga. Su energía es de exceso.",
     "image_description": "Un hombre con túnica clara y brazos cruzados se sienta sonriente ante un arco de nueve copas alineadas; el suelo es de madera y el fondo amarillo.",
     "image_description_reversed": "El hombre sentado y las nueve copas invertidos, con el arco de copas cerca del borde inferior."
   },
@@ -1077,7 +1077,7 @@
     "meaning": "Bajo un arcoíris con diez copas, una familia alza los brazos: la dicha se comparte y se nota. La carta habla de un bienestar que incluye a los suyos.",
     "reversed_meaning": "El mismo cuadro, con grietas: la armonía se rompe, se sostiene por aparentar o alguien queda fuera. Una casa se cuida por dentro, no en la foto.",
     "other_meaning": "Llega en familia y en calma: comparte el bienestar. Su energía es de plenitud.",
-    "other_reversed_meaning": "Llega desunido: algo se rompe en lo familiar. Su energía es de corte.",
+    "other_reversed_meaning": "Llega desunida: algo se rompe en lo familiar. Su energía es de corte.",
     "image_description": "Bajo un arcoíris de diez copas, un hombre y una mujer se abrazan con los brazos en alto mientras dos niños juegan cerca; al fondo hay un río y una casa pequeña.",
     "image_description_reversed": "La familia y el arcoíris invertidos, con las copas cerca del borde inferior."
   },
@@ -1101,7 +1101,7 @@
     "meaning": "Con la copa en la mano, un pez asoma de ella: llega un sentimiento o una noticia inesperada. La carta habla de una emoción joven que sorprende y pide cariño.",
     "reversed_meaning": "La misma sorpresa, sin fondo: quedarse en la fantasía, responder de más o dejarse ganar por la tristeza. El sentimiento pide tiempo antes de decidir.",
     "other_meaning": "Llega con sensibilidad: trae ternura o noticia. Su energía es de sorpresa.",
-    "other_reversed_meaning": "Llega fantasioso o triste: se queda en el ensueño y sostiene poco. Su energía es de ensueño.",
+    "other_reversed_meaning": "Llega en el ensueño o con tristeza: sostiene poco. Su energía es de ensueño.",
     "image_description": "Un joven con túnica de flores sostiene una copa de la que asoma un pez; está de pie junto al mar, con plumas en el sombrero y olas al fondo.",
     "image_description_reversed": "El joven y la copa con el pez invertidos, con el mar cerca del borde superior."
   },
@@ -1125,7 +1125,7 @@
     "meaning": "Un jinete al paso ofrece su copa con calma: llega una propuesta con sentimiento. La carta habla de un gesto afectuoso o de una invitación sincera que se ofrece sin empujar.",
     "reversed_meaning": "El mismo gesto, sin sustancia: la promesa se queda en palabras, hay celos de por medio o se juega con el afecto. Una oferta que no se cumple se vuelve desencanto.",
     "other_meaning": "Llega con propuesta: ofrece afecto con idea propia. Su energía es de romance.",
-    "other_reversed_meaning": "Llega lavando el sentimiento: promete lo que no sostiene. Su energía de promesa.",
+    "other_reversed_meaning": "Llega suavizando el sentimiento: promete lo que no sostiene. Su energía es de promesa.",
     "image_description": "Un caballero con armadura y casco alado avanza despacio en su caballo y sostiene una copa; al fondo se ve un río y un paisaje abierto.",
     "image_description_reversed": "El caballero y su caballo invertidos, con la copa cerca del borde inferior y el río hacia abajo."
   },
@@ -1172,8 +1172,8 @@
     "reversed_lean": "no",
     "meaning": "El rey sostiene su copa con mano firme, en un trono sobre el agua: siente sin perder el timón. La carta habla de alguien que maneja las emociones con temple y las usa para bien.",
     "reversed_meaning": "El mismo trono, sin aplomo: la frialdad tapa lo que se siente, la manipulación mueve a otros o el sentimiento se desborda. Mandar sobre lo que se siente no es negarlo.",
-    "other_meaning": "Llega sereno y generoso: sostiene sin desbordarse. Su energía de temple.",
-    "other_reversed_meaning": "Llega frío o manipulador: usa el sentimiento a conveniencia. Su energía es de frialdad.",
+    "other_meaning": "Llega con serenidad y generosidad: sostiene sin desbordarse. Su energía es de temple.",
+    "other_reversed_meaning": "Llega con frialdad o manipulación: usa el sentimiento a conveniencia. Su energía es de frialdad.",
     "image_description": "Un rey con corona y manto ancho se sienta en un trono en medio del mar, sosteniendo una copa; un barco y un pez saltando se ven al fondo, bajo un cielo claro.",
     "image_description_reversed": "El rey invertido en su trono, con la copa y las olas cerca del borde superior."
   },
@@ -1196,8 +1196,8 @@
     "reversed_lean": "no",
     "meaning": "Una mano alza una espada ceñida con corona y ramas: la verdad queda dicha sin adornos. La carta habla de un momento de lucidez que corta la duda de un tajo.",
     "reversed_meaning": "La misma espada, embotada: la claridad se nubla, se usa para herir o el juicio queda en el aire. Decir la verdad no exige ser cruel.",
-    "other_meaning": "Llega claro y directo: corta lo confuso. Su energía es de verdad.",
-    "other_reversed_meaning": "Llega confundido o hiriente: la espada se tuerce. Su energía es de dureza.",
+    "other_meaning": "Llega clara y directa: corta lo confuso. Su energía es de verdad.",
+    "other_reversed_meaning": "Llega confundida o hiriente: la espada se tuerce. Su energía es de dureza.",
     "image_description": "Una mano sale de una nube y empuña una espada que atraviesa una corona de laurel y ramas; detrás se ven montañas y un cielo claro.",
     "image_description_reversed": "La espada y la corona cerca del borde inferior, con las montañas hacia abajo."
   },
@@ -1220,7 +1220,7 @@
     "reversed_lean": "no",
     "meaning": "Con los ojos vendados y dos espadas cruzadas, sostiene una balanza que no se mueve: la decisión está trabada. La carta habla de un momento en que elegir incomoda y se aplaza.",
     "reversed_meaning": "Las mismas espadas, bajadas: la venda cae y se elige, o la presión decide por sí misma. Lo que no se resolvió se resuelve solo.",
-    "other_meaning": "Llega en equilibrio tenso: evita decidir. Su energía es de duda.",
+    "other_meaning": "Llega en equilibrio tenso y sin moverse: evita decidir. Su energía es de duda.",
     "other_reversed_meaning": "Llega decidiendo: por fin suelta la balanza. Su energía es de desbloqueo.",
     "image_description": "Una mujer con los ojos vendados sostiene dos espadas cruzadas ante el pecho; detrás hay un mar con olas, una luna creciente y una casa sobre una colina.",
     "image_description_reversed": "La mujer vendada invertida, con las dos espadas cerca del borde inferior y el mar hacia abajo."
@@ -1243,9 +1243,9 @@
     ],
     "reversed_lean": "depende",
     "meaning": "Tres espadas atraviesan un corazón bajo la lluvia: hay una pena que se dice sin rodeos. La carta habla de un dolor claro, de los que se sienten de golpe.",
-    "reversed_meaning": "El mismo corazón, sin las espadas encima: lo clavado empieza a nombrarse y a aflojarse. Reconocer lo que duele es el primer paso para dejarlo atrás.",
+    "reversed_meaning": "El mismo corazón, sin las espadas encima: lo clavado empieza a cerrarse y a nombrarse. Reconocer lo que duele es el primer paso para dejarlo atrás.",
     "other_meaning": "Llega con una herida clara: dice lo que duele. Su energía es de desengaño.",
-    "other_reversed_meaning": "Llega suturada o al borde de estarlo: va hacia el alivio. Su energía es de sanación.",
+    "other_reversed_meaning": "Llega con la herida cerrándose: va hacia el alivio. Su energía es de sanación.",
     "image_description": "Tres espadas atraviesan un corazón rojo sobre un fondo de nubes grises y lluvia intensa.",
     "image_description_reversed": "El corazón y las tres espadas invertidos, con la lluvia y las nubes cerca del borde inferior."
   },
@@ -1268,8 +1268,8 @@
     "reversed_lean": "no",
     "meaning": "Un caballero tallado en un sepulcro descansa con tres espadas sobre él y una bajo la tumba: toca parar. La carta habla de una pausa necesaria para recuperarse.",
     "reversed_meaning": "La misma pausa, saltada: volver a la carga sin haber descansado, o que el descanso se alargue y se vuelva encierro. Reponerse no es rendirse.",
-    "other_meaning": "Llega agotado y en pausa: pide quietud. Su energía es de descanso.",
-    "other_reversed_meaning": "Llega sin descanso: vuelve a la carga agotado. Su energía es de prisa.",
+    "other_meaning": "Llega agotada y en pausa: pide quietud. Su energía es de descanso.",
+    "other_reversed_meaning": "Llega sin descanso: vuelve a la carga agotada. Su energía es de prisa.",
     "image_description": "La figura de un caballero tallada en un sepulcro yace con las manos juntas; tres espadas cuelgan sobre él y una cuarta está grabada bajo la tumba, ante un vitral.",
     "image_description_reversed": "El sepulcro y las espadas invertidos, con el vitral y las espadas cerca del borde inferior."
   },
@@ -1317,7 +1317,7 @@
     "meaning": "Una barca cruza el agua en calma con una mujer y un niño a bordo: se deja atrás una orilla dura. La carta habla de un tránsito sereno hacia algo menos pesado.",
     "reversed_meaning": "El mismo viaje, demorado: la barca no avanza, se carga lo que se debía dejar o se vuelve a la orilla de siempre. Mudar de lugar sin mudar de carga no alivia.",
     "other_meaning": "Llega de paso: viene de algo difícil. Su energía es de tránsito.",
-    "other_reversed_meaning": "Llega atorado: le cuesta cruzar. Su energía es de lastre.",
+    "other_reversed_meaning": "Llega atascada en la orilla: le cuesta cruzar el agua. Su energía es de lastre.",
     "image_description": "Un barquero empuja una barca con una pértiga; dentro va una mujer con capa y, delante, un niño pequeño, con seis espadas clavadas en la proa y el agua en calma.",
     "image_description_reversed": "La barca y las seis espadas invertidas, con el agua y el barquero cerca del borde superior."
   },
@@ -1364,8 +1364,8 @@
     "reversed_lean": "depende",
     "meaning": "Atada y vendada entre espadas clavadas en el suelo, con el castillo a la espalda: hay un límite que aprieta. La carta habla de una trampa que también es mental.",
     "reversed_meaning": "Las mismas espadas, apartadas: soltarse, ver la salida o que alguien ayude a quitarse la venda. El límite era más blando de lo que parecía.",
-    "other_meaning": "Llega atrapado: se ve sin salida. Su energía es de bloqueo.",
-    "other_reversed_meaning": "Llega soltándose: empieza a ver salida. Su energía es de liberación.",
+    "other_meaning": "Llega atrapada entre espadas: se ve sin salida cercana. Su energía es de bloqueo.",
+    "other_reversed_meaning": "Llega soltándose poco a poco: empieza a ver salida. Su energía es de liberación.",
     "image_description": "Una mujer atada con una banda en los ojos está rodeada por ocho espadas clavadas en el suelo, dejándole un hueco para los pies; detrás se alza un castillo en una colina y el suelo está encharcado.",
     "image_description_reversed": "La mujer atada invertida dentro del círculo de espadas, con el castillo cerca del borde inferior."
   },
@@ -1388,7 +1388,7 @@
     "reversed_lean": "depende",
     "meaning": "Sentada en la cama, con la cara entre las manos, mira nueve espadas colgadas: la preocupación no deja dormir. La carta habla de un miedo que crece de noche.",
     "reversed_meaning": "El mismo insomnio, aclarando: compartir lo que se teme baja el peso. Las nueve espadas se ven más pequeñas con luz.",
-    "other_meaning": "Llega cargado de angustia: no duerme de tanto pensar. Su energía es de desvelo.",
+    "other_meaning": "Llega cargada de angustia: no duerme de tanto pensar. Su energía es de desvelo.",
     "other_reversed_meaning": "Llega aliviándose: empieza a soltar el miedo. Su energía es de consuelo.",
     "image_description": "Una mujer sentada en una cama se cubre la cara con las manos; sobre un fondo negro cuelgan nueve espadas alineadas y el embozo lleva bordado un cuadro con rosas.",
     "image_description_reversed": "La mujer y las nueve espadas invertidas, con las espadas cerca del borde inferior."
@@ -1436,7 +1436,7 @@
     "reversed_lean": "no",
     "meaning": "Un joven en lo alto sostiene una espada y mira el horizonte con el viento en la cara: hay curiosidad y ganas de averiguar. La carta habla de una idea nueva que pide comprobarse.",
     "reversed_meaning": "La misma espada, mal usada: hablar de más, desconfiar de todo o querer correr antes de saber. Preguntar sin escuchar deja la duda intacta.",
-    "other_meaning": "Llega curioso y alerta: pregunta y observa. Su energía es de tanteo.",
+    "other_meaning": "Llega curiosa y alerta: pregunta y observa. Su energía es de tanteo.",
     "other_reversed_meaning": "Llega hablando de más o desconfiando: duda de todo. Su energía es de ruido.",
     "image_description": "Un joven con túnica clara y plumas en el sombrero sostiene una espada con las dos manos y mira al horizonte; el viento agita nubes y unos pájaros cruzan el cielo.",
     "image_description_reversed": "El joven y la espada invertidos, con las nubes y los pájaros cerca del borde inferior."
@@ -1460,8 +1460,8 @@
     "reversed_lean": "no",
     "meaning": "Un caballero carga con la espada en alto y el viento de frente: va directo a lo que cree. La carta habla de empuje y convicción, sin mucha frenada.",
     "reversed_meaning": "La misma carga, sin freno: atropellar, enredarse o discutir por todo. La velocidad sin tino se lleva por delante lo que se quería.",
-    "other_meaning": "Llega embistiendo: defiende su idea. Su energía es de convicción.",
-    "other_reversed_meaning": "Llega atropellando: choca sin medir. Su energía es de prisa.",
+    "other_meaning": "Llega embistiendo sin rodeos: defiende su idea con fuerza. Su energía es de convicción.",
+    "other_reversed_meaning": "Llega atropellando sin medir: choca con todo a su paso. Su energía es de prisa.",
     "image_description": "Un caballero con armadura carga a galope con la espada en alto y la capa al viento; sobre el cielo tormentoso cruzan nubes y pájaros.",
     "image_description_reversed": "El caballero y su caballo invertidos, con la espada cerca del borde inferior y las nubes hacia abajo."
   },
@@ -1485,7 +1485,7 @@
     "meaning": "La reina sostiene la espada recta y mira de frente, sin adornos: dice lo que piensa y no se anda con rodeos. La carta habla de un criterio claro y de una independencia ganada.",
     "reversed_meaning": "La misma reina, con el gesto endurecido: la franqueza se vuelve filo, la amargura tinta todo o el aislamiento pesa. Decir la verdad no exige dejar de ser cálida.",
     "other_meaning": "Llega clara y directa: dice lo suyo sin rodeos. Su energía es de criterio.",
-    "other_reversed_meaning": "Llega fría o amargada: hiere sin querer. Su energía es de dureza.",
+    "other_reversed_meaning": "Llega con frialdad o amargura: hiere sin querer. Su energía es de dureza.",
     "image_description": "Una reina con corona se sienta en un trono decorado con mariposas y una nube; mira de frente y sostiene la espada erguida, con una mano extendida y el cielo cubierto.",
     "image_description_reversed": "La reina invertida en su trono, con la espada y las mariposas hacia el borde inferior."
   },
@@ -1557,7 +1557,7 @@
     "meaning": "Un joven hace malabares con dos discos dentro de un círculo infinito: sostiene varias cosas a la vez sin que se le caigan. La carta habla de equilibrar el día a día con buen humor.",
     "reversed_meaning": "El mismo malabar, sin ritmo: se cae algo, se atiende todo a medias o el peso rebasa. Ordenar lo que se sostiene es más útil que apurar.",
     "other_meaning": "Llega con varias cosas en marcha: sostiene el equilibrio. Su energía es de flexibilidad.",
-    "other_reversed_meaning": "Llega desbordado: no alcanza a todo. Su energía es de dispersión.",
+    "other_reversed_meaning": "Llega desbordándose entre ocupaciones: no alcanza a todo. Su energía es de dispersión.",
     "image_description": "Un joven con traje de colores danza con dos discos, uno en cada mano, unidos por un lazo en forma de infinito; detrás, sobre un mar agitado, navegan dos barcos.",
     "image_description_reversed": "El joven y los dos discos invertidos, con el mar y los barcos cerca del borde superior."
   },
@@ -1580,8 +1580,8 @@
     "reversed_lean": "no",
     "meaning": "En la iglesia, un cantero talla mientras otros dos revisan el plano: cada quien aporta lo suyo. La carta habla de un trabajo bien hecho en colaboración.",
     "reversed_meaning": "El mismo taller, mal avenido: pisarse el trabajo, desairarse o repetir la rutina sin mirar el plano. Coordinarse vale más que ir rápido.",
-    "other_meaning": "Llega a colaborar: aporta su oficio. Su energía es de equipo.",
-    "other_reversed_meaning": "Llega descoordinado: se estorban entre sí. Su energía es de desaire.",
+    "other_meaning": "Llega a colaborar y aportar: pone su oficio al servicio del equipo. Su energía es de equipo.",
+    "other_reversed_meaning": "Llega descoordinada y sin escucha: se estorban entre sí. Su energía es de desaire.",
     "image_description": "En el interior de una iglesia, un cantero talla una piedra con martillo y cincel; delante, un monje y una mujer con corona sostienen unos planos y conversan.",
     "image_description_reversed": "El cantero y su banco invertidos, con los planos y las figuras cerca del borde superior."
   },
@@ -1605,7 +1605,7 @@
     "meaning": "Sentado y agarrando un disco contra el pecho, con uno bajo cada pie y otro sobre la cabeza: se aferra a lo que se tiene. La carta habla de seguridad ganada y de no cerrarla tanto.",
     "reversed_meaning": "El mismo aferramiento, con las manos llenas: cuesta soltar lo que se guarda por miedo a perderlo. Sostener deja de proteger cuando impide que algo entre o salga.",
     "other_meaning": "Llega defendiendo lo suyo: cuida su base. Su energía es de seguridad.",
-    "other_reversed_meaning": "Llega soltando o temiendo: abre la mano o le da miedo. Su energía es de apego.",
+    "other_reversed_meaning": "Llega soltando o con temor: abre la mano o le da miedo. Su energía es de apego.",
     "image_description": "Un hombre sentado en un banco abraza un disco dorado; bajo sus pies hay dos discos y sobre su cabeza corona uno más, con una ciudad al fondo.",
     "image_description_reversed": "El hombre y los discos invertidos, con los discos del suelo cerca del borde superior."
   },
@@ -1628,8 +1628,8 @@
     "reversed_lean": "depende",
     "meaning": "Dos figuras descalzas caminan en la nieve bajo la ventana encendida de una iglesia: hay carencia y una puerta que no se ve. La carta habla de un bache real y de la ayuda que suele estar cerca.",
     "reversed_meaning": "El mismo frío, con la puerta encontrándose: pedir ayuda, apoyarse en alguien o que el bache empiece a pasar. La salida estaba ahí, a la vuelta.",
-    "other_meaning": "Llega desde la escasez: carga una falta. Su energía de carencia.",
-    "other_reversed_meaning": "Llega recibiendo ayuda: encuentra puerta. Su energía es de alivio.",
+    "other_meaning": "Llega desde la escasez: carga una falta. Su energía es de carencia.",
+    "other_reversed_meaning": "Llega recibiendo ayuda cercana: encuentra puerta abierta. Su energía es de alivio.",
     "image_description": "Dos personas con ropas gastadas y los pies descalzos caminan sobre la nieve bajo la ventana iluminada de un templo con vidrieras; caen copos y el cielo es gris.",
     "image_description_reversed": "Las dos figuras y la nieve invertidas, con la ventana iluminada cerca del borde inferior."
   },
@@ -1652,7 +1652,7 @@
     "reversed_lean": "no",
     "meaning": "Un hombre con una balanza reparte monedas entre dos que las piden: da a quien lo necesita y mide lo que da. La carta habla de un intercambio justo y de saber recibir.",
     "reversed_meaning": "El mismo reparto, torcido: quien ayuda se impone, quien recibe se acostumbra o se paga con favores. Dar y recibir se sostienen solo si hay equilibrio.",
-    "other_meaning": "Llega repartiendo: ayuda con medida. Su energía es de generosidad.",
+    "other_meaning": "Llega repartiendo con medida justa: ayuda sin desbalance. Su energía es de generosidad.",
     "other_reversed_meaning": "Llega dependiendo o imponiendo: el reparto no está parejo. Su energía es de favor.",
     "image_description": "Un comerciante con un manto rojo sostiene una balanza en una mano y reparte monedas con la otra a dos mendigos arrodillados; al fondo se ve un pueblo.",
     "image_description_reversed": "El comerciante y su balanza invertidos, con las monedas cerca del borde inferior."
@@ -1677,7 +1677,7 @@
     "meaning": "Apoyado en el azadón, mira las plantas crecer sin apurarlas: lo sembrado pide tiempo. La carta habla de confiar en el esfuerzo y de no arrancar la planta para ver la raíz.",
     "reversed_meaning": "El mismo huerto, sin esperar: impacientarse, desanimarse o regar de más. Lo que hoy no se ve, sigue creciendo bajo tierra.",
     "other_meaning": "Llega esperando el fruto: aguanta con fe. Su energía es de paciencia.",
-    "other_reversed_meaning": "Llega impaciente: apura el resultado. Su energía es de desánimo.",
+    "other_reversed_meaning": "Llega impaciente y apurada: apura el resultado sin esperar. Su energía es de desánimo.",
     "image_description": "Un joven campesino se apoya en el mango de un azadón y contempla una parra con siete discos dorados entre las hojas; el cielo es claro.",
     "image_description_reversed": "El campesino y la parra invertidos, con los discos cerca del borde inferior."
   },
@@ -1701,7 +1701,7 @@
     "meaning": "Un aprendiz talla un disco tras otro, concentrado en el banco: hace bien lo que sabe. La carta habla de ganar destreza con trabajo constante y ganas de aprender.",
     "reversed_meaning": "El mismo banco, sin esmero: hacer de prisa, repetir sin mirar o perder la constancia. Lo que se hace a medias no enseña.",
     "other_meaning": "Llega trabajando con esmero: pone atención al detalle. Su energía es de oficio.",
-    "other_reversed_meaning": "Llega descuidado: repite sin mejorar. Su energía es de rutina.",
+    "other_reversed_meaning": "Llega descuidada en el detalle: repite sin mejorar nunca. Su energía es de rutina.",
     "image_description": "Un joven con delantal trabaja sentado en un banco de carpintero, tallando discos con un martillo y un cincel; los discos ya hechos cuelgan en un poste y al fondo hay un pueblo.",
     "image_description_reversed": "El taller y los discos invertidos, con el pueblo cerca del borde inferior."
   },
@@ -1772,8 +1772,8 @@
     "reversed_lean": "no",
     "meaning": "Un joven contempla en alto el disco que sostiene: empieza a estudiar algo y le pone intención. La carta habla de un primer paso aplicado hacia una meta concreta.",
     "reversed_meaning": "El mismo disco, sin plan: entusiasmarse y distraerse, o postergar lo que ya se sabía empezar. La intención sin constancia no llega.",
-    "other_meaning": "Llega aplicado: trae propósito. Su energía es de estudio.",
-    "other_reversed_meaning": "Llega disperso: pierde el hilo. Su energía es de pereza.",
+    "other_meaning": "Llega aplicada y con propósito claro: trae ganas de estudiar. Su energía es de estudio.",
+    "other_reversed_meaning": "Llega dispersa y sin foco: pierde el hilo con facilidad. Su energía es de pereza.",
     "image_description": "Un joven de pie en campo abierto sostiene un disco con las dos manos y lo mira; a su alrededor hay arbustos y un terreno ondulado, con montañas al fondo.",
     "image_description_reversed": "El joven y el disco invertidos, con el paisaje cerca del borde inferior."
   },
@@ -1796,8 +1796,8 @@
     "reversed_lean": "no",
     "meaning": "Un caballero sobre un caballo quieto mira su disco: hace un trabajo metódico y cumple. La carta habla de constancia sin prisa y de la fiabilidad de lo hecho a diario.",
     "reversed_meaning": "El mismo caballo, parado sin motivo: todo sigue igual por costumbre, sin avance ni ganas. La rutina que no cambia deja de valer.",
-    "other_meaning": "Llega cumplidor y metódico: sostiene el trabajo. Su energía es de constancia.",
-    "other_reversed_meaning": "Llega en rutina: repite sin avanzar. Su energía es de desgana.",
+    "other_meaning": "Llega cumplidora y metódica: sostiene el trabajo. Su energía es de constancia.",
+    "other_reversed_meaning": "Llega instalada en la rutina: repite sin avanzar nunca. Su energía es de desgana.",
     "image_description": "Un caballero con armadura oscura sostiene un disco sobre un caballo pesado y quieto; detrás se ven campos arados y, al fondo, una colina.",
     "image_description_reversed": "El caballero y el caballo invertidos, con el disco cerca del borde inferior y los campos hacia abajo."
   },
@@ -1844,8 +1844,8 @@
     "reversed_lean": "no",
     "meaning": "El rey con su disco y los racimos al fondo mira su castillo: construyó bien y sostiene su reino. La carta habla de una prosperidad lograda con cabeza y de usarla con largueza.",
     "reversed_meaning": "El mismo trono, con la mano cerrada: la avaricia tapa lo demás, aferrarse a la propia forma de hacer o controlar por miedo a perder. Lo que sostiene un reino es la medida, no el puño.",
-    "other_meaning": "Llega próspero y sereno: sostiene con visión. Su energía es de abundancia.",
-    "other_reversed_meaning": "Llega avaricioso o terco: aprieta lo que tiene. Su energía es de control.",
+    "other_meaning": "Llega con prosperidad y serenidad: sostiene con visión. Su energía es de abundancia.",
+    "other_reversed_meaning": "Llega con avaricia o terquedad: aprieta lo que tiene. Su energía es de control.",
     "image_description": "Un rey con manto negro y corona se sienta en un trono decorado con cabezas de toro y racimos de uva; sostiene un disco sobre la rodilla y a su lado descansa un castillo.",
     "image_description_reversed": "El rey invertido en su trono, con el disco cerca del borde superior y los racimos hacia abajo."
   }

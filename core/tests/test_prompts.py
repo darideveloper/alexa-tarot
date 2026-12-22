@@ -54,6 +54,7 @@ class PromptTests(TestCase):
         for term in (
             "sin saludos",
             "solo digo «invertida» cuando lo está",
+            "sin género conocido",
             "sin markdown",
             "nombro la carta una vez",
             "no anuncies",

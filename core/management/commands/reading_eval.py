@@ -93,6 +93,7 @@ class Command(BaseCommand):
                     kind,
                     catalog,
                     block="time" if step.get("time") else None,
+                    question=question,
                 )
                 total += 1
                 issue_total += len(issues)

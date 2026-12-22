@@ -395,5 +395,136 @@
       "product": "Lectura de amor",
       "situation": "una relación que se está enfriando"
     }
+  },
+  {
+    "name": "Regresión barcos (amor)",
+    "steps": [
+      {
+        "question": "¿Debería esperar a que mi pareja cambie?",
+        "kind": "narrative",
+        "cards": [
+          {
+            "id": "bastos-03",
+            "name": "Tres de Bastos",
+            "position": "La otra persona",
+            "reversed": true
+          },
+          {
+            "id": "mayor-21-mundo",
+            "name": "El Mundo",
+            "position": "Hacia dónde va",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Tres de Bastos invertido veo a alguien que mira los barcos que se alejan con los bastones clavados en la tierra, sin avanzar.",
+            "En El Mundo veo a una figura bailando dentro de una corona de laurel. Si las condiciones siguen como están, la situación va hacia un cierre."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "situation": "¿Debería esperar a que mi pareja cambie?"
+    }
+  },
+  {
+    "name": "Regresión dirección invertida (consejo)",
+    "steps": [
+      {
+        "question": "¿Qué consejo me dan las cartas sobre esta pena?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "espadas-03",
+            "name": "Tres de Espadas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Tres de Espadas invertido veo tres espadas clavadas en un corazón rojo bajo una lluvia gris, con la herida todavía abierta. Esto habla de sanar y soltar poco a poco."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Regresión género sin antecedente (amor)",
+    "steps": [
+      {
+        "question": "¿Debería esperar a que mi pareja cambie?",
+        "kind": "narrative",
+        "cards": [
+          {
+            "id": "mayor-01-mago",
+            "name": "El Mago",
+            "position": "Tú en la relación",
+            "reversed": true
+          },
+          {
+            "id": "espadas-03",
+            "name": "Tres de Espadas",
+            "position": "El consejo",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En El Mago invertido veo recursos sin usar sobre la mesa. Lo que se ve claro es que tu parte es recuperar la calma, y no lo veo claro en cuanto al cambio de ella."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "situation": "¿Debería esperar a que mi pareja cambie?"
+    }
+  },
+  {
+    "name": "Regresión tu tendencia (binario)",
+    "steps": [
+      {
+        "question": "¿Debo aceptar el trabajo que me ofrecieron en otra ciudad?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "copas-rey",
+            "name": "Rey de Copas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "veredicto": "no_por_ahora",
+          "burbujas": [
+            "En el Rey de Copas invertido veo un trono con la copa desbordada. Lo que se mueve en tu tendencia es la duda de hoy, así que la respuesta es no por ahora."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Regresión depende de ti (binario)",
+    "steps": [
+      {
+        "question": "¿Debe guardar la mitad de mis ingresos para invertirlo en cripto?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "copas-sota",
+            "name": "Sota de Copas",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "veredicto": "depende_de_ti",
+          "burbujas": [
+            "En la Sota de Copas veo una copa con un pez asomando junto al mar. A mí me suena que la respuesta depende de ti: la carta pide mirar tus números con calma antes de decidir."
+          ]
+        }
+      }
+    ]
   }
 ]

@@ -42,6 +42,7 @@ RETRY_CODES = {
     "gender",
     "tendencia_label",
     "verdict_phrase",
+    "gender_assumption",
 }
 RETRY_ATTEMPTS = 3
 ACTION_START = re.compile(
@@ -451,7 +452,7 @@ def read(
     if complete is None and retry:
         block = "time" if time_block else None
         issues = reading_guard.check(
-            result.bubbles, cards, kind, catalog, block=block
+            result.bubbles, cards, kind, catalog, block=block, question=question
         )
         for _ in range(RETRY_ATTEMPTS):
             if not any(issue.code in RETRY_CODES for issue in issues):
@@ -484,6 +485,7 @@ def read(
                 kind,
                 catalog,
                 block=block,
+                question=question,
             )
             if _rank(retry_issues, retry_result.bubbles, kind, block) < _rank(
                 issues, result.bubbles, kind, block

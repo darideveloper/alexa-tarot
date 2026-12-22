@@ -373,7 +373,9 @@ flowchart TB
   desea; una pregunta en negativo invierte la redacción, no el lean). En las lecturas no binarias
   no se imprimen: el modelo lee la carta sin inclinación precargada.
 - `other_meaning` / `other_reversed_meaning` describen en tercera persona cómo llega la otra
-  persona; la posición "La otra persona" lee solo esos campos (ADR 0003).
+  persona; la posición "La otra persona" lee solo esos campos (ADR 0003). Se reescribieron en
+  diciembre de 2026 con concordancia en «la otra persona» (nunca el género de la carta) y sin
+  pronombres él/ella; el guard caza el género asumido sin antecedente en la pregunta.
 - `image_description` / `image_description_reversed` describen lo que se ve en la imagen. El prompt
   las manda como «Lo visible» antes del significado y el guard vigila que la lectura no las copie.
   Las invertidas se escriben en el marco de la carta invertida (lo que quedaba arriba en la derecha
@@ -488,7 +490,7 @@ sequenceDiagram
 | Catálogo | `build_messages` recibe el catálogo ya cargado y lo exige si hay cartas; `lab._read` y `chat` hacen un solo `deck.load(deck)` por sesión, con la baraja del agente |
 | Voz | "La otra persona" en tercera persona; "Hacia dónde va" como hacia dónde sigue la situación, no destino, sin la frase «si nada cambia» ni la palabra «tendencia» |
 | Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 con campo veredicto (`si`/`no_por_ahora`/`todavia_no`, sin «depende de ti») y el `lean` de la carta como punto de partida, narrative 350–450/5–6); el bloque de tiempo usa solo su instrucción (tres burbujas, una por posición; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra; las lecturas no binarias cierran con una segunda llamada de síntesis que responde la pregunta del cliente y se guarda en `Reading.synthesis`, fuera del guard |
-| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas («la tendencia», «se inclina a un sí/no»), largo, límites, terceros, género y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
+| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas («tendencia» en cualquier forma, «se inclina a un sí/no»), largo, límites, terceros, género de la carta, género asumido sin antecedente en la pregunta y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
 | Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
 | Testabilidad | `reading.read` recibe `complete` inyectado; la suite usa `--fake` y nunca toca la red |
