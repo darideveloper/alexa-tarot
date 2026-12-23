@@ -148,7 +148,7 @@ class AgentAdmin(ModelAdminUnfoldBase):
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
         for key, field, name, kind in (
-            ("agent.persona", "persona_prompt", "Persona de Alexa", "persona"),
+            ("agent.persona", "persona_prompt", "Persona de Lexa", "persona"),
             ("agent.reading", "reading_prompt", "Prompt de lectura", "reading"),
         ):
             text = getattr(obj, field)

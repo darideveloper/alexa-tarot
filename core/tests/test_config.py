@@ -196,13 +196,13 @@ class ModelInvariantTests(TestCase):
 
 
 class AgentSeedTests(TestCase):
-    def test_seed_creates_alexa_with_both_prompts(self):
+    def test_seed_creates_lexa_with_both_prompts(self):
         call_command("seed_agent")
-        agent = Agent.objects.get(slug="alexa")
+        agent = Agent.objects.get(slug="lexa")
         fields = json.loads(
             Path("core/fixtures/dev.json").read_text(encoding="utf-8")
         )[0]["fields"]
-        self.assertEqual(agent.name, "Alexa")
+        self.assertEqual(agent.name, "Lexa")
         self.assertEqual(agent.persona_prompt, fields["persona_prompt"])
         self.assertEqual(agent.reading_prompt, fields["reading_prompt"])
         self.assertEqual(
@@ -227,12 +227,12 @@ class AgentSeedTests(TestCase):
         call_command("seed_agent")
         self.assertEqual(Agent.objects.count(), 1)
         agent = Agent.objects.get()
-        self.assertEqual(agent.slug, "alexa")
-        self.assertEqual(agent.name, "Alexa")
+        self.assertEqual(agent.slug, "lexa")
+        self.assertEqual(agent.name, "Lexa")
 
     def test_seed_is_idempotent(self):
         call_command("seed_agent")
         call_command("seed_agent")
-        self.assertEqual(Agent.objects.filter(slug="alexa").count(), 1)
+        self.assertEqual(Agent.objects.filter(slug="lexa").count(), 1)
 
 

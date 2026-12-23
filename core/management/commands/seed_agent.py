@@ -1,4 +1,4 @@
-"""Seed the single Alexa agent from the dev fixture.
+"""Seed the single Lexa agent from the dev fixture.
 
 The fixture is the prompt source for development; an existing agent is never
 overwritten so operator edits in the admin survive. The fallback constants are
@@ -44,7 +44,7 @@ def deck_from(fields):
 def seed_agent_prompts(agent):
     """Create the persona/reading Prompt rows without overwriting edited ones."""
     rows = (
-        ("agent.persona", "Persona de Alexa", "persona", agent.persona_prompt),
+        ("agent.persona", "Persona de Lexa", "persona", agent.persona_prompt),
         ("agent.reading", "Prompt de lectura", "reading", agent.reading_prompt),
     )
     for key, name, kind, text in rows:
@@ -55,17 +55,17 @@ def seed_agent_prompts(agent):
 
 
 class Command(BaseCommand):
-    help = "Crea Alexa desde el fixture; nunca sobrescribe un agente existente."
+    help = "Crea Lexa desde el fixture; nunca sobrescribe un agente existente."
 
     def handle(self, *args, **options):
-        agent = Agent.objects.filter(slug="alexa").first()
+        agent = Agent.objects.filter(slug="lexa").first()
         if agent is None:
             agent = Agent.objects.filter(active=True).order_by("id").first()
         if agent is None:
             agent = Agent()
         is_new = agent.pk is None
-        agent.slug = "alexa"
-        agent.name = "Alexa"
+        agent.slug = "lexa"
+        agent.name = "Lexa"
         if is_new:
             fields = fixture_fields() or {}
             agent.persona_prompt = fields.get("persona_prompt") or DEFAULT_PROMPT
