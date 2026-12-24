@@ -379,7 +379,9 @@ flowchart TB
 - `image_description` / `image_description_reversed` describen lo que se ve en la imagen. El prompt
   las manda como «Lo visible» antes del significado y el guard vigila que la lectura no las copie.
   Las invertidas se escriben en el marco de la carta invertida (lo que quedaba arriba en la derecha
-  queda cerca del borde inferior, verificado contra `static/cards/rws/` en diciembre de 2026).
+  queda cerca del borde inferior, verificado contra `static/cards/rws/` en diciembre de 2026). Las
+  78 descripciones se auditaron imagen por imagen contra sus `.webp` el 23 de diciembre de 2026
+  (51 correcciones de elementos, colores y posiciones; el agente heredaba los errores del dato).
 - Contrato de texto, distinto por baraja: Marsella cierra cada significado con una acción concreta
   (15–50 palabras); RWS usa el significado clásico reescrito en diciembre de 2026 en tono neutro
   —sin coloquialismos marcados, sin fraseo propio de un solo dominio (amor/dinero) y sin cierres de

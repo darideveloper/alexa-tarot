@@ -109,7 +109,7 @@ DEFAULT_PROMPT = (
     "Eres una tarotista mexicana. Lees las cartas y respondes en español, "
     "sin markdown, sin mencionar que eres una IA."
 )
-TIME_QUESTION = prompts.DEFAULTS["reading.instructions.time"]
+TIME_QUESTION = "Lectura del bloque de tiempo (pasado, presente, futuro)"
 
 
 @dataclass
@@ -379,10 +379,12 @@ def _parse(text, kind):
 
 
 SYNTHESIS_INSTRUCTION = (
-    "Escribe el cierre de esta lectura: responde la pregunta del cliente en 2-3 "
-    "frases, en un solo párrafo de texto plano, desde lo que muestran las cartas. "
-    "Sin decir «la tendencia», sin veredicto seco, sin tarea ni consejo operativo; "
-    "si algo no se ve claro, dilo con tus palabras desde las cartas."
+    "Escribe el cierre de esta lectura solo si falta algo para responder la "
+    "pregunta del cliente. Si la lectura ya respondió, devuelve vacío. Si falta "
+    "un matiz, escribe UNA frase nueva con ese matiz, en un solo párrafo de texto "
+    "plano, sin repetir cartas, imágenes, ideas ni reservas ya expresadas. Sin "
+    "decir «la tendencia», sin veredicto seco, sin tarea ni consejo operativo; si "
+    "algo no se ve claro, dilo con tus palabras desde las cartas."
 )
 
 
@@ -493,7 +495,7 @@ def read(
                 result, text, issues = retry_result, retry_text, retry_issues
         if trace is not None:
             trace["issues"] = [issue.code for issue in issues]
-    if complete is None and retry and kind != "binary":
+    if complete is None and retry and (kind == "narrative" or time_block):
         result.synthesis = _synthesize(question, result.bubbles, prompt, model)
     if trace is not None:
         trace.update(

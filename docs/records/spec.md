@@ -171,6 +171,13 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   (presupuestos 330/275) y el `READING_PROMPT` de respaldo de `seed_agent` quedó alineado; el guard
   marca «tendencia» en cualquier forma y el género asumido; el fixture de evaluación trae los cinco
   casos de regresión observados en vivo y la corrida real quedó puntuada como evidencia temporal.
+- Tercera pasada el mismo día, tras el análisis de las salidas del laboratorio: la síntesis es
+  condicional (solo narrativa y bloque de tiempo; instrucción que permite vacío y prohíbe repetir)
+  porque en lecturas cortas medía ~84% de repetición; el centinela del bloque de tiempo se desacopló
+  del texto editable de la instrucción (TIME_QUESTION como etiqueta estable) para que el laboratorio
+  ya no muestre la instrucción JSON como pregunta; y las 78 descripciones visuales de RWS se
+  auditaron contra sus imágenes (51 correcciones: el agente heredaba errores del dato, p. ej. el
+  «manto naranja» del Rey de Bastos y el sombrero con plumas de la Sota de Espadas).
 
 ## Rules every card inherits
 

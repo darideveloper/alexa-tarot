@@ -356,22 +356,45 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         self.assertIn("Instrucción del bloque de tiempo:", user)
         self.assertNotIn("80-120", user)
 
-    def test_synthesis_closes_a_questions_reading(self):
+    def test_synthesis_closes_the_time_block(self):
+        cards = [
+            {**card, "position": position}
+            for card, position in zip(
+                self.cards() * 3, ("pasado", "presente", "futuro")
+            )
+        ]
+        bubbles = [
+            "En el pasado, en El Loco veo a un hombre con un bulto al hombro y un bastón, caminando hacia el borde de un acantilado con un perro blanco saltando a su lado y el sol saliendo entre montañas nevadas al fondo.",
+            "En el presente, en El Loco veo el mismo paso a punto de darse, con la mirada puesta en el vacío y la rosa blanca todavía firme entre los dedos de la mano.",
+            "En el futuro, en El Loco veo el salto ya dado o bien contenido, con el perro atento a su lado y el camino abierto hacia las montañas nevadas que se ven al fondo del cuadro.",
+        ]
+        replies = [
+            json.dumps({"burbujas": bubbles}),
+            "Y hacia adelante se ve un paso que pide calma para darse con claridad.",
+        ]
+        with patch("core.services.reading.llm.complete", side_effect=replies) as complete:
+            got = self.read(
+                reading.TIME_QUESTION, cards, "questions", prompt=self.PROMPT
+            )
+        self.assertEqual(got.bubbles, bubbles)
+        self.assertTrue(got.synthesis.startswith("Y hacia adelante"))
+        self.assertEqual(complete.call_count, 2)
+
+    def test_short_questions_reading_has_no_synthesis(self):
         bubbles = [
             "En El Loco veo a un joven con una rosa blanca y un bulto al hombro, caminando hacia el borde de un acantilado con un perro blanco a su lado.",
             "Esto quiere decir que hay un primer paso por dar con lo justo y sin garantías, y que el impulso pide mirar el borde antes de saltar.",
         ]
-        replies = [
-            json.dumps({"burbujas": bubbles}),
-            "En las cartas se ve que sí es momento de dar ese primer paso, con cuidado y sin prisa.",
-        ]
-        with patch("core.services.reading.llm.complete", side_effect=replies) as complete:
+        with patch(
+            "core.services.reading.llm.complete",
+            return_value=json.dumps({"burbujas": bubbles}),
+        ) as complete:
             got = self.read(
                 "¿qué hago?", self.cards(), "questions", prompt=self.PROMPT
             )
         self.assertEqual(got.bubbles, bubbles)
-        self.assertTrue(got.synthesis.startswith("En las cartas"))
-        self.assertEqual(complete.call_count, 2)
+        self.assertEqual(got.synthesis, "")
+        self.assertEqual(complete.call_count, 1)
 
     def test_other_person_reads_its_own_text(self):
         cards = [
