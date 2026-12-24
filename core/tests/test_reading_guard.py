@@ -49,6 +49,7 @@ class ReadingGuardTests(TestCase):
             "si_nada_cambia": "Si nada cambia, esto se queda en pausa.",
             "tendencia_label": "Por eso, por ahora, la tendencia es no.",
             "verdict_phrase": "Yo veo en las cartas que la relación se inclina a un sí.",
+            "disclaimer": "Esto solo leo cartas, no es consejo financiero.",
         }
         for code, text in samples.items():
             with self.subTest(code=code):

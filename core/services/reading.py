@@ -43,6 +43,7 @@ RETRY_CODES = {
     "tendencia_label",
     "verdict_phrase",
     "gender_assumption",
+    "disclaimer",
 }
 RETRY_ATTEMPTS = 3
 ACTION_START = re.compile(
@@ -116,7 +117,6 @@ TIME_QUESTION = "Lectura del bloque de tiempo (pasado, presente, futuro)"
 class Reading:
     bubbles: list[str]
     verdict: str = ""
-    synthesis: str = ""
 
 
 def _instructions(kind):
@@ -378,47 +378,6 @@ def _parse(text, kind):
     return Reading(bubbles)
 
 
-SYNTHESIS_INSTRUCTION = (
-    "Escribe el cierre de esta lectura solo si falta algo para responder la "
-    "pregunta del cliente. Si la lectura ya respondió, devuelve vacío. Si falta "
-    "un matiz, escribe UNA frase nueva con ese matiz, en un solo párrafo de texto "
-    "plano, sin repetir cartas, imágenes, ideas ni reservas ya expresadas. Sin "
-    "decir «la tendencia», sin veredicto seco, sin tarea ni consejo operativo; si "
-    "algo no se ve claro, dilo con tus palabras desde las cartas."
-)
-
-
-def _synthesize(question, bubbles, prompt, model):
-    """One closing bubble that answers the question; best-effort."""
-    if not bubbles:
-        return ""
-    display = (
-        "qué dicen las cartas sobre el pasado, el presente y el futuro"
-        if question == TIME_QUESTION
-        else question
-    )
-    lines = [
-        f"Pregunta: {display}",
-        "",
-        "Lectura:",
-        *bubbles,
-        "",
-        SYNTHESIS_INSTRUCTION,
-    ]
-    messages = [
-        {"role": "system", "content": prompt},
-        {"role": "user", "content": "\n".join(lines)},
-    ]
-    try:
-        text = llm.complete(messages, model=model)
-    except Exception:
-        return ""
-    parsed = _parse(text, "questions")
-    if parsed.bubbles:
-        text = parsed.bubbles[0]
-    return " ".join(text.split()).strip()
-
-
 def read(
     question,
     cards,
@@ -495,15 +454,6 @@ def read(
                 result, text, issues = retry_result, retry_text, retry_issues
         if trace is not None:
             trace["issues"] = [issue.code for issue in issues]
-    if complete is None and retry and (kind == "narrative" or time_block):
-        result.synthesis = _synthesize(question, result.bubbles, prompt, model)
     if trace is not None:
-        trace.update(
-            {
-                "messages": messages,
-                "raw": text,
-                "model": model,
-                "synthesis": result.synthesis,
-            }
-        )
+        trace.update({"messages": messages, "raw": text, "model": model})
     return result

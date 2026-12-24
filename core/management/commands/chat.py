@@ -112,7 +112,4 @@ class Command(BaseCommand):
             for bubble in result.bubbles:
                 self.stdout.write(bubble)
                 self.stdout.write("")
-            if result.synthesis:
-                self.stdout.write(result.synthesis)
-                self.stdout.write("")
             history.append({"question": question, "bubbles": result.bubbles})

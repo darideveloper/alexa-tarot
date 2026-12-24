@@ -178,6 +178,9 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   ya no muestre la instrucción JSON como pregunta; y las 78 descripciones visuales de RWS se
   auditaron contra sus imágenes (51 correcciones: el agente heredaba errores del dato, p. ej. el
   «manto naranja» del Rey de Bastos y el sombrero con plumas de la Sota de Espadas).
+- Corrección: la síntesis se retiró por completo —en las corridas del laboratorio entorpecía más
+  de lo que aportaba (~79% de repetición)— y el guard marca los descargos («solo leo cartas»,
+  «no es consejo») que el modelo componía desde la cláusula de veto a saludos y el límite financiero.
 
 ## Rules every card inherits
 

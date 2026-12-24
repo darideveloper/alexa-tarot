@@ -27,6 +27,7 @@ BANNED = (
     ("si_nada_cambia", re.compile(r"si nada cambia", re.I), "La idea va con tus palabras, no con la frase hecha."),
     ("tendencia_label", re.compile(r"\btendencia\b", re.I), "No uses la palabra «tendencia» en ninguna forma; di lo que ves en las cartas."),
     ("verdict_phrase", re.compile(r"\bse inclina a (un )?(sí|no)\b|\bse inclina a que (sí|no)\b", re.I), "No declares el sí o el no con esa fórmula; deja que la lectura lo diga desde las cartas."),
+    ("disclaimer", re.compile(r"\bno es consejo\b|\bsolo leo cartas\b", re.I), "No incluyas descargos («solo leo cartas», «no es consejo»); responde desde las cartas sin disclaimer."),
 )
 
 PROFESSIONAL = (

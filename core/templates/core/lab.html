@@ -80,7 +80,6 @@
         {% for turn in chat %}
           <p class="lab-user">{{ turn.question }}</p>
           {% for bubble in turn.bubbles %}<p class="lab-bot">{{ bubble }}</p>{% endfor %}
-          {% if turn.synthesis %}<p class="lab-synthesis">{{ turn.synthesis }}</p>{% endif %}
           {% if turn.verdict %}<p class="lab-verdict">Veredicto: {{ turn.verdict }}</p>{% endif %}
           {% if turn.trace %}
             <details class="lab-trace">
@@ -157,7 +156,6 @@
   .lab-chat .lab-user { background: #d9fdd3; margin-left: auto; }
   .lab-chat .lab-bot { background: #f1f5f9; }
   .lab-chat .lab-verdict { background: transparent; padding: 0; font-weight: 600; }
-  .lab-chat .lab-synthesis { background: #fff7ed; border-left: 3px solid #d97706; }
   .lab-fake { display: inline-flex; align-items: center; gap: .4rem; margin-right: .8rem; }
   .lab-trace { margin: .4rem 0 1rem; }
   .lab-trace summary { cursor: pointer; font-weight: 600; }

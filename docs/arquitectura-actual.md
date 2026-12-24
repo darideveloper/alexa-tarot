@@ -245,9 +245,9 @@ flowchart LR
 | Imágenes | `static/cards/<baraja>/<slug>.webp`, 78 cartas Lequart 1890 y 78 RWS 1909 de dominio público; invertida por CSS |
 | Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones (binario con veredicto y lean), voces, tiempo y `reading.examples.marsella` / `reading.examples.rws` (3 lecturas buenas + 2 anti cada uno). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja; `reading.read` recibe los hechos del cliente, sanea el historial y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
 | Modelo | El laboratorio exige agente y pasa `Agent.model` (Haiku por defecto); `chat` cae a `settings.LLM_MODEL` si no hay agente activo |
-| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto con su etiqueta legible en sí/no; la síntesis no binaria se muestra destacada tras las burbujas |
+| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto con su etiqueta legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
-| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `deck`, `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`, `synthesis`; `conversation=NULL`; `delivered_at=NULL` |
+| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `deck`, `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
 | Rastro | `reading.read(trace=...)` expone mensajes exactos, modelo, latencia y respuesta cruda en el panel de detalles |
 | Sin coste | Completion simulada: no llama a OpenRouter y **no guarda** `Reading` |
 | Binario | ✅ Campo `veredicto` en el JSON (solo `si`, `no_por_ahora`, `todavia_no`) + `lean` de la carta en el prompt; la duda se dice desde las cartas, sin fórmula. La variante orgánica se probó en el laboratorio en diciembre de 2026 y se retiró (sin toggle A/B) |
@@ -478,7 +478,7 @@ sequenceDiagram
         OR-->>L: texto
         L-->>R: texto
         R->>R: limpia fences, parsea JSON, repara o degrada
-        R-->>CLI: burbujas + síntesis (no binario)
+        R-->>CLI: burbujas
         CLI-->>O: imprime burbujas
     end
     Note over CLI,R: nada de esto escribe en Postgres
@@ -491,8 +491,8 @@ sequenceDiagram
 | Contexto | Prompt de sistema + los ejemplos de la baraja (`reading.examples.<baraja>`) + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado, con la acción de ejemplo del mazo recortada; el `lean` viaja solo en el binario) |
 | Catálogo | `build_messages` recibe el catálogo ya cargado y lo exige si hay cartas; `lab._read` y `chat` hacen un solo `deck.load(deck)` por sesión, con la baraja del agente |
 | Voz | "La otra persona" en tercera persona; "Hacia dónde va" como hacia dónde sigue la situación, no destino, sin la frase «si nada cambia» ni la palabra «tendencia» |
-| Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 con campo veredicto (`si`/`no_por_ahora`/`todavia_no`, sin «depende de ti») y el `lean` de la carta como punto de partida, narrative 350–450/5–6); el bloque de tiempo usa solo su instrucción (tres burbujas, una por posición; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra; las lecturas no binarias cierran con una segunda llamada de síntesis que responde la pregunta del cliente y se guarda en `Reading.synthesis`, fuera del guard |
-| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas («tendencia» en cualquier forma, «se inclina a un sí/no»), largo, límites, terceros, género de la carta, género asumido sin antecedente en la pregunta y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
+| Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 con campo veredicto (`si`/`no_por_ahora`/`todavia_no`, sin «depende de ti») y el `lean` de la carta como punto de partida, narrative 350–450/5–6); el bloque de tiempo usa solo su instrucción (tres burbujas, una por posición; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra |
+| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas («tendencia» en cualquier forma, «se inclina a un sí/no», descargos «solo leo cartas»/«no es consejo»), largo, límites, terceros, género de la carta, género asumido sin antecedente en la pregunta y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
 | Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
 | Testabilidad | `reading.read` recibe `complete` inyectado; la suite usa `--fake` y nunca toca la red |
