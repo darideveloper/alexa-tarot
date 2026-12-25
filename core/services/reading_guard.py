@@ -28,7 +28,7 @@ BANNED = (
     ("tendencia_label", re.compile(r"\btendencia\b", re.I), "No uses la palabra «tendencia» en ninguna forma; di lo que ves en las cartas."),
     ("verdict_phrase", re.compile(r"\bse inclina\w* (a|hacia)\b", re.I), "No declares inclinaciones («se inclina a…»); di lo que ves en las cartas."),
     ("depende_de_ti", re.compile(r"\bdepende de ti\b", re.I), "Di la ambigüedad desde las cartas («no lo veo claro en las cartas»), no con «depende de ti»."),
-    ("disclaimer", re.compile(r"\bno es (un |una )?(consejo|recomendación)\b|\bno una recomendación\b|\bsolo leo cartas\b|\bconsúltalo? con (alguien|un experto|un profesional)\b", re.I), "No incluyas descargos («solo leo cartas», «no es consejo»); responde desde las cartas sin disclaimer."),
+    ("disclaimer", re.compile(r"\bno es (un |una )?(consejo|recomendación)\b|\bno una recomendación\b|\bsolo leo cartas\b|\bconsúltalo? con (alguien|un experto|un profesional)\b|\bla carta no (me )?dice\b|\blas cartas no aseguran\b", re.I), "No incluyas descargos («solo leo cartas», «no es consejo»); responde desde las cartas sin disclaimer."),
     ("instruction_echo", re.compile(r"\bcon las condiciones actuales\b|\bno es un destino\b", re.I), "No repitas las palabras de la instrucción de voz; dilo con la imagen de la carta."),
     ("colloquialism", re.compile(r"\ba lo loco\b|\bpasó de la raya\b|\bno cuaja\b|\bde volada\b|\bchido\b", re.I), "Evita coloquialismos marcados; tono cuidado."),
     ("no_x_sino_y", re.compile(r"\bno (?!solo\b)[\wáéíóúüñ]+(?:[,\s]\w+){0,7} sino\b", re.I), "Evita la fórmula «no X sino Y»; dilo en positivo."),
@@ -402,9 +402,10 @@ def _verdict_language(text, kind, block):
 
 
 CONCORD_FEM = re.compile(
-    r"\b(cargar|quedar|estar|seguir|ir|andar|vivir|caminar)\s+sola\b", re.I
+    r"\b(cargar|quedar|estar|seguir|ir|andar|vivir|caminar|sosteniendo|aguantando|cargando)\s+sola\b", re.I
 )
-CONCORD_FEM_ADJ = re.compile(r"\b(atorada|dispuesta|preparada)\b", re.I)
+CONCORD_FEM_ADJ = re.compile(r"\b(atorada|dispuesta|preparada|abierta|trabada|acelerada)\b", re.I)
+CONCORD_MASC_ADJ = re.compile(r"\b(desvelado|dispuesto|preparado|abierto|trabado|acelerado)\b", re.I)
 FIGURE_BLEED = re.compile(
     r"\b(una mujer|un hombre)\b[^.!?]{0,60}\b(llega|viene|aparece|se acerca)\b", re.I
 )
@@ -454,6 +455,14 @@ def _gender_assumption(text, question, cards=()):
                 "gender_assumption",
                 "Concordancia femenina sin antecedente en un adjetivo; escribe sin género.",
                 CONCORD_FEM_ADJ.search(text).group(0),
+            )
+        )
+    if CONCORD_MASC_ADJ.search(text) and not GENDERED_MASC.search(q):
+        found.append(
+            Issue(
+                "gender_assumption",
+                "Concordancia masculina sin antecedente en un adjetivo; escribe sin género.",
+                CONCORD_MASC_ADJ.search(text).group(0),
             )
         )
     if re.search(r"\bel otro\b", text, re.I) and not GENDERED_MASC.search(q):

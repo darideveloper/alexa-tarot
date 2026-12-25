@@ -285,6 +285,23 @@ class ReadingGuardTests(TestCase):
         )
         self.assertIn("session_repeat", codes(found))
 
+    def test_disclaimer_carta_no_dice_is_flagged(self):
+        found = reading_guard.check(
+            ["La carta no me dice qué tan firme es esa prisa, solo que está presente."],
+            [CARD],
+            "questions",
+        )
+        self.assertIn("disclaimer", codes(found))
+
+    def test_atorada_without_antecedent_is_flagged(self):
+        found = reading_guard.check(
+            ["Si esperar sería paciencia o quedarte atorada en lo mismo."],
+            [CARD],
+            "narrative",
+            question="¿Debería esperar a que mi pareja cambie?",
+        )
+        self.assertIn("gender_assumption", codes(found))
+
     def test_ella_for_the_figure_is_not_flagged(self):
         found = reading_guard.check(
             ["La figura yace con las manos juntas y tres espadas sobre ella."],

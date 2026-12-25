@@ -95,7 +95,7 @@ PROMPT_RULES = {
     "reading.instructions.narrative": PromptRule(
         name="Instrucciones · Narrativa",
         kind="instruccion",
-        max_words=95,
+        max_words=125,
         required=("350-450", "5-6", "cada posición"),
     ),
     "reading.instructions.time": PromptRule(
@@ -157,9 +157,12 @@ DEFAULTS = {
         "en 5-6 burbujas, unas 75 por burbuja y sin markdown; si una posición da para "
         "más o para menos, no fuerces el largo. Cubre cada posición en orden, una por "
         "burbuja; abre cada una desde un elemento visible en palabras simples y "
-        "nombra cada carta una vez. La última muestra hacia dónde sigue la situación "
-        "con las condiciones actuales, sin destino ni tarea. Si la pregunta trae un "
-        "plazo (años, meses), nómbralo en la última posición."
+        "nombra cada carta una vez, y la última posición abre desde lo visible de su "
+        "carta y pesa lo que trajeron las demás para responder la pregunta "
+        "desde las cartas; si trae plazo, nómbralo ahí, sin re-nombrar cartas, "
+        "sin destino fijo ni tarea. Nombra el plazo tal cual y responde con el verbo "
+        "de la pregunta. La posición del consejo nombra una acción concreta que el "
+        "cliente puede hacer, no una descripción."
     ),
     "reading.instructions.time": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}: tres burbujas, una por '
@@ -176,10 +179,11 @@ DEFAULTS = {
         "la figura como sujeto."
     ),
     "reading.voice.toward": (
-        "La última posición muestra hacia dónde sigue la situación si hoy sigue "
-        "igual; no uses las palabras de esta instrucción («con las condiciones "
-        "actuales», «no es un destino»): dilo con la imagen de la carta y, si la "
-        "pregunta trae plazo, nómbralo ahí."
+        "La última posición abre desde lo visible de su carta y de ahí pesa lo que "
+        "trajeron las demás, sin re-nombrar cartas; responde hacia dónde sigue la "
+        "situación, nunca como destino fijo. No repitas las palabras de esta "
+        "instrucción: dilo con la imagen de la carta y, si la pregunta trae plazo, "
+        "nómbralo ahí."
     ),
     "reading.examples.marsella": (
         "Ejemplo bueno 1 (sí/no): Sobre empezar ese proyecto, en El Sol veo dos niños "

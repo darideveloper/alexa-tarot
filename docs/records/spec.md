@@ -1,6 +1,6 @@
 # Spec — lexa-tarot (working plan)
 
-Updated: 2026-12-19
+Updated: 2026-12-25
 
 This file is the order of work. It supersedes the phase order in
 `docs/plan-arquitectura.md` section 21; the rest of that document (catalog, data model,
@@ -201,6 +201,19 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   admin, docs vivas e infra (carpeta, remoto, base, host y proyecto Odoo). Las migraciones ya
   aplicadas y el historial de versiones de prompts conservan el nombre viejo como registro.
   La agente es Lexa (slug `lexa`); la migración 0033 renombró los prompts vivos y el historial conserva el nombre anterior.
+
+## Decisions taken on 2026-12-25
+
+- Lectura de amor premium por integración: la última posición de la instrucción
+  narrativa y la voz «Hacia dónde va» abren desde lo visible de su carta y ponderan
+  lo que trajeron las demás posiciones, sin re-nombrar cartas, respondiendo la
+  pregunta con su plazo si lo trae; el anti-eco de la voz va sin citar las frases
+  prohibidas («con las condiciones actuales», «no es un destino»), que el modelo
+  repetía. Un lote de 10 lecturas de amor, con la base del laboratorio sincronizada
+  desde `core/fixtures/prompts.json`, se repuntuó con GLM-5.3 (rúbrica de 5
+  criterios × 5): 17,2/25 de promedio, sobre la meta de ≥16/25; la integración fue
+  el criterio más bajo (2–4). La meta se alcanza y la síntesis solo-amor no se
+  restaura: sigue retirada por la repetición medida en las pasadas anteriores.
 
 ## Rules every card inherits
 
