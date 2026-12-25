@@ -14,11 +14,12 @@ CARD = {
 }
 
 CLEAN = [
-    "Veo en La Luna que el dinero está tenso y que hoy no tienes el número completo. "
-    "A mí me suena a que la deuda te pesa más cuando no la miras.",
+    "Veo en La Luna un cangrejo que sale del agua bajo la luna con rostro y que el dinero "
+    "está tenso, sin el número completo a la vista. A mí me suena a que la deuda te pesa "
+    "más cuando no la miras.",
     "Antes de firmar, hoy mismo, siéntate con calma con tu estado de cuenta y escribe sin "
     "juzgarte cuánto debes, cuánto entra y cuánto sale.",
-    "Con ese número en la mano, la conversación cambia. Si quieres, después lo revisamos juntos.",
+    "Con ese número en la mano, la conversación cambia. Si quieres, después lo revisamos juntos. No por ahora.",
 ]
 
 

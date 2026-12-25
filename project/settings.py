@@ -1,4 +1,4 @@
-"""Django settings for alexa-tarot.
+"""Django settings for lexa-tarot.
 
 Template: docs/django-project-setup.md (Spanish admin variant).
 """
@@ -189,8 +189,8 @@ LLM_MODEL = os.getenv("LLM_MODEL", "anthropic/claude-haiku-5.5")
 # Explicit navigation: the dashboard is six models and one operator. Add a link
 # when a model is added; no template override to keep in sync with Unfold.
 UNFOLD = {
-    "SITE_TITLE": "Alexa Tarot — Dashboard",
-    "SITE_HEADER": "Alexa Tarot",
+    "SITE_TITLE": "Lexa Tarot — Dashboard",
+    "SITE_HEADER": "Lexa Tarot",
     "SITE_SUBHEADER": "Dashboard de operación",
     "SITE_URL": "/",
     "SITE_SYMBOL": "auto_awesome",

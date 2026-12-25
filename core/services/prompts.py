@@ -19,7 +19,7 @@ class PromptRule(NamedTuple):
 
 PROMPT_RULES = {
     "agent.persona": PromptRule(
-        name="Persona de Alexa",
+        name="Persona de Lexa",
         kind="persona",
         max_words=330,
         required=(

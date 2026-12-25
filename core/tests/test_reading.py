@@ -611,7 +611,7 @@ class ReadingPromptTests(DeckCatalogMixin, TestCase):
         complete.side_effect = [
             '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no tener que decidir. Después escribe."]}',
             '{"burbujas": ["Hay niebla y conviene mirar los datos antes de decidir. Hoy escribe una pregunta concreta."]}',
-            '{"veredicto": "no_por_ahora", "burbujas": ["Hay niebla en La Luna y conviene mirar los datos antes de decidir. A mí me suena a que el miedo está agrandando las sombras y te frena.", "Hoy mismo, siéntate con tu estado de cuenta y escribe cuánto debes, cuánto entra y cuánto sale. No decidas hasta tener esos números.", "Con el número en la mano, la conversación cambia y puedes elegir el siguiente paso con más calma. Esta semana, da solo ese paso."]}',
+            '{"veredicto": "no_por_ahora", "burbujas": ["Hay niebla en La Luna y conviene mirar los datos antes de decidir. A mí me suena a que el miedo está agrandando las sombras y te frena.", "Hoy mismo, siéntate con tu estado de cuenta y escribe cuánto debes, cuánto entra y cuánto sale. No decidas hasta tener esos números.", "Con el número en la mano, la conversación cambia y puedes elegir el siguiente paso con más calma. Esta semana, da solo ese paso. No por ahora."]}',
         ]
         got = self.read(
             "¿qué hago?",
@@ -652,7 +652,7 @@ class ReadingPromptTests(DeckCatalogMixin, TestCase):
             }
         }
         copy = '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no tener que decidir y hoy escribes lo que pesa en tu pecho."]}'
-        clean = '{"veredicto": "no_por_ahora", "burbujas": ["En La Luna veo dos animales que aúllan bajo la luna con cara y un cangrejo que sale del agua entre dos torres grises al fondo.", "Esto quiere decir que todavía no ves claro qué pesa más y la decisión queda en pausa, sin prisa por decidir hoy."]}'
+        clean = '{"veredicto": "todavia_no", "burbujas": ["En La Luna veo dos animales que aúllan frente a una luna con rostro y un cangrejo que asoma despacio del agua entre torres grises.", "Esto quiere decir que todavía no ves claro qué pesa más y la decisión queda en pausa, sin prisa por decidir hoy."]}'
         complete.side_effect = [copy, copy, copy, clean]
         got = self.read(
             "¿qué hago?",
@@ -663,7 +663,7 @@ class ReadingPromptTests(DeckCatalogMixin, TestCase):
         )
         self.assertEqual(complete.call_count, 4)
         self.assertIn("aúllan", got.bubbles[0])
-        self.assertEqual(got.verdict, "no_por_ahora")
+        self.assertEqual(got.verdict, "todavia_no")
 
     @patch("core.management.commands.chat.reading.read")
     def test_chat_uses_the_agent_prompt_and_model(self, read):

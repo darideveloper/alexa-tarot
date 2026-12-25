@@ -1,4 +1,4 @@
-# Spec — alexa-tarot (working plan)
+# Spec — lexa-tarot (working plan)
 
 Updated: 2026-12-19
 
@@ -60,7 +60,7 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   for "La otra persona" and treats the lean as favorable to the outcome the client wants (ADR 0002,
   0003).
 - `Mazo > Laboratorio` draws, chats and saves `Reading` rows with `conversation=NULL`; the agent is
-  Alexa, seeded by `seed_agent`, and card previews and `Mazo > Posiciones` are read-only views
+  Lexa, seeded by `seed_agent`, and card previews and `Mazo > Posiciones` are read-only views
   (ADR 0006).
 - Consulta and larga read a no-question time block (past/present/future) before the questions and
   one card per question: 6 and 8 cards (ADR 0007).
@@ -70,7 +70,7 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 
 ## Decisions taken on 2026-12-07
 
-- Alexa: persona de seis secciones, voz anclada a las cartas, límites de salud/legal/ilegal/terceros/
+- Lexa: persona de seis secciones, voz anclada a las cartas, límites de salud/legal/ilegal/terceros/
   crisis y divulgación `none` con negación explícita; `core/fixtures/dev.json` es la fuente de los
   prompts y `seed_agent` no sobrescribe un agente existente.
 
@@ -146,7 +146,7 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - Los ejemplos de voz se parten por baraja: `reading.examples.marsella` y `reading.examples.rws`.
   `reading.system_prompt(agent)` busca el de la baraja del agente. La persona pierde «leía con un
   Marsella viejo» para no contradecir la baraja elegida.
-- Alexa queda en `rws` (fixture y migración 0027). El laboratorio elige **agente** y la baraja sale
+- Lexa queda en `rws` (fixture y migración 0027). El laboratorio elige **agente** y la baraja sale
   de él; `manage.py chat|draw|deck` aceptan `--deck` y, sin él, usan la baraja del agente.
 - Imágenes: `static/cards/marsella/` y `static/cards/rws/`, cada una con su `SOURCES.md`; RWS se
   redimensiona a 360 px sin recortar el borde del escaneo. La ruta se construye solo con
@@ -194,6 +194,14 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   género por concordancia y por figura del naipe, repetición contra el historial y copia del mazo
   desde 6 palabras.
 
+## Decisions taken on 2026-12-21
+
+- La agente y el proyecto pasan de Alexa a Lexa en todas sus variantes (`lexa`, `Lexa Tarot`,
+  `lexa-tarot`, `lexa_tarot`): seed, fixtures y prompts vivos (migración 0033, reversible), marca del
+  admin, docs vivas e infra (carpeta, remoto, base, host y proyecto Odoo). Las migraciones ya
+  aplicadas y el historial de versiones de prompts conservan el nombre viejo como registro.
+  La agente es Lexa (slug `lexa`); la migración 0033 renombró los prompts vivos y el historial conserva el nombre anterior.
+
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction
@@ -218,6 +226,6 @@ instrucción de preguntas y la propia, y el guard acepta 90–220/3. Alinear el 
 
 ## Board
 
-Odoo project `alexa-tarot`. Stages: Backlog, Sprint Backlog, Sprint in Progress,
+Odoo project `lexa-tarot`. Stages: Backlog, Sprint Backlog, Sprint in Progress,
 Sprint Complete. Each card carries the frozen line `daridev: card/<slug>`, the tags
 `django`, `ai` and `agent`, and one subtask per step.

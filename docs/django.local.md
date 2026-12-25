@@ -8,7 +8,7 @@ type: local-notes
 status: active
 ---
 
-# Django docs — alexa-tarot (project decisions)
+# Django docs — lexa-tarot (project decisions)
 
 Vendored set installed on 2026-12-06 from `agent-docs` (base + every layer), so all relative links
 resolve. Vendored `django-*.md` files are read-only: project decisions live here.

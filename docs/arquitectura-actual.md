@@ -1,4 +1,4 @@
-# Arquitectura actual de alexa-tarot
+# Arquitectura actual de lexa-tarot
 
 Estado: código de `core/` con dos barajas (`marsella` y `rws`), 2026-12-19: el mazo vive en la
 base, el agente elige su baraja, el laboratorio lee con ella y las 78 cartas RWS están escritas.
@@ -594,7 +594,7 @@ flowchart LR
 | Administrar mazo y tiradas | ✅ #16493 (`DeckCard`, `Spread`, `SpreadPosition`) |
 | Posiciones en el sidebar | ✅ #16537 lista de lectura; el inline edita |
 | Previews de las cartas | ✅ #16537 en `DeckCard` y `Reading`; layout en `Spread` |
-| Agente Alexa | ⚠️ #16412 `seed_agent` crea nombre/slug desde el fixture; todos los prompts viven en `Prompt` y el `Agent` queda como respaldo |
+| Agente Lexa | ⚠️ #16412 `seed_agent` crea nombre/slug desde el fixture; todos los prompts viven en `Prompt` y el `Agent` queda como respaldo |
 | Asignar tirada y validar preguntas | ✅ `Product.spread` + `Product.clean()` |
 
 Además, el admin es la única puerta de la operadora: no hay endpoints para que n8n consulte
@@ -620,7 +620,7 @@ ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsAp
 | admin → Postgres | ORM | ✅ |
 | admin → posiciones | `SpreadPositionAdmin` de lectura; enlace a la tirada | ✅ #16537 |
 | admin → previews | `static/cards/<baraja>/` en `DeckCard` y `Reading` | ✅ #16537 |
-| admin → agente | `seed_agent` crea Alexa y sus prompts solo si no existe | ✅ #16412 |
+| admin → agente | `seed_agent` crea Lexa y sus prompts solo si no existe | ✅ #16412 |
 | admin → laboratorio | `/admin/core/spread/lab/` con `admin_view` | ✅ #16537 |
 | laboratorio → mazo y tiradas | `deck.draw_spread` sobre `DeckCard` / `Spread` | ✅ #16537 |
 | laboratorio → motor / OpenRouter | `reading.read` + `llm.complete` con `Agent.model` | ✅ #16537 |
@@ -929,7 +929,7 @@ tráfico de navegador. OpenRouter lo llaman `manage.py chat` y el laboratorio de
 cartas y las cinco tiradas; 0012 completa el texto de la otra persona; 0013 hace opcional
 `Reading.conversation` y añade `Reading.spread`; 0019–0023 completan y corrigen las descripciones
 visuales; 0021 fija Haiku como modelo por defecto; 0024 crea `Deck` y añade las claves de baraja,
-0025 las rellena, 0026 siembra las 78 cartas RWS y 0027 pone a Alexa en `rws`. `data/deck.json`,
+0025 las rellena, 0026 siembra las 78 cartas RWS y 0027 pone a Lexa en `rws`; 0033 renombra la agente y los prompts vivos de Alexa a Lexa. `data/deck.json`,
 `data/deck-rws.json` y `static/cards/<deck>/*.webp` viajan en
 la imagen y `collectstatic` sirve las imágenes; `seed_deck` nunca corre en deploy y `check_deck` se
 puede llamar a mano o desde CI (todavía no está en `start.sh`). El laboratorio es una vista del admin:

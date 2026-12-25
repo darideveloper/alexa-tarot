@@ -21,7 +21,7 @@ class FixtureTests(TestCase):
         call_command("loaddata", "dev", verbosity=0)
         agent = Agent.objects.get()
         self.assertTrue(agent.active)
-        self.assertEqual(agent.slug, "alexa")
+        self.assertEqual(agent.slug, "lexa")
         self.assertTrue(agent.name.strip())
         self.assertTrue(agent.persona_prompt.strip())
         self.assertTrue(agent.reading_prompt.strip())

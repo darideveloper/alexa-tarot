@@ -144,7 +144,7 @@ class AdminTests(TestCase):
         html = self.client.get("/admin/").content.decode()
 
         for text in (
-            "Alexa Tarot — Dashboard",
+            "Lexa Tarot — Dashboard",
             "Dashboard de operación",
             "favicon.png",
             "css/style.css",
