@@ -43,3 +43,9 @@ Shipped: guard GLM por servicio (lenguaje de veredicto fuera del binario, inclin
 ## lexa-prompt-guard — 2026-12-25
 Shipped: test_prompt_pack_never_names_alexa (pack, reglas, defaults y seed sin «Alexa») y skip de la evidencia local ausente en checkouts frescos; suite 330 OK en worktree fresco, review pass (local — prod unproven, self-reviewed); merge 57866e1 pusheado a daridev.
 Decided: docs/decisions/0013-prompt-pack-lexa-guard.md
+
+## lecturas-amor — 2026-12-25
+Shipped: la última posición de amor pondera el conjunto (instrucción narrativa y voz «Hacia dónde va» con anti-eco sin citar); lote de 10 repuntuado GLM-5.3 17,2/25, meta alcanzada y síntesis no restaurada; suite 331 OK, review pass (local — prod unproven); commit 7101b96 en daridev.
+
+## articulo-cartas — 2026-12-25
+Shipped: las cartas se nombran con su artículo (cláusula «con su artículo» en el prompt de lectura, tope 340, y marca del guard con reparación automática); suite 332 OK, comprobado por el dueño en el laboratorio con lectura de amor nueva; evidencia temp p4; commit d94239e en daridev.
