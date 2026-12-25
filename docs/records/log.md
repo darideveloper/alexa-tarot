@@ -39,3 +39,7 @@ Follow-up: #16503, #16524, reading-eval
 
 ## lecturas-calidad — 2026-12-25
 Shipped: guard GLM por servicio (lenguaje de veredicto fuera del binario, inclinaciones, «depende de ti», descargos, eco, coloquialismos, repetición contra el historial, género asumido) y fidelidad visual heurística con la imagen real de la carta al generador; etiquetas limpias sin «derecha» ni «Tendencia», ejemplos, voces y glosas RWS limpios; repuntuación GLM-5.3 3,8/5, suite 329 tests verde, review pass (local — prod unproven, self-reviewed).
+
+## lexa-prompt-guard — 2026-12-25
+Shipped: test_prompt_pack_never_names_alexa (pack, reglas, defaults y seed sin «Alexa») y skip de la evidencia local ausente en checkouts frescos; suite 330 OK en worktree fresco, review pass (local — prod unproven, self-reviewed); merge 57866e1 pusheado a daridev.
+Decided: docs/decisions/0013-prompt-pack-lexa-guard.md
