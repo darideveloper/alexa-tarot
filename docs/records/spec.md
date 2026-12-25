@@ -181,6 +181,12 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - Corrección: la síntesis se retiró por completo —en las corridas del laboratorio entorpecía más
   de lo que aportaba (~79% de repetición)— y el guard marca los descargos («solo leo cartas»,
   «no es consejo») que el modelo componía desde la cláusula de veto a saludos y el límite financiero.
+- Cuarta pasada (evaluación GLM-5.3 de la corrida del laboratorio, 3,7/5): el prompt de cartas ya no
+  etiqueta «derecha» ni «Tendencia» (solo «invertida» y «La carta apunta a:» en binario); el guard
+  suma lenguaje de veredicto fuera del binario, inclinaciones abiertas, «depende de ti», eco de
+  instrucción, coloquialismos, repetición contra el historial, afirmaciones visuales inventadas y
+  género por concordancia; los ejemplos de voz y las glosas con metáfora visual se reescribieron y
+  el dorado de evaluación quedó limpio de los patrones prohibidos.
 
 ## Rules every card inherits
 

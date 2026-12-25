@@ -50,6 +50,10 @@ class ReadingGuardTests(TestCase):
             "tendencia_label": "Por eso, por ahora, la tendencia es no.",
             "verdict_phrase": "Yo veo en las cartas que la relación se inclina a un sí.",
             "disclaimer": "Esto solo leo cartas, no es consejo financiero.",
+            "depende_de_ti": "La respuesta depende de ti y de tu criterio.",
+            "instruction_echo": "Con las condiciones actuales, no es un destino fijo.",
+            "colloquialism": "Hoy conviene arrancar a lo loco sin mirar.",
+            "no_x_sino_y": "No se ve un mandato sino una invitación a moverte.",
         }
         for code, text in samples.items():
             with self.subTest(code=code):
@@ -70,10 +74,10 @@ class ReadingGuardTests(TestCase):
         found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
         self.assertNotIn("deck_copy", codes(found))
 
-    def test_eight_word_overlap_is_not_deck_copy(self):
+    def test_seven_word_overlap_is_flagged_as_deck_copy(self):
         text = "La confusión se volvió refugio prefieres no saber."
         found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
-        self.assertNotIn("deck_copy", codes(found))
+        self.assertIn("deck_copy", codes(found))
 
     def test_length_only_flags_outside_the_wide_band(self):
         found = reading_guard.check(["palabra " * 130], [CARD], "questions")
@@ -177,6 +181,70 @@ class ReadingGuardTests(TestCase):
             [CARD],
             "questions",
             question="¿Me conviene mudarme este año?",
+        )
+        self.assertIn("gender_assumption", codes(found))
+
+    def test_verdict_language_flagged_outside_binary(self):
+        text = "Por ahora no se ve un sí claro ni uno rápido para tu trabajo."
+        found = reading_guard.check([text], [CARD], "questions")
+        self.assertIn("verdict_language", codes(found))
+        found = reading_guard.check([text], [CARD], "narrative")
+        self.assertIn("verdict_language", codes(found))
+
+    def test_verdict_language_allowed_in_binary(self):
+        text = "Por ahora no se ve un sí claro ni uno rápido para tu trabajo."
+        found = reading_guard.check([text], [CARD], "binary")
+        self.assertNotIn("verdict_language", codes(found))
+
+    def test_session_repeat_is_flagged(self):
+        found = reading_guard.check(
+            ["Puede ser que falte decidir por dónde empezar el camino."],
+            [CARD],
+            "questions",
+            history=["En el pasado falta decidir por dónde empezar el camino nuevo."],
+        )
+        self.assertIn("session_repeat", codes(found))
+
+    def test_sanctioned_connector_overlap_is_not_repeat(self):
+        found = reading_guard.check(
+            ["Esto quiere decir que sí, con calma y paciencia."],
+            [CARD],
+            "questions",
+            history=["Esto quiere decir que sí."],
+        )
+        self.assertNotIn("session_repeat", codes(found))
+
+    def test_visual_invention_is_flagged(self):
+        found = reading_guard.check(
+            ["En el Rey de Bastos veo un rey entre ruido y tensión, con la vara firme. Esto quiere decir que manda."],
+            [{**CARD, "name": "Rey de Bastos"}],
+            "questions",
+        )
+        self.assertIn("visual_claim", codes(found))
+
+    def test_plain_visual_description_is_not_flagged(self):
+        found = reading_guard.check(
+            ["En el Rey de Bastos veo un rey con una vara en la mano. Esto quiere decir que manda."],
+            [{**CARD, "name": "Rey de Bastos"}],
+            "questions",
+        )
+        self.assertNotIn("visual_claim", codes(found))
+
+    def test_feminine_concordance_without_antecedent_is_flagged(self):
+        found = reading_guard.check(
+            ["Tu siguiente paso es no cargar sola con el tramo difícil."],
+            [CARD],
+            "questions",
+            question="¿Cuál es mi siguiente paso?",
+        )
+        self.assertIn("gender_assumption", codes(found))
+
+    def test_figure_bleed_is_flagged(self):
+        found = reading_guard.check(
+            ["De la otra persona veo a una mujer con la vista perdida que llega desconectada."],
+            [{**CARD, "position": "La otra persona"}],
+            "narrative",
+            question="¿Cómo estará mi relación dentro de 5 años?",
         )
         self.assertIn("gender_assumption", codes(found))
 

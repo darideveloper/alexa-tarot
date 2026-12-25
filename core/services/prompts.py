@@ -45,7 +45,7 @@ PROMPT_RULES = {
     "agent.reading": PromptRule(
         name="Prompt de lectura",
         kind="reading",
-        max_words=275,
+        max_words=300,
         required=(
             "cercana",
             "sin markdown",
@@ -113,7 +113,7 @@ PROMPT_RULES = {
     "reading.voice.toward": PromptRule(
         name="Voz · Hacia dónde va",
         kind="voz",
-        max_words=40,
+        max_words=60,
         required=("destino",),
     ),
     "reading.examples.marsella": PromptRule(
@@ -169,12 +169,16 @@ DEFAULTS = {
     ),
     "reading.voice.other_person": (
         "La otra persona se describe en tercera persona: lo que la carta muestra "
-        "de cómo llega, nunca lo que siente, piensa, esconde o hará."
+        "de cómo llega, nunca lo que siente, piensa, esconde o hará. La figura "
+        "del naipe puede ser hombre o mujer; la persona, no: sin género dado, su "
+        "llegada va con «esa persona llega…» o «llega alguien que…», nunca tomando "
+        "la figura como sujeto."
     ),
     "reading.voice.toward": (
-        "La última posición muestra hacia dónde va la situación con las condiciones "
-        "actuales; no es un destino. Dilo desde las cartas, con tus palabras, sin "
-        "frases hechas."
+        "La última posición muestra hacia dónde sigue la situación si hoy sigue "
+        "igual; no uses las palabras de esta instrucción («con las condiciones "
+        "actuales», «no es un destino»): dilo con la imagen de la carta y, si la "
+        "pregunta trae plazo, nómbralo ahí."
     ),
     "reading.examples.marsella": (
         "Ejemplo bueno 1 (sí/no): Sobre empezar ese proyecto, en El Sol veo dos niños "
@@ -185,8 +189,8 @@ DEFAULTS = {
         "Ejemplo bueno 2 (consulta): En lo de tu trabajo, en La Luna veo dos animales "
         "que aúllan frente a una luna con cara y gotas de colores cayendo sobre el "
         "agua. Esto quiere decir que todavía no ves claro qué pesa más: el miedo "
-        "agranda las sombras y la decisión queda en pausa. En las cartas no se ve un "
-        "sí ni un no; se ve una duda que pide tiempo.\n\n"
+        "agranda las sombras y la decisión queda en pausa. Lo que se ve es una duda "
+        "que pide su tiempo.\n\n"
         "Ejemplo bueno 3 (amor): En el Seis de Bastos invertido veo bastos con flores y "
         "una figura que levanta algo sin terminar de sentirlo suyo. Esto quiere decir "
         "que hay un logro que por dentro no se siente tuyo. En la Sota de Bastos veo a "
@@ -211,7 +215,7 @@ DEFAULTS = {
         "aúllan bajo una luna con cara y un cangrejo que sale despacio del agua, con dos "
         "torres al fondo y un sendero que se pierde. Esto quiere decir que todavía no ves "
         "claro qué pesa más: el miedo agranda las sombras y la decisión queda en pausa. "
-        "En las cartas no se ve un sí ni un no; se ve una duda que pide tiempo.\n\n"
+        "Lo que se ve es una duda que pide su tiempo.\n\n"
         "Ejemplo bueno 3 (amor): En el Ocho de Copas veo a alguien de espaldas que deja "
         "ocho copas alineadas y camina hacia las montañas con un bastón, bajo una luna. "
         "Esto quiere decir que ya no busca más de lo mismo: el vaso está lleno y no "

@@ -44,6 +44,13 @@ RETRY_CODES = {
     "verdict_phrase",
     "gender_assumption",
     "disclaimer",
+    "verdict_language",
+    "depende_de_ti",
+    "instruction_echo",
+    "colloquialism",
+    "no_x_sino_y",
+    "session_repeat",
+    "visual_claim",
 }
 RETRY_ATTEMPTS = 3
 ACTION_START = re.compile(
@@ -240,7 +247,7 @@ def build_messages(
     positions = set()
     for card in cards:
         meaning = _meaning(catalog, card["id"])
-        orientation = "invertida" if card["reversed"] else "derecha"
+        orient_label = ", invertida" if card["reversed"] else ""
         if card["position"] == "La otra persona":
             field = "other_reversed_meaning" if card["reversed"] else "other_meaning"
         else:
@@ -258,9 +265,9 @@ def build_messages(
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
         visible = "" if compact else _visible_segment(meaning, card["reversed"])
-        suffix = f" Tendencia: {lean}." if kind == "binary" else ""
+        suffix = f" La carta apunta a: {lean}." if kind == "binary" else ""
         lines.append(
-            f"- {card['name']} ({card['position']}, {orientation}): {visible}{text}{suffix}"
+            f"- {card['name']} ({card['position']}{orient_label}): {visible}{text}{suffix}"
         )
     if time_block:
         lines += [
@@ -412,8 +419,15 @@ def read(
     result = _soften(_parse(text, kind))
     if complete is None and retry:
         block = "time" if time_block else None
+        prev_bubbles = [b for item in history for b in item["bubbles"]]
         issues = reading_guard.check(
-            result.bubbles, cards, kind, catalog, block=block, question=question
+            result.bubbles,
+            cards,
+            kind,
+            catalog,
+            block=block,
+            question=question,
+            history=prev_bubbles,
         )
         for _ in range(RETRY_ATTEMPTS):
             if not any(issue.code in RETRY_CODES for issue in issues):
@@ -447,6 +461,7 @@ def read(
                 catalog,
                 block=block,
                 question=question,
+                history=prev_bubbles,
             )
             if _rank(retry_issues, retry_result.bubbles, kind, block) < _rank(
                 issues, result.bubbles, kind, block

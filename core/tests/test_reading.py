@@ -98,6 +98,8 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "gender",
             "gender_assumption",
             "disclaimer",
+            "session_repeat",
+            "visual_claim",
         }
         self.assertTrue(banned <= reading.RETRY_CODES)
         self.assertTrue(structural <= reading.RETRY_CODES)
@@ -309,7 +311,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             complete=fake,
         )
         text = seen["text"]
-        self.assertIn("Tendencia: no", text)
+        self.assertIn("La carta apunta a: no", text)
         self.assertIn("punto de partida", text)
         self.assertNotIn("la tendencia", text.lower())
         self.assertIn("favorable", text)
@@ -332,7 +334,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         )
         text = seen["text"]
         self.assertIn('"veredicto"', text)
-        self.assertIn("Tendencia:", text)
+        self.assertIn("La carta apunta a:", text)
         self.assertNotIn("depende_de_ti", text)
         self.assertIn("no lo veo claro en las cartas", text)
         self.assertIn("70-100", text)
@@ -343,7 +345,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             messages = reading.build_messages(
                 "q", self.cards(), kind, prompt="P", catalog=self.marsella()
             )
-            self.assertNotIn("Tendencia:", messages[1]["content"], kind)
+            self.assertNotIn("La carta apunta a:", messages[1]["content"], kind)
 
     def test_time_block_uses_only_the_time_instructions(self):
         messages = reading.build_messages(

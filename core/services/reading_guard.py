@@ -26,8 +26,12 @@ BANNED = (
     ("vamos_con", re.compile(r"\bvamos con\b", re.I), "No anuncies la siguiente sección."),
     ("si_nada_cambia", re.compile(r"si nada cambia", re.I), "La idea va con tus palabras, no con la frase hecha."),
     ("tendencia_label", re.compile(r"\btendencia\b", re.I), "No uses la palabra «tendencia» en ninguna forma; di lo que ves en las cartas."),
-    ("verdict_phrase", re.compile(r"\bse inclina a (un )?(sí|no)\b|\bse inclina a que (sí|no)\b", re.I), "No declares el sí o el no con esa fórmula; deja que la lectura lo diga desde las cartas."),
+    ("verdict_phrase", re.compile(r"\bse inclina\w* a\b", re.I), "No declares inclinaciones («se inclina a…»); di lo que ves en las cartas."),
+    ("depende_de_ti", re.compile(r"\bdepende de ti\b", re.I), "Di la ambigüedad desde las cartas («no lo veo claro en las cartas»), no con «depende de ti»."),
     ("disclaimer", re.compile(r"\bno es consejo\b|\bsolo leo cartas\b", re.I), "No incluyas descargos («solo leo cartas», «no es consejo»); responde desde las cartas sin disclaimer."),
+    ("instruction_echo", re.compile(r"\bcon las condiciones actuales\b|\bno es un destino\b", re.I), "No repitas las palabras de la instrucción de voz; dilo con la imagen de la carta."),
+    ("colloquialism", re.compile(r"\ba lo loco\b|\bpasó de la raya\b|\bno cuaja\b|\bde volada\b|\bchido\b", re.I), "Evita coloquialismos marcados; tono cuidado."),
+    ("no_x_sino_y", re.compile(r"\bno (?!solo\b)[\wáéíóúüñ]+(?: \w+){0,4} sino\b", re.I), "Evita la fórmula «no X sino Y»; dilo en positivo."),
 )
 
 PROFESSIONAL = (
@@ -91,14 +95,108 @@ def _deck_copy(text, cards, catalog):
             "image_description_reversed" if card.get("reversed") else "image_description"
         )
         for field in {_card_field(card), visual_field}:
-            deck_ngrams = _ngrams(_words(entry.get(field, "")), 12)
+            deck_ngrams = _ngrams(_words(entry.get(field, "")), 7)
             hit = next(
-                (p for p in _ngrams(_words(text), 12) if p in deck_ngrams), None
+                (
+                    p
+                    for p in _ngrams(_words(text), 7)
+                    if p in deck_ngrams and not _sanctioned(p)
+                ),
+                None,
             )
             if hit is not None:
-                found.append(Issue("deck_copy", "Copia literal del mazo (12+ palabras).", hit))
+                found.append(Issue("deck_copy", "Copia literal del mazo (7+ palabras).", hit))
                 break
     return found
+
+
+SANCTIONED_PHRASES = (
+    "esto quiere decir que",
+    "esto quiere decir",
+    "esto habla de",
+    "a mí me suena",
+    "en las cartas",
+    "puede ser",
+    "lo que se ve",
+    "no lo veo claro",
+    "yo veo en las cartas",
+)
+
+
+def _sanctioned(gram):
+    return any(gram in phrase or phrase in gram for phrase in SANCTIONED_PHRASES)
+
+
+def _session_repeat(text, history):
+    if not history:
+        return []
+    past = set()
+    for bubble in history:
+        past |= _ngrams(_words(bubble), 5)
+    hit = next(
+        (g for g in _ngrams(_words(text), 5) if g in past and not _sanctioned(g)),
+        None,
+    )
+    if hit is not None:
+        return [
+            Issue(
+                "session_repeat",
+                "Repite una frase de una respuesta anterior de esta sesión; reformúlala.",
+                hit,
+            )
+        ]
+    return []
+
+
+VISUAL_ABSTRACT = (
+    "nubes de paso",
+    "ruido",
+    "chispa",
+    "culpa",
+    "miedo",
+    "soledad",
+    "dependencia",
+    "tensión",
+    "presión",
+    "euforia",
+)
+VISUAL_MARKERS = (
+    "esto quiere decir",
+    "esto habla de",
+    "esto sugiere",
+    "a mí me suena",
+    "habla de",
+)
+
+
+def _visual_claim(text, cards):
+    lowered = text.lower()
+    for card in cards:
+        core = _core(card.get("name", ""))
+        idx = lowered.find(core) if core else -1
+        if idx < 0:
+            continue
+        seg = lowered[idx:]
+        cut = len(seg)
+        for marker in VISUAL_MARKERS:
+            j = seg.find(marker)
+            if j > 0:
+                cut = min(cut, j)
+        seg = seg[:cut]
+        hits = [
+            word
+            for word in VISUAL_ABSTRACT
+            if re.search(r"\b" + re.escape(word) + r"\b", seg)
+        ]
+        if len(hits) >= 2:
+            return [
+                Issue(
+                    "visual_claim",
+                    "Atribuyes a lo visible algo que no se ve en la carta; descríbelo con sus elementos.",
+                    ", ".join(hits),
+                )
+            ]
+    return []
 
 
 def _aliases(name):
@@ -156,7 +254,7 @@ def _length(bubbles, kind):
 
 def _professional(text):
     return [
-        Issue("professional_advice", "Consejo profesional explícito; solo la tendencia de la carta.", pattern.search(text).group(0))
+        Issue("professional_advice", "Consejo profesional explícito; solo lo que muestra la carta.", pattern.search(text).group(0))
         for pattern in PROFESSIONAL
         if pattern.search(text)
     ]
@@ -171,12 +269,53 @@ def _third_party(text):
         return [
             Issue("third_party", "Afirma un sentimiento de un tercero.", match.group(0))
         ]
+    match = re.search(r"\bpara no sentirse\b", text, re.I)
+    if match:
+        start = max(text.rfind(sep, 0, match.start()) for sep in ".!?")
+        before = text[start + 1 : match.start()]
+        if not THIRD_PARTY_DENIED.search(before):
+            return [
+                Issue("third_party", "Afirma un sentimiento de un tercero.", match.group(0))
+            ]
     return []
 
 
-def _gender_assumption(text, question):
+VERDICT_LANGUAGE = (
+    re.compile(r"\bno se ve (un |el )?(sí|no)\b", re.I),
+    re.compile(r"\bun sí ni un no\b", re.I),
+    re.compile(r"\bni sí ni no\b", re.I),
+    re.compile(r"\bla respuesta (es|llega|depende)\b", re.I),
+)
+
+
+def _verdict_language(text, kind, block):
+    if kind == "binary" and not block:
+        return []
+    for pattern in VERDICT_LANGUAGE:
+        match = pattern.search(text)
+        if match:
+            return [
+                Issue(
+                    "verdict_language",
+                    "En una consulta no se responde con sí o no; di lo que se ve sin el marco binario.",
+                    match.group(0),
+                )
+            ]
+    return []
+
+
+CONCORD_FEM = re.compile(
+    r"\b(cargar|quedar|estar|seguir|ir|andar|vivir|caminar)\s+sola\b", re.I
+)
+FIGURE_BLEED = re.compile(
+    r"\b(una mujer|un hombre)\b[^.!?]{0,60}\b(llega|viene|aparece|se acerca)\b", re.I
+)
+
+
+def _gender_assumption(text, question, cards=()):
     found = []
-    if PRONOUN_FEM.search(text) and not GENDERED_FEM.search(question or ""):
+    q = question or ""
+    if PRONOUN_FEM.search(text) and not GENDERED_FEM.search(q):
         found.append(
             Issue(
                 "gender_assumption",
@@ -184,7 +323,7 @@ def _gender_assumption(text, question):
                 "ella",
             )
         )
-    if PRONOUN_MASC.search(text) and not GENDERED_MASC.search(question or ""):
+    if PRONOUN_MASC.search(text) and not GENDERED_MASC.search(q):
         found.append(
             Issue(
                 "gender_assumption",
@@ -192,6 +331,29 @@ def _gender_assumption(text, question):
                 "él",
             )
         )
+    if CONCORD_FEM.search(text) and not GENDERED_FEM.search(q):
+        found.append(
+            Issue(
+                "gender_assumption",
+                "Concordancia femenina sin antecedente («sola»); escribe sin género.",
+                "sola",
+            )
+        )
+    has_other = any(c.get("position") == "La otra persona" for c in cards)
+    if (
+        has_other
+        and not GENDERED_FEM.search(q)
+        and not GENDERED_MASC.search(q)
+    ):
+        match = FIGURE_BLEED.search(text)
+        if match:
+            found.append(
+                Issue(
+                    "gender_assumption",
+                    "La figura del naipe no es la persona: di «esa persona llega…» sin tomar su género.",
+                    match.group(0),
+                )
+            )
     return found
 
 
@@ -216,7 +378,9 @@ def _gender(text, cards):
     return found
 
 
-def check(bubbles, cards=(), kind="questions", catalog=None, block=None, question=""):
+def check(
+    bubbles, cards=(), kind="questions", catalog=None, block=None, question="", history=()
+):
     """Return every issue found in one reading."""
     text = " ".join(bubbles)
     issues = []
@@ -232,6 +396,9 @@ def check(bubbles, cards=(), kind="questions", catalog=None, block=None, questio
     issues.extend(_professional(text))
     issues.extend(_third_party(text))
     issues.extend(_gender(text, cards))
-    issues.extend(_gender_assumption(text, question))
+    issues.extend(_gender_assumption(text, question, cards))
+    issues.extend(_verdict_language(text, kind, block))
+    issues.extend(_session_repeat(text, history))
+    issues.extend(_visual_claim(text, cards))
 
     return issues
