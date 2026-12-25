@@ -504,15 +504,28 @@ def _gender(text, cards):
     lowered = text.lower()
     for card in cards:
         name = card.get("name", "")
-        if name.startswith("El "):
-            rest = name[3:]
-            wrong = (f"la {rest}", f"{name} invertida", f"{name} derecha")
-        elif name.startswith("La "):
-            rest = name[3:]
-            wrong = (f"el {rest}", f"{name} invertido", f"{name} derecho")
-        else:
+        if not name:
             continue
-        match = next((item for item in wrong if item.lower() in lowered), None)
+        first = name.split()[0]
+        if name.startswith(("El ", "La ", "Los ")):
+            article = first.lower()
+            core = name[len(first) + 1 :]
+        elif first in ("Sota", "Reina", "Junon"):
+            article = "la"
+            core = name
+        else:
+            article = "el"
+            core = name
+        wrong_article = {"el": "la", "la": "el"}.get(article)
+        wrong_suffix = {"el": "invertida", "la": "invertido", "los": "invertidas"}[article]
+        wrong_direction = "derecha" if article in ("el", "los") else "derecho"
+        patterns = []
+        if wrong_article:
+            patterns.append(f"{wrong_article} {core}")
+        if "(" not in name and re.search(rf"\ben {re.escape(core.lower())}\b", lowered):
+            patterns.append(f"en {core}")
+        patterns.extend([f"{core} {wrong_suffix}", f"{core} {wrong_direction}"])
+        match = next((p for p in patterns if p.lower() in lowered), None)
         if match is not None:
             found.append(
                 Issue("gender", "Concordancia de artículo o adjetivo de la carta.", match)

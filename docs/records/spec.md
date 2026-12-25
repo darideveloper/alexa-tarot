@@ -214,6 +214,10 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   criterios × 5): 17,2/25 de promedio, sobre la meta de ≥16/25; la integración fue
   el criterio más bajo (2–4). La meta se alcanza y la síntesis solo-amor no se
   restaura: sigue retirada por la repetición medida en las pasadas anteriores.
+- Artículo el/la al nombrar las cartas: el prompt de lectura lo ordena («con su
+  artículo», tope 340) y el guard marca el nombre pelón o el artículo contrario
+  con reparación automática; verificado en el laboratorio con una lectura de
+  amor nueva (seis artículos correctos).
 
 ## Rules every card inherits
 

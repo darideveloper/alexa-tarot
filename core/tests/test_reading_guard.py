@@ -151,6 +151,28 @@ class ReadingGuardTests(TestCase):
         issue = next(issue for issue in found if issue.code == "gender")
         self.assertIn("Ocho de Copas", issue.evidence)
 
+    def test_card_article_and_bare_name_are_flagged(self):
+        seven = {**CARD, "name": "Siete de Copas", "reversed": False}
+        bare = reading_guard.check(
+            ["En Siete de Copas veo siete copas flotando."],
+            [seven],
+            "questions",
+        )
+        self.assertIn("gender", codes(bare))
+        ace = {**CARD, "name": "As de Copas", "reversed": True}
+        wrong = reading_guard.check(
+            ["En la As de Copas invertido veo una copa al revés."],
+            [ace],
+            "questions",
+        )
+        self.assertIn("gender", codes(wrong))
+        right = reading_guard.check(
+            ["En el Siete de Copas veo siete copas flotando."],
+            [seven],
+            "questions",
+        )
+        self.assertNotIn("gender", codes(right))
+
     def test_tendencia_any_form_is_flagged(self):
         found = reading_guard.check(
             ["Lo que se mueve en tu tendencia es la duda de hoy."], [CARD], "questions"

@@ -45,7 +45,7 @@ PROMPT_RULES = {
     "agent.reading": PromptRule(
         name="Prompt de lectura",
         kind="reading",
-        max_words=320,
+        max_words=340,
         required=(
             "cercana",
             "sin markdown",
@@ -54,6 +54,7 @@ PROMPT_RULES = {
             "no lo veo claro",
             "nunca «yo sé»",
             "nombro la carta una vez",
+            "con su artículo",
             "No inventes hechos",
             "No repitas frases del mazo",
             "no anuncies",
