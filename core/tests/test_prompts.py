@@ -47,6 +47,24 @@ class PromptTests(TestCase):
         prompts.validate_prompt("agent.persona", fields["persona_prompt"])
         prompts.validate_prompt("agent.reading", fields["reading_prompt"])
 
+    def test_prompt_pack_never_names_alexa(self):
+        pack = json.loads(
+            Path("core/fixtures/prompts.json").read_text(encoding="utf-8")
+        )
+        texts = [row["name"] + row["text"] for row in pack]
+        texts += [rule.name for rule in prompts.PROMPT_RULES.values()]
+        texts += list(prompts.DEFAULTS.values())
+        fields = fixture_fields()
+        texts += [
+            fields["slug"],
+            fields["name"],
+            fields["persona_prompt"],
+            fields["reading_prompt"],
+        ]
+        for text in texts:
+            self.assertNotIn("alexa", text.lower())
+        self.assertEqual(fields["slug"], "lexa")
+
     def test_reading_prompt_has_the_new_contract(self):
         fields = fixture_fields()
         reading = fields["reading_prompt"]
