@@ -1,4 +1,4 @@
-# Arquitectura actual de alexa-tarot
+# Arquitectura actual de lexa-tarot
 
 Estado: código de `core/` con dos barajas (`marsella` y `rws`), 2026-12-19: el mazo vive en la
 base, el agente elige su baraja, el laboratorio lee con ella y las 78 cartas RWS están escritas.
@@ -104,7 +104,7 @@ flowchart TB
     subgraph L4["4 · Datos"]
         direction LR
         MD["🗃️ core/models/<br/>13 modelos por dominio"]
-        MG["🔁 migrations<br/>0001–0027"]
+        MG["🔁 migrations<br/>0001–0040"]
         JS["📄 data/deck.json · deck-rws.json<br/>solo seed"]
     end
 
@@ -245,14 +245,14 @@ flowchart LR
 | Imágenes | `static/cards/<baraja>/<slug>.webp`, 78 cartas Lequart 1890 y 78 RWS 1909 de dominio público; invertida por CSS |
 | Prompt | `Prompt` es la fuente en runtime para persona, lectura, instrucciones (binario con veredicto y lean), voces, tiempo y `reading.examples.marsella` / `reading.examples.rws` (3 lecturas buenas + 2 anti cada uno). `Agent.persona_prompt` / `reading_prompt` quedan como respaldo. El admin de **Agentes** es un atajo editable: lee y escribe el mismo `Prompt`; el historial vive en **Prompts**. `seed_agent` siembra desde el fixture, `PromptVersion` guarda cada cambio y `dump_prompts` / `sync_prompts` mueven el pack entre entornos. `reading_guard` marca la salida y `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja; `reading.read` recibe los hechos del cliente, sanea el historial y repara hasta tres veces con los issues concretos; una copia del mazo se regenera con palabras clave, y sanea «no es X, es Y» y el consejo profesional. |
 | Modelo | El laboratorio exige agente y pasa `Agent.model` (Haiku por defecto); `chat` cae a `settings.LLM_MODEL` si no hay agente activo |
-| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto con su etiqueta legible en sí/no; la síntesis no binaria se muestra destacada tras las burbujas |
+| Chat | Pregunta a la derecha, burbujas del LLM a la izquierda, veredicto con su etiqueta legible en sí/no |
 | Amor | Usa la **situación** como pregunta y las 6 posiciones narrativas |
-| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `deck`, `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`, `synthesis`; `conversation=NULL`; `delivered_at=NULL` |
+| Guardado | Una `Reading` por bloque: el tiempo (`question_index=0`) y cada pregunta: `deck`, `spread`, `question_index`, `question`, `cards`, `verdict`, `bubbles`; `conversation=NULL`; `delivered_at=NULL` |
 | Rastro | `reading.read(trace=...)` expone mensajes exactos, modelo, latencia y respuesta cruda en el panel de detalles |
 | Sin coste | Completion simulada: no llama a OpenRouter y **no guarda** `Reading` |
 | Binario | ✅ Campo `veredicto` en el JSON (solo `si`, `no_por_ahora`, `todavia_no`) + `lean` de la carta en el prompt; la duda se dice desde las cartas, sin fórmula. La variante orgánica se probó en el laboratorio en diciembre de 2026 y se retiró (sin toggle A/B) |
 
-**Las cinco tiradas que el laboratorio sabe correr:** Muestra (1 pregunta, 1 carta), Sí o no (3
+**Las cinco tiradas que el laboratorio sabe correr:** Una pregunta (1 pregunta, 1 carta), Sí o no (3
 preguntas, 3 cartas), Consulta (3 preguntas, 6 cartas: tiempo de 3 + 1 por pregunta), Consulta
 larga (5 preguntas, 8 cartas: tiempo de 3 + 1 por pregunta) y Lectura de amor (narrativa, 6 cartas).
 Consulta y larga leen primero el bloque de tiempo (pasado, presente, futuro) como lectura propia y
@@ -373,11 +373,15 @@ flowchart TB
   desea; una pregunta en negativo invierte la redacción, no el lean). En las lecturas no binarias
   no se imprimen: el modelo lee la carta sin inclinación precargada.
 - `other_meaning` / `other_reversed_meaning` describen en tercera persona cómo llega la otra
-  persona; la posición "La otra persona" lee solo esos campos (ADR 0003).
+  persona; la posición "La otra persona" lee solo esos campos (ADR 0003). Se reescribieron en
+  diciembre de 2026 con concordancia en «la otra persona» (nunca el género de la carta) y sin
+  pronombres él/ella; el guard caza el género asumido sin antecedente en la pregunta.
 - `image_description` / `image_description_reversed` describen lo que se ve en la imagen. El prompt
   las manda como «Lo visible» antes del significado y el guard vigila que la lectura no las copie.
   Las invertidas se escriben en el marco de la carta invertida (lo que quedaba arriba en la derecha
-  queda cerca del borde inferior, verificado contra `static/cards/rws/` en diciembre de 2026).
+  queda cerca del borde inferior, verificado contra `static/cards/rws/` en diciembre de 2026). Las
+  78 descripciones se auditaron imagen por imagen contra sus `.webp` el 23 de diciembre de 2026
+  (51 correcciones de elementos, colores y posiciones; el agente heredaba los errores del dato).
 - Contrato de texto, distinto por baraja: Marsella cierra cada significado con una acción concreta
   (15–50 palabras); RWS usa el significado clásico reescrito en diciembre de 2026 en tono neutro
   —sin coloquialismos marcados, sin fraseo propio de un solo dominio (amor/dinero) y sin cierres de
@@ -400,17 +404,19 @@ flowchart TB
   `image_description_reversed`, `other_meaning` / `other_reversed_meaning`, `lean` / `reversed_lean`,
   `active`. `clean()` exige mayor con número 0–21 sin palo/rango, menor con palo y rango sin número,
   textos no vacíos y leans del conjunto cerrado.
-- `Spread`: `slug`, `name`, `kind` (`questions` / `binary` / `narrative`), `is_sample` (índice único
-  parcial `one_sample_spread`: una sola muestra), `description`, `active`. Las tiradas son globales:
+- `Spread`: `slug`, `name`, `kind` (`questions` / `binary` / `narrative`), `description`, `active`.
+  Las tiradas son globales:
   las dos barajas usan las mismas cinco.
 - `SpreadPosition`: `order` (1..N, único por tirada), `label` y `question_index` (0 = sin pregunta:
   narrativa o bloque de tiempo; 1..N en preguntas). Las preguntas van de 1 a N sin huecos y el 0 va
-  antes de la pregunta 1; la muestra tiene exactamente una posición en el hueco 1. `Spread.clean()`
+  antes de la pregunta 1. `Spread.clean()`
   valida lo persistido y el formset del inline valida lo que se está escribiendo; una tirada activa
   sin posiciones se rechaza (solo se puede dejar vacía desactivándola).
 - `Product.spread` (FK `PROTECT`): `Product.clean()` exige tirada en productos activos,
-  `Product.kind == Spread.kind` y `questions == max(question_index)`. `cards_main` y `cards_other` ya
-  no existen.
+  `Product.kind == Spread.kind`, `questions == max(question_index)` y **precio terminado en 5**.
+  `cards_main` y `cards_other` ya no existen. `Product.description` guarda el texto con el que se
+  ofrece al cliente; lo siembra `seed_products` desde `PRODUCT_CATALOG`
+  (`core/services/products.py`: 45/125/195/295/395) y no se edita en el admin.
 - Admin: **Mazo > Barajas / Cartas / Tiradas**. `slug` congelado al cambiar (y `deck` en Cartas),
   borrado deshabilitado (se desactiva), acciones Desactivar/Reactivar, filtro por baraja en Cartas,
   inline de posiciones y sin simulador de tiradas.
@@ -419,7 +425,7 @@ flowchart TB
 
 | Tirada | `kind` | Preguntas | Cartas | Reparto |
 |---|---|---|---|---|
-| `muestra` | `questions` | 1 | 1 | 1 posición en el hueco 1 (es la muestra) |
+| `una-pregunta` | `questions` | 1 | 1 | 1 posición en el hueco 1 |
 | `sino` | `binary` | 3 | 3 | 1 carta por pregunta |
 | `consulta` | `questions` | 3 | 6 | 3 de tiempo (0) + 1 por pregunta |
 | `larga` | `questions` | 5 | 8 | 3 de tiempo (0) + 1 por pregunta |
@@ -431,8 +437,12 @@ flowchart TB
   hace las dos. Crea por slug lo que falte y reporta cuántas filas creó por baraja; `--force` es el
   reseteo deliberado (reescribe contenido, reactiva y reconstruye posiciones). Nunca se corre en
   deploy: 0010 y 0026 siembran una base nueva.
-- `manage.py check_deck [--deck <slug>]` valida coherencia de cartas, tiradas sin posiciones, muestra
-  única y productos activos sin tirada. Cuenta por baraja (78 es el invariante de cada una) y avisa,
+- `manage.py seed_products [--force]` siembra los 5 productos de Lexa desde `PRODUCT_CATALOG`
+  (crea lo que falte por slug, sin pisar ediciones del admin salvo con `--force`; nunca toca
+  `pay_link`). Nunca se corre en deploy: se corre a mano tras `seed_agent` y `seed_deck`.
+- `manage.py check_deck [--deck <slug>]` valida coherencia de cartas, tiradas sin posiciones y
+  productos activos sin tirada (su `full_clean()` también custodia el precio terminado en 5).
+  Cuenta por baraja (78 es el invariante de cada una) y avisa,
   sin fallar, si hay menos de 78 activas. `--audit` lista las imágenes y los rótulos.
 - `manage.py deck --deck <slug>`, `manage.py draw --deck <slug> --shape <tirada>` y
   `manage.py chat [--agent <slug>] [--deck <slug>]` leen la base; sin `--deck` usan la baraja del
@@ -474,7 +484,7 @@ sequenceDiagram
         OR-->>L: texto
         L-->>R: texto
         R->>R: limpia fences, parsea JSON, repara o degrada
-        R-->>CLI: burbujas + síntesis (no binario)
+        R-->>CLI: burbujas
         CLI-->>O: imprime burbujas
     end
     Note over CLI,R: nada de esto escribe en Postgres
@@ -484,11 +494,11 @@ sequenceDiagram
 
 | Pieza | Detalle |
 |---|---|
-| Contexto | Prompt de sistema + los ejemplos de la baraja (`reading.examples.<baraja>`) + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado, con la acción de ejemplo del mazo recortada; el `lean` viaja solo en el binario) |
+| Contexto | Prompt de sistema + los ejemplos de la baraja (`reading.examples.<baraja>`) + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado + la imagen real de la carta como parte multimodal —rotada 180° si invertida, desde `static/cards/<baraja>-inv/`—, con la acción de ejemplo del mazo recortada; el `lean` viaja solo en el binario) |
 | Catálogo | `build_messages` recibe el catálogo ya cargado y lo exige si hay cartas; `lab._read` y `chat` hacen un solo `deck.load(deck)` por sesión, con la baraja del agente |
-| Voz | "La otra persona" en tercera persona; "Hacia dónde va" como hacia dónde sigue la situación, no destino, sin la frase «si nada cambia» ni la palabra «tendencia» |
-| Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 con campo veredicto (`si`/`no_por_ahora`/`todavia_no`, sin «depende de ti») y el `lean` de la carta como punto de partida, narrative 350–450/5–6); el bloque de tiempo usa solo su instrucción (tres burbujas, una por posición; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra; las lecturas no binarias cierran con una segunda llamada de síntesis que responde la pregunta del cliente y se guarda en `Reading.synthesis`, fuera del guard |
-| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas («la tendencia», «se inclina a un sí/no»), largo, límites, terceros, género y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
+| Voz | "La otra persona" en tercera persona; "Hacia dónde va" abre desde lo visible de su carta, pondera lo que trajeron las demás posiciones sin re-nombrar cartas y responde hacia dónde sigue la situación, nunca como destino fijo, sin repetir las palabras de la instrucción y nombrando el plazo si la pregunta lo trae; sin la frase «si nada cambia» ni la palabra «tendencia» |
+| Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 con campo veredicto (`si`/`no_por_ahora`/`todavia_no`, sin «depende de ti») y el `lean` de la carta como punto de partida, narrative 350–450/5–6); el bloque de tiempo usa solo su instrucción (tres burbujas, una por posición; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra |
+| Guard y eval | `reading_guard` marca copia, fórmulas, etiquetas («tendencia» en cualquier forma, «se inclina a…», «depende de ti», descargos «solo leo cartas»/«no es consejo», lenguaje de veredicto en servicios no binarios, eco de la instrucción de voz, coloquialismos), largo, límites, terceros, artículo y género de la carta, género asumido sin antecedente en la pregunta (pronombres y concordancia), afirmaciones visuales sin base en la carta, repetición contra el historial de la sesión y cobertura; `reading.read` repara hasta 3 veces con los issues concretos, regenera con palabras clave si copia el mazo y sanea «no es X, es Y» y el consejo profesional; `reading_eval --deck <baraja>` corre el baseline/real con el fixture de esa baraja (`core/fixtures/reading_eval.<baraja>.json`) |
 | Robustez | Si el JSON falla: quita fences, intenta reparar corchetes, extrae strings de `burbujas`, y si nada funciona parte el texto por párrafos |
 | Transporte | Timeout 30 s, tope 1200 tokens, 3 intentos con backoff, `reasoning` apagado en los tres contratos |
 | Testabilidad | `reading.read` recibe `complete` inyectado; la suite usa `--fake` y nunca toca la red |
@@ -590,7 +600,7 @@ flowchart LR
 | Administrar mazo y tiradas | ✅ #16493 (`DeckCard`, `Spread`, `SpreadPosition`) |
 | Posiciones en el sidebar | ✅ #16537 lista de lectura; el inline edita |
 | Previews de las cartas | ✅ #16537 en `DeckCard` y `Reading`; layout en `Spread` |
-| Agente Alexa | ⚠️ #16412 `seed_agent` crea nombre/slug desde el fixture; todos los prompts viven en `Prompt` y el `Agent` queda como respaldo |
+| Agente Lexa | ⚠️ #16412 `seed_agent` crea nombre/slug desde el fixture; todos los prompts viven en `Prompt` y el `Agent` queda como respaldo |
 | Asignar tirada y validar preguntas | ✅ `Product.spread` + `Product.clean()` |
 
 Además, el admin es la única puerta de la operadora: no hay endpoints para que n8n consulte
@@ -616,7 +626,7 @@ ejecuta el motor y guarda lecturas, pero no mueve estados ni entrega por WhatsAp
 | admin → Postgres | ORM | ✅ |
 | admin → posiciones | `SpreadPositionAdmin` de lectura; enlace a la tirada | ✅ #16537 |
 | admin → previews | `static/cards/<baraja>/` en `DeckCard` y `Reading` | ✅ #16537 |
-| admin → agente | `seed_agent` crea Alexa y sus prompts solo si no existe | ✅ #16412 |
+| admin → agente | `seed_agent` crea Lexa y sus prompts solo si no existe | ✅ #16412 |
 | admin → laboratorio | `/admin/core/spread/lab/` con `admin_view` | ✅ #16537 |
 | laboratorio → mazo y tiradas | `deck.draw_spread` sobre `DeckCard` / `Spread` | ✅ #16537 |
 | laboratorio → motor / OpenRouter | `reading.read` + `llm.complete` con `Agent.model` | ✅ #16537 |
@@ -736,7 +746,6 @@ erDiagram
         string name
         text description
         string kind
-        bool is_sample
         bool active
     }
 
@@ -757,6 +766,7 @@ erDiagram
         string kind
         int questions
         decimal price
+        text description
         string pay_link
         json intake
         bool active
@@ -775,7 +785,6 @@ erDiagram
         datetime last_inbound_at
         bool human_mode
         bool needs_review
-        datetime sample_used_at
         int questions_total
         int questions_used
         datetime session_expires_at
@@ -832,7 +841,7 @@ erDiagram
 | `DeckCard` | — | — | crear/editar/desactivar (sin borrar) | `seed_deck` y las migraciones 0010 y 0026 crean |
 | `Spread` | — | — | crear/editar/desactivar (sin borrar) | `seed_deck` y la migración 0010 crean |
 | `SpreadPosition` | — | — | inline de la tirada | `seed_deck` y la migración 0010 crean |
-| `Product` | — | — | crear/editar (con tirada) | — |
+| `Product` | — | — | crear/editar (con tirada) | `seed_products` crea el catálogo inicial |
 | `Conversation` | crear + `last_inbound_at` + `needs_review` | — | editar | — |
 | `Message` | entrante | saliente | solo lectura | — |
 | `Reading` | — | — | laboratorio crea; WhatsApp no | — |
@@ -841,7 +850,7 @@ erDiagram
 Las restricciones que sostienen el diseño: `Message.wa_id` único, `Conversation` único por
 `(agent, phone)`, `Product` único por `(agent, slug)`, `Deck.slug` único, `DeckCard` único por
 `(deck, slug)`, `Spread.slug` único,
-`(spread, order)` único, el índice parcial `one_sample_spread` (una sola muestra) y el índice parcial
+`(spread, order)` único y el índice parcial
 `one_pending_per_kind` sobre `Job`. `Product.spread` es `PROTECT`: borrar una tirada usada exige
 desasignarla primero (en la práctica, se desactiva). `Reading.conversation` es opcional para las
 lecturas del laboratorio y `Reading.spread` es `SET_NULL`: una lectura sobrevive a que se borre la
@@ -877,7 +886,6 @@ stateDiagram-v2
 | `state` | solo `nuevo` al crear | Ninguno; es una máquina de estados declarada |
 | `human_mode` | admin | El worker descarta el job |
 | `needs_review` | webhook al pasar 30/h | Ninguno automático; se ve en el admin |
-| `sample_used_at` | nunca | La regla "muestra una vez" no se aplica |
 | `paid_at` | nunca | No hay flujo de pago |
 | `questions_total` / `questions_used` | nunca | No hay bucle de preguntas |
 | `session_expires_at` | nunca | No hay cierre a 24 h |
@@ -925,7 +933,7 @@ tráfico de navegador. OpenRouter lo llaman `manage.py chat` y el laboratorio de
 cartas y las cinco tiradas; 0012 completa el texto de la otra persona; 0013 hace opcional
 `Reading.conversation` y añade `Reading.spread`; 0019–0023 completan y corrigen las descripciones
 visuales; 0021 fija Haiku como modelo por defecto; 0024 crea `Deck` y añade las claves de baraja,
-0025 las rellena, 0026 siembra las 78 cartas RWS y 0027 pone a Alexa en `rws`. `data/deck.json`,
+0025 las rellena, 0026 siembra las 78 cartas RWS y 0027 pone a Lexa en `rws`; 0033 renombra la agente y los prompts vivos de Alexa a Lexa; 0038 añade `Product.description`, 0039 retira `is_sample` y `sample_used_at`, y 0040 renombra la tirada `muestra` a `una-pregunta`. `data/deck.json`,
 `data/deck-rws.json` y `static/cards/<deck>/*.webp` viajan en
 la imagen y `collectstatic` sirve las imágenes; `seed_deck` nunca corre en deploy y `check_deck` se
 puede llamar a mano o desde CI (todavía no está en `start.sh`). El laboratorio es una vista del admin:
@@ -939,13 +947,13 @@ datos, y sigue sin llamar al motor. El desarrollo local levanta web y worker en 
 
 | Hueco | Qué falta exactamente | Tarjeta del spec |
 |---|---|---|
-| Worker responde fijo | Llamar al motor, construir contexto, partir en burbujas, espaciar envíos | `sample-whatsapp` (#4) y `paid-consulta` (#5) |
+| Worker responde fijo | Llamar al motor, construir contexto, partir en burbujas, espaciar envíos | `una-pregunta-whatsapp` (#4) y `paid-consulta` (#5) |
 | Motor no persiste | La terminal no persiste; el laboratorio guarda `Reading`; WhatsApp no | #16537 y `paid-consulta` (#5) |
 | Prompts del agente sin uso | El worker no los usa; `chat` y el laboratorio sí | #16537 y `agent-persona-crisis` (#3) |
 | Producto sin uso en runtime | Vender, congelar `Conversation.product`, preguntas y vencimiento | `paid-consulta` (#5) y `other-products` (#6) |
 | Dashboard sin acciones | El laboratorio ejecuta el motor; faltan pagado, envío como tú y métricas | #16537 y `dashboard-operation` (#7) |
 | n8n desconectado | `/api/pendientes/`, `/api/fallos/`, avisos | `ops-alerts` (#8) |
-| Estados sin transiciones | `handle_inbound` ya es la única puerta; faltan las transiciones de `Conversation.state` | `sample-whatsapp` (#4) |
+| Estados sin transiciones | `handle_inbound` ya es la única puerta; faltan las transiciones de `Conversation.state` | `una-pregunta-whatsapp` (#4) |
 
 #16493 ya cerró dos deudas: el mazo vive en la base (`DeckCard`, `Spread`, `SpreadPosition`, seed,
 admin y `check_deck`) y `catalog.py` / `SHAPES` desaparecieron; `Product` apunta a su `Spread` y la
@@ -960,7 +968,7 @@ las 78 cartas RWS con su propio contrato de texto, los ejemplos de voz por baraj
 `static/cards/<baraja>/` y `check_deck --deck`. El worker sigue sin leer ni la baraja ni el producto.
 
 La secuencia del spec es deliberada: primero el valor (mazo → lectura terminal), luego el canal
-(muestra), luego el dinero (consulta pagada), luego la operación (dashboard). El dashboard se
+(una pregunta), luego el dinero (consulta pagada), luego la operación (dashboard). El dashboard se
 ignoró a propósito hasta su tarjeta, **no por olvido**; el laboratorio es su primera acción, no la
 consola completa.
 

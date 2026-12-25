@@ -138,7 +138,6 @@ def _save(spread, deck_obj, index, question, cards, result):
         cards=_stored_cards(cards),
         verdict=result.verdict,
         bubbles=result.bubbles,
-        synthesis=result.synthesis,
     )
 
 
@@ -202,7 +201,6 @@ def _read(agent, deck_obj, spread, cards, questions, situation, fake=False):
             "question": question,
             "bubbles": result.bubbles,
             "verdict": verdicts.get(result.verdict, ""),
-            "synthesis": result.synthesis,
             "trace": trace,
         }
         for _, question, _, result, trace in results

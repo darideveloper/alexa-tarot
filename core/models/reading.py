@@ -32,7 +32,7 @@ class Reading(models.Model):
         blank=True,
         related_name="readings",
         verbose_name="producto",
-        help_text="Vacío en la muestra gratis.",
+        help_text="Vacío en las lecturas de laboratorio.",
     )
     spread = models.ForeignKey(
         Spread,
@@ -61,11 +61,6 @@ class Reading(models.Model):
         help_text="Solo en sí/no; nunca dos veredictos contradictorios.",
     )
     bubbles = models.JSONField("burbujas", default=list, blank=True)
-    synthesis = models.TextField(
-        "síntesis",
-        blank=True,
-        help_text="Cierre que responde la pregunta; solo en lecturas no binarias.",
-    )
     delivered_at = models.DateTimeField("entregada", null=True, blank=True)
     created_at = models.DateTimeField("creada", auto_now_add=True)
 
@@ -87,10 +82,10 @@ class Reading(models.Model):
                 and self.spread.kind == Spread.Kind.NARRATIVE
             ):
                 kind = "lectura narrativa"
-            elif self.spread_id is not None and not self.spread.is_sample:
+            elif self.spread_id is not None and self.spread.slug != "una-pregunta":
                 kind = "tiempo"
             else:
-                kind = "muestra"
+                kind = "una pregunta"
             return f"{who} · {kind}"
         return f"{who} · pregunta {self.question_index}"
 

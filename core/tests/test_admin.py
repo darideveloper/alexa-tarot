@@ -144,7 +144,7 @@ class AdminTests(TestCase):
         html = self.client.get("/admin/").content.decode()
 
         for text in (
-            "Alexa Tarot — Dashboard",
+            "Lexa Tarot — Dashboard",
             "Dashboard de operación",
             "favicon.png",
             "css/style.css",
@@ -163,7 +163,7 @@ class AdminTests(TestCase):
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         product = Product.objects.create(
-            agent=agent, slug="consulta", name="Consulta", questions=1, price="199"
+            agent=agent, slug="consulta", name="Consulta", questions=1, price="195"
         )
         conversation = Conversation.objects.create(
             agent=agent, phone="5215512345678", product=product
@@ -194,7 +194,7 @@ class AdminTests(TestCase):
             slug="tarota", name="Tarota", persona_prompt="p", reading_prompt="r"
         )
         product = Product.objects.create(
-            agent=agent, slug="consulta", name="Consulta", questions=1, price="199"
+            agent=agent, slug="consulta", name="Consulta", questions=1, price="195"
         )
         url = reverse("admin:core_conversation_changelist")
         Conversation.objects.create(
@@ -230,7 +230,7 @@ class AdminTests(TestCase):
                 "kind": "questions",
                 "spread": spread.pk,
                 "questions": 3,
-                "price": "99.00",
+                "price": "95.00",
                 "pay_link": "",
                 "intake": "[]",
                 "active": "on",

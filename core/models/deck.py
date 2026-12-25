@@ -190,11 +190,6 @@ class Spread(models.Model):
     name = models.CharField("nombre", max_length=80)
     description = models.TextField("nota", blank=True)
     kind = models.CharField("tipo", max_length=20, choices=Kind.choices)
-    is_sample = models.BooleanField(
-        "es la muestra",
-        default=False,
-        help_text="La muestra gratis es una sola tirada.",
-    )
     active = models.BooleanField(
         "activa", default=True, help_text="Una tirada inactiva no se ofrece."
     )
@@ -204,13 +199,6 @@ class Spread(models.Model):
         verbose_name_plural = "tiradas"
         # The seeded order is the order the operator sees in `chat`.
         ordering = ["id"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["is_sample"],
-                condition=models.Q(is_sample=True),
-                name="one_sample_spread",
-            )
-        ]
 
     def __str__(self):
         return self.name
@@ -252,15 +240,6 @@ class Spread(models.Model):
             errors.setdefault("active", []).append(
                 "Una tirada activa necesita al menos una posición."
             )
-        if self.is_sample:
-            if self.kind != self.Kind.QUESTIONS:
-                errors.setdefault("is_sample", []).append(
-                    "La muestra es una tirada por preguntas."
-                )
-            if slots and (len(slots) != 1 or slots[0] != 1):
-                errors.setdefault("is_sample", []).append(
-                    "La muestra tiene una sola carta en la pregunta 1."
-                )
         if slots:
             for message in self.layout_errors(self.kind, slots):
                 errors.setdefault("kind", []).append(message)

@@ -1,7 +1,7 @@
-# alexa-tarot
+# lexa-tarot
 
 <!-- daridev:start -->
-- odoo_project: alexa-tarot
+- odoo_project: lexa-tarot
 - odoo_stage_done: Sprint Complete
 - card_tag: django
 - card_tag_extra: ai
@@ -82,7 +82,7 @@ not the plan (`docs/plan-arquitectura.md`) nor the work order (`docs/records/spe
 
 ## Workflow
 
-Board: Odoo project `alexa-tarot`. The phase skills are global (`~/.agents/skills/daridev-*`),
+Board: Odoo project `lexa-tarot`. The phase skills are global (`~/.agents/skills/daridev-*`),
 invoked as `/daridev-*`; this file only carries the config they read.
 
 - Phases: `/daridev-plan` → `/daridev-pair` → `/daridev-review` → `/daridev-archive`, with
@@ -102,19 +102,19 @@ overwritten by `docs/pull`; project decisions belong in `docs/django.local.md`.
 
 ## Git Worktrees
 
-One checkout per branch, all runnable at once (`main` → `https://alexa-tarot.localhost`,
-sibling `../alexa-tarot-<branch>` → `https://alexa-tarot-<branch>.localhost`). Runbook:
+One checkout per branch, all runnable at once (`main` → `https://lexa-tarot.localhost`,
+sibling `../lexa-tarot-<branch>` → `https://lexa-tarot-<branch>.localhost`). Runbook:
 `docs/django-worktrees.md`.
 
 - Siblings only, in the same session; never nest a worktree inside the main checkout.
-- Create: `git status` clean first, then `./worktree-new.sh ../alexa-tarot-<slug> <branch> [base]`,
+- Create: `git status` clean first, then `./worktree-new.sh ../lexa-tarot-<slug> <branch> [base]`,
   `cd` in, `./dev.sh`. It creates a fresh `venv` (never symlink) and copies `.env` / `.env.dev`.
 - With OpenCode's `worktree_create`, the tree arrives without the gitignored files: copy `.env` and
   `.env.dev` from the canonical checkout and create the fresh `venv` before the first command.
   `worktree-new.sh` does all three in one step. Re-copy `.env.dev` whenever a key is added to the
   canonical checkout — the sibling keeps the old copy. `.env.prod` stays in the canonical checkout.
-- Finish: `./worktree-done.sh ../alexa-tarot-<slug> [into]` merges `--no-ff`, stops on conflicts,
+- Finish: `./worktree-done.sh ../lexa-tarot-<slug> [into]` merges `--no-ff`, stops on conflicts,
   then removes the worktree and deletes the branch.
-- Postgres is shared (`DB_NAME=alexa_tarot`): migrate from one sibling at a time. Tests always use
+- Postgres is shared (`DB_NAME=lexa_tarot`): migrate from one sibling at a time. Tests always use
   sqlite (`IS_TESTING`), so they never touch it.
 - Stop the dev server before `git worktree remove`.

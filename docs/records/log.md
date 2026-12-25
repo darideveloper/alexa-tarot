@@ -36,3 +36,20 @@ Decided: docs/decisions/0008-single-app-modular-core.md
 Shipped: Prompt/PromptVersion platform, admin validation/versions/restore, engine reads Prompt, dump/sync, Agent shortcut; 248 tests, 8/8 dangerous.
 Decided: docs/decisions/0009-prompt-catalog.md
 Follow-up: #16503, #16524, reading-eval
+
+## lecturas-calidad — 2026-12-25
+Shipped: guard GLM por servicio (lenguaje de veredicto fuera del binario, inclinaciones, «depende de ti», descargos, eco, coloquialismos, repetición contra el historial, género asumido) y fidelidad visual heurística con la imagen real de la carta al generador; etiquetas limpias sin «derecha» ni «Tendencia», ejemplos, voces y glosas RWS limpios; repuntuación GLM-5.3 3,8/5, suite 329 tests verde, review pass (local — prod unproven, self-reviewed).
+
+## lexa-prompt-guard — 2026-12-25
+Shipped: test_prompt_pack_never_names_alexa (pack, reglas, defaults y seed sin «Alexa») y skip de la evidencia local ausente en checkouts frescos; suite 330 OK en worktree fresco, review pass (local — prod unproven, self-reviewed); merge 57866e1 pusheado a daridev.
+Decided: docs/decisions/0013-prompt-pack-lexa-guard.md
+
+## lecturas-amor — 2026-12-25
+Shipped: la última posición de amor pondera el conjunto (instrucción narrativa y voz «Hacia dónde va» con anti-eco sin citar); lote de 10 repuntuado GLM-5.3 17,2/25, meta alcanzada y síntesis no restaurada; suite 331 OK, review pass (local — prod unproven); commit 7101b96 en daridev.
+
+## articulo-cartas — 2026-12-25
+Shipped: las cartas se nombran con su artículo (cláusula «con su artículo» en el prompt de lectura, tope 340, y marca del guard con reparación automática); suite 332 OK, comprobado por el dueño en el laboratorio con lectura de amor nueva; evidencia temp p4; commit d94239e en daridev.
+
+## precios-terminados-en-5 — 2026-12-25
+Shipped: escalera 45/125/195/295/395 terminada en 5 sembrada por seed_products desde PRODUCT_CATALOG; muestra gratis eliminada (una-pregunta $45 repetible, sin is_sample/sample_used_at); prompts blindados sin montos; docs, investigación y copy de WhatsApp actualizados; suite 338 OK, review pass (local — prod unproven, self-reviewed).
+Decided: docs/decisions/0014-pricing-ends-in-5.md

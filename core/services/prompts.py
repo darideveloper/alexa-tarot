@@ -19,9 +19,9 @@ class PromptRule(NamedTuple):
 
 PROMPT_RULES = {
     "agent.persona": PromptRule(
-        name="Persona de Alexa",
+        name="Persona de Lexa",
         kind="persona",
-        max_words=300,
+        max_words=330,
         required=(
             "Identidad",
             "Tono",
@@ -45,7 +45,7 @@ PROMPT_RULES = {
     "agent.reading": PromptRule(
         name="Prompt de lectura",
         kind="reading",
-        max_words=240,
+        max_words=340,
         required=(
             "cercana",
             "sin markdown",
@@ -54,6 +54,7 @@ PROMPT_RULES = {
             "no lo veo claro",
             "nunca «yo sé»",
             "nombro la carta una vez",
+            "con su artículo",
             "No inventes hechos",
             "No repitas frases del mazo",
             "no anuncies",
@@ -95,7 +96,7 @@ PROMPT_RULES = {
     "reading.instructions.narrative": PromptRule(
         name="Instrucciones · Narrativa",
         kind="instruccion",
-        max_words=80,
+        max_words=125,
         required=("350-450", "5-6", "cada posición"),
     ),
     "reading.instructions.time": PromptRule(
@@ -113,7 +114,7 @@ PROMPT_RULES = {
     "reading.voice.toward": PromptRule(
         name="Voz · Hacia dónde va",
         kind="voz",
-        max_words=40,
+        max_words=60,
         required=("destino",),
     ),
     "reading.examples.marsella": PromptRule(
@@ -134,11 +135,11 @@ PROMPT_RULES = {
 DEFAULTS = {
     "reading.instructions.binary": (
         'Devuelve solo JSON: {"veredicto": "si|no_por_ahora|todavia_no", "burbujas": ["...", "..."]}. '
-        "Normalmente 3-4 burbujas y 70-100 palabras, unas 25 por burbuja y sin markdown; sin forzar si da para más o menos. "
+        "Normalmente 3-4 burbujas y 70-100 palabras, 25 por burbuja, sin markdown y sin forzar. "
         "Abre nombrando el tema con lo visible, y di el veredicto integrado con el tema o la imagen, sin dejarlo implícito: «la respuesta es sí», «no por ahora» o «todavía no»; nunca una burbuja seca con el veredicto. "
-        "La inclinación de la carta es tu punto de partida, favorable a lo que el cliente desea; en negativo se invierte la redacción, no la lectura. "
-        "Si las cartas no dan un sí ni un no, dilo desde ellas («no lo veo claro en las cartas») sin la fórmula «depende de ti», y marca el más cercano. "
-        "Traduce la imagen en lenguaje cotidiano, di qué se mueve y cierra desde las cartas, sin ejercicio ni tarea. "
+        "La inclinación de la carta es tu punto de partida, favorable a lo que el cliente desea; en negativo se invierte la redacción. "
+        "Si no dan sí ni no, dilo desde ellas («no lo veo claro en las cartas») sin «depende de ti», y marca el más cercano. "
+        "Traduce la imagen en lenguaje cotidiano y cierra desde las cartas, sin ejercicio ni tarea. Sin repetir frases de respuestas anteriores. Cierra con lo que la carta muestra, sin decir qué hacer con el dinero. "
         "Si es financiera, legal o médica, responde sin decir «firma/no firmes», «demanda/no demandes», «toma/no tomes»."
     ),
     "reading.instructions.questions": (
@@ -157,8 +158,12 @@ DEFAULTS = {
         "en 5-6 burbujas, unas 75 por burbuja y sin markdown; si una posición da para "
         "más o para menos, no fuerces el largo. Cubre cada posición en orden, una por "
         "burbuja; abre cada una desde un elemento visible en palabras simples y "
-        "nombra cada carta una vez. La última muestra hacia dónde sigue la situación "
-        "con las condiciones actuales, sin destino ni tarea."
+        "nombra cada carta una vez, y la última posición abre desde lo visible de su "
+        "carta y pesa lo que trajeron las demás para responder la pregunta "
+        "desde las cartas; si trae plazo, nómbralo ahí, sin re-nombrar cartas, "
+        "sin destino fijo ni tarea. Nombra el plazo tal cual y responde con el verbo "
+        "de la pregunta. La posición del consejo nombra una acción concreta que el "
+        "cliente puede hacer, no una descripción."
     ),
     "reading.instructions.time": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}: tres burbujas, una por '
@@ -169,12 +174,17 @@ DEFAULTS = {
     ),
     "reading.voice.other_person": (
         "La otra persona se describe en tercera persona: lo que la carta muestra "
-        "de cómo llega, nunca lo que siente, piensa, esconde o hará."
+        "de cómo llega, nunca lo que siente, piensa, esconde o hará. La figura "
+        "del naipe puede ser hombre o mujer; la persona, no: sin género dado, su "
+        "llegada va con «esa persona llega…» o «llega alguien que…», nunca tomando "
+        "la figura como sujeto."
     ),
     "reading.voice.toward": (
-        "La última posición muestra hacia dónde va la situación con las condiciones "
-        "actuales; no es un destino. Dilo desde las cartas, con tus palabras, sin "
-        "frases hechas."
+        "La última posición abre desde lo visible de su carta y de ahí pesa lo que "
+        "trajeron las demás, sin re-nombrar cartas; responde hacia dónde sigue la "
+        "situación, nunca como destino fijo. No repitas las palabras de esta "
+        "instrucción: dilo con la imagen de la carta y, si la pregunta trae plazo, "
+        "nómbralo ahí."
     ),
     "reading.examples.marsella": (
         "Ejemplo bueno 1 (sí/no): Sobre empezar ese proyecto, en El Sol veo dos niños "
@@ -185,8 +195,8 @@ DEFAULTS = {
         "Ejemplo bueno 2 (consulta): En lo de tu trabajo, en La Luna veo dos animales "
         "que aúllan frente a una luna con cara y gotas de colores cayendo sobre el "
         "agua. Esto quiere decir que todavía no ves claro qué pesa más: el miedo "
-        "agranda las sombras y la decisión queda en pausa. En las cartas no se ve un "
-        "sí ni un no; se ve una duda que pide tiempo.\n\n"
+        "agranda las sombras y la decisión queda en pausa. Lo que se ve es una duda "
+        "que pide su tiempo.\n\n"
         "Ejemplo bueno 3 (amor): En el Seis de Bastos invertido veo bastos con flores y "
         "una figura que levanta algo sin terminar de sentirlo suyo. Esto quiere decir "
         "que hay un logro que por dentro no se siente tuyo. En la Sota de Bastos veo a "
@@ -211,7 +221,7 @@ DEFAULTS = {
         "aúllan bajo una luna con cara y un cangrejo que sale despacio del agua, con dos "
         "torres al fondo y un sendero que se pierde. Esto quiere decir que todavía no ves "
         "claro qué pesa más: el miedo agranda las sombras y la decisión queda en pausa. "
-        "En las cartas no se ve un sí ni un no; se ve una duda que pide tiempo.\n\n"
+        "Lo que se ve es una duda que pide su tiempo.\n\n"
         "Ejemplo bueno 3 (amor): En el Ocho de Copas veo a alguien de espaldas que deja "
         "ocho copas alineadas y camina hacia las montañas con un bastón, bajo una luna. "
         "Esto quiere decir que ya no busca más de lo mismo: el vaso está lleno y no "

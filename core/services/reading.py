@@ -5,9 +5,11 @@ DB-free and the suite never touches the network. Per-kind rules live in
 docs/plan-arquitectura.md §10.2.
 """
 
+import base64
 import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from core.services import deck, llm, prompts, reading_guard
 
@@ -42,6 +44,18 @@ RETRY_CODES = {
     "gender",
     "tendencia_label",
     "verdict_phrase",
+    "gender_assumption",
+    "disclaimer",
+    "verdict_language",
+    "depende_de_ti",
+    "instruction_echo",
+    "colloquialism",
+    "no_x_sino_y",
+    "session_repeat",
+    "visual_claim",
+    "visual_anchor",
+    "verdict_integration",
+    "horizon_missing",
 }
 RETRY_ATTEMPTS = 3
 ACTION_START = re.compile(
@@ -108,14 +122,13 @@ DEFAULT_PROMPT = (
     "Eres una tarotista mexicana. Lees las cartas y respondes en español, "
     "sin markdown, sin mencionar que eres una IA."
 )
-TIME_QUESTION = prompts.DEFAULTS["reading.instructions.time"]
+TIME_QUESTION = "Lectura del bloque de tiempo (pasado, presente, futuro)"
 
 
 @dataclass
 class Reading:
     bubbles: list[str]
     verdict: str = ""
-    synthesis: str = ""
 
 
 def _instructions(kind):
@@ -237,9 +250,10 @@ def build_messages(
         lines.append(f"Pregunta: {question}")
     lines += ["", "Cartas:"]
     positions = set()
+    images = []
     for card in cards:
         meaning = _meaning(catalog, card["id"])
-        orientation = "invertida" if card["reversed"] else "derecha"
+        orient_label = ", invertida" if card["reversed"] else ""
         if card["position"] == "La otra persona":
             field = "other_reversed_meaning" if card["reversed"] else "other_meaning"
         else:
@@ -257,10 +271,14 @@ def build_messages(
         lean = meaning["reversed_lean"] if card["reversed"] else meaning["lean"]
         positions.add(card["position"])
         visible = "" if compact else _visible_segment(meaning, card["reversed"])
-        suffix = f" Tendencia: {lean}." if kind == "binary" else ""
+        suffix = f" La carta apunta a: {lean}." if kind == "binary" else ""
         lines.append(
-            f"- {card['name']} ({card['position']}, {orientation}): {visible}{text}{suffix}"
+            f"- {card['name']} ({card['position']}{orient_label}): {visible}{text}{suffix}"
         )
+        if not compact:
+            part = _image_part(meaning, card)
+            if part is not None:
+                images.append((card, part))
     if time_block:
         lines += [
             "",
@@ -277,7 +295,37 @@ def build_messages(
         lines += [""] + voice
     if not time_block:
         lines += ["", _instructions(kind)]
-    return [{"role": "system", "content": prompt}, {"role": "user", "content": "\n".join(lines)}]
+    user_text = "\n".join(lines)
+    if not images:
+        content = user_text
+    else:
+        content = [{"type": "text", "text": user_text}]
+        for card, part in images:
+            label = (
+                f"Imagen: {card['name']} ({card['position']}"
+                f"{', invertida' if card['reversed'] else ''})"
+            )
+            content.append({"type": "text", "text": label})
+            content.append(part)
+    return [{"role": "system", "content": prompt}, {"role": "user", "content": content}]
+
+
+STATIC_CARDS = Path(__file__).resolve().parents[2] / "static" / "cards"
+
+
+def _image_part(entry, card):
+    deck_slug = entry.get("deck")
+    if not deck_slug:
+        return None
+    folder = f"{deck_slug}-inv" if card["reversed"] else deck_slug
+    path = STATIC_CARDS / folder / f"{card['id']}.webp"
+    if not path.is_file():
+        return None
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return {
+        "type": "image_url",
+        "image_url": {"url": f"data:image/webp;base64,{encoded}"},
+    }
 
 
 def _paragraphs(text):
@@ -377,45 +425,6 @@ def _parse(text, kind):
     return Reading(bubbles)
 
 
-SYNTHESIS_INSTRUCTION = (
-    "Escribe el cierre de esta lectura: responde la pregunta del cliente en 2-3 "
-    "frases, en un solo párrafo de texto plano, desde lo que muestran las cartas. "
-    "Sin decir «la tendencia», sin veredicto seco, sin tarea ni consejo operativo; "
-    "si algo no se ve claro, dilo con tus palabras desde las cartas."
-)
-
-
-def _synthesize(question, bubbles, prompt, model):
-    """One closing bubble that answers the question; best-effort."""
-    if not bubbles:
-        return ""
-    display = (
-        "qué dicen las cartas sobre el pasado, el presente y el futuro"
-        if question == TIME_QUESTION
-        else question
-    )
-    lines = [
-        f"Pregunta: {display}",
-        "",
-        "Lectura:",
-        *bubbles,
-        "",
-        SYNTHESIS_INSTRUCTION,
-    ]
-    messages = [
-        {"role": "system", "content": prompt},
-        {"role": "user", "content": "\n".join(lines)},
-    ]
-    try:
-        text = llm.complete(messages, model=model)
-    except Exception:
-        return ""
-    parsed = _parse(text, "questions")
-    if parsed.bubbles:
-        text = parsed.bubbles[0]
-    return " ".join(text.split()).strip()
-
-
 def read(
     question,
     cards,
@@ -450,10 +459,21 @@ def read(
     result = _soften(_parse(text, kind))
     if complete is None and retry:
         block = "time" if time_block else None
+        prev_bubbles = [b for item in history for b in item["bubbles"]]
         issues = reading_guard.check(
-            result.bubbles, cards, kind, catalog, block=block
+            result.bubbles,
+            cards,
+            kind,
+            catalog,
+            block=block,
+            question=question,
+            history=prev_bubbles,
+            verdict=result.verdict,
         )
-        for _ in range(RETRY_ATTEMPTS):
+        limit = RETRY_ATTEMPTS + (
+            1 if any(issue.code == "deck_copy" for issue in issues) else 0
+        )
+        for _ in range(limit):
             if not any(issue.code in RETRY_CODES for issue in issues):
                 break
             fresh = any(issue.code == "deck_copy" for issue in issues)
@@ -484,22 +504,19 @@ def read(
                 kind,
                 catalog,
                 block=block,
+                question=question,
+                history=prev_bubbles,
+                verdict=retry_result.verdict,
             )
-            if _rank(retry_issues, retry_result.bubbles, kind, block) < _rank(
-                issues, result.bubbles, kind, block
-            ):
+            improved = _rank(
+                retry_issues, retry_result.bubbles, kind, block
+            ) < _rank(issues, result.bubbles, kind, block) or {
+                issue.code for issue in retry_issues
+            } < {issue.code for issue in issues}
+            if improved:
                 result, text, issues = retry_result, retry_text, retry_issues
         if trace is not None:
             trace["issues"] = [issue.code for issue in issues]
-    if complete is None and retry and kind != "binary":
-        result.synthesis = _synthesize(question, result.bubbles, prompt, model)
     if trace is not None:
-        trace.update(
-            {
-                "messages": messages,
-                "raw": text,
-                "model": model,
-                "synthesis": result.synthesis,
-            }
-        )
+        trace.update({"messages": messages, "raw": text, "model": model})
     return result

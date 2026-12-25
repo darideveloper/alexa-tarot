@@ -10,6 +10,15 @@ from core.models import Agent, Prompt
 from core.models import Deck
 from core.services import deck, llm, prompts, reading, reading_guard
 
+def _ct(message):
+    content = message["content"]
+    if isinstance(content, str):
+        return content
+    return "\n".join(
+        part.get("text", "") for part in content if part.get("type") == "text"
+    )
+
+
 class LlmClientTests(TestCase):
     @override_settings(OPENROUTER_API_KEY="test-key", LLM_MODEL="test/model")
     def test_retries_then_raises_llm_error(self):
@@ -96,6 +105,10 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             "professional_advice",
             "third_party",
             "gender",
+            "gender_assumption",
+            "disclaimer",
+            "session_repeat",
+            "visual_claim",
         }
         self.assertTrue(banned <= reading.RETRY_CODES)
         self.assertTrue(structural <= reading.RETRY_CODES)
@@ -151,7 +164,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"burbujas": ["ok"]}'
 
         self.read(
@@ -176,7 +189,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"burbujas": ["ok"]}'
 
         self.read(
@@ -204,7 +217,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"burbujas": ["ok"]}'
 
         self.read(
@@ -229,7 +242,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"burbujas": ["ok"]}'
 
         self.read(
@@ -245,7 +258,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"burbujas": ["ok"]}'
 
         self.read(
@@ -277,7 +290,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"veredicto": "si", "burbujas": ["ok"]}'
 
         self.read(
@@ -296,7 +309,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"veredicto": "no", "burbujas": ["ok"]}'
 
         self.read(
@@ -307,7 +320,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             complete=fake,
         )
         text = seen["text"]
-        self.assertIn("Tendencia: no", text)
+        self.assertIn("La carta apunta a: no", text)
         self.assertIn("punto de partida", text)
         self.assertNotIn("la tendencia", text.lower())
         self.assertIn("favorable", text)
@@ -318,7 +331,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"veredicto": "si", "burbujas": ["ok"]}'
 
         got = self.read(
@@ -330,7 +343,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         )
         text = seen["text"]
         self.assertIn('"veredicto"', text)
-        self.assertIn("Tendencia:", text)
+        self.assertIn("La carta apunta a:", text)
         self.assertNotIn("depende_de_ti", text)
         self.assertIn("no lo veo claro en las cartas", text)
         self.assertIn("70-100", text)
@@ -341,7 +354,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             messages = reading.build_messages(
                 "q", self.cards(), kind, prompt="P", catalog=self.marsella()
             )
-            self.assertNotIn("Tendencia:", messages[1]["content"], kind)
+            self.assertNotIn("La carta apunta a:", _ct(messages[1]), kind)
 
     def test_time_block_uses_only_the_time_instructions(self):
         messages = reading.build_messages(
@@ -351,26 +364,22 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
             prompt="P",
             catalog=self.marsella(),
         )
-        user = messages[1]["content"]
+        user = _ct(messages[1])
         self.assertIn("Instrucción del bloque de tiempo:", user)
         self.assertNotIn("80-120", user)
 
-    def test_synthesis_closes_a_questions_reading(self):
-        bubbles = [
-            "En El Loco veo a un joven con una rosa blanca y un bulto al hombro, caminando hacia el borde de un acantilado con un perro blanco a su lado.",
-            "Esto quiere decir que hay un primer paso por dar con lo justo y sin garantías, y que el impulso pide mirar el borde antes de saltar.",
-        ]
-        replies = [
-            json.dumps({"burbujas": bubbles}),
-            "En las cartas se ve que sí es momento de dar ese primer paso, con cuidado y sin prisa.",
-        ]
-        with patch("core.services.reading.llm.complete", side_effect=replies) as complete:
-            got = self.read(
-                "¿qué hago?", self.cards(), "questions", prompt=self.PROMPT
-            )
-        self.assertEqual(got.bubbles, bubbles)
-        self.assertTrue(got.synthesis.startswith("En las cartas"))
-        self.assertEqual(complete.call_count, 2)
+    def test_cards_carry_their_image(self):
+        messages = reading.build_messages(
+            "q", self.cards(reversed=True), "questions", prompt="P", catalog=self.marsella()
+        )
+        content = messages[1]["content"]
+        self.assertIsInstance(content, list)
+        images = [part for part in content if part.get("type") == "image_url"]
+        self.assertEqual(len(images), 1)
+        self.assertTrue(
+            images[0]["image_url"]["url"].startswith("data:image/webp;base64,")
+        )
+        self.assertIn("invertida", _ct(messages[1]))
 
     def test_other_person_reads_its_own_text(self):
         cards = [
@@ -384,7 +393,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"burbujas": ["ok"]}'
 
         self.read(
@@ -411,7 +420,7 @@ class ReadingCoreTests(DeckCatalogMixin, TestCase):
         seen = {}
 
         def fake(messages):
-            seen["text"] = messages[-1]["content"]
+            seen["text"] = _ct(messages[-1])
             return '{"burbujas": ["ok"]}'
 
         self.read(
@@ -602,7 +611,7 @@ class ReadingPromptTests(DeckCatalogMixin, TestCase):
         complete.side_effect = [
             '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no tener que decidir. Después escribe."]}',
             '{"burbujas": ["Hay niebla y conviene mirar los datos antes de decidir. Hoy escribe una pregunta concreta."]}',
-            '{"veredicto": "no_por_ahora", "burbujas": ["Hay niebla en La Luna y conviene mirar los datos antes de decidir. A mí me suena a que el miedo está agrandando las sombras y te frena.", "Hoy mismo, siéntate con tu estado de cuenta y escribe cuánto debes, cuánto entra y cuánto sale. No decidas hasta tener esos números.", "Con el número en la mano, la conversación cambia y puedes elegir el siguiente paso con más calma. Esta semana, da solo ese paso."]}',
+            '{"veredicto": "no_por_ahora", "burbujas": ["Hay niebla en La Luna y conviene mirar los datos antes de decidir. A mí me suena a que el miedo está agrandando las sombras y te frena.", "Hoy mismo, siéntate con tu estado de cuenta y escribe cuánto debes, cuánto entra y cuánto sale. No decidas hasta tener esos números.", "Con el número en la mano, la conversación cambia y puedes elegir el siguiente paso con más calma. Esta semana, da solo ese paso. No por ahora."]}',
         ]
         got = self.read(
             "¿qué hago?",
@@ -622,9 +631,39 @@ class ReadingPromptTests(DeckCatalogMixin, TestCase):
         self.assertIn("Hay niebla", got.bubbles[0])
         retry = complete.call_args_list[1].args[0]
         self.assertNotIn("assistant", [message["role"] for message in retry])
-        self.assertIn("Claves: confusión, refugio.", retry[1]["content"])
-        self.assertIn("no copies frases del mazo", retry[-1]["content"])
-        self.assertIn("Copia literal", retry[-1]["content"])
+        self.assertIn("Claves: confusión, refugio.", _ct(retry[1]))
+        self.assertIn("no copies frases del mazo", _ct(retry[-1]))
+        self.assertIn("Copia literal", _ct(retry[-1]))
+
+    @patch("core.services.reading.llm.complete")
+    def test_deck_copy_retry_gets_an_extra_attempt(self, complete):
+        catalog = {
+            "mayor-18-luna": {
+                "meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir.",
+                "reversed_meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir.",
+                "other_meaning": "Llega con niebla.",
+                "other_reversed_meaning": "Llega con la niebla espesa.",
+                "image_description": "Dos animales aúllan bajo una luna con cara y un cangrejo sale del agua entre dos torres grises al fondo.",
+                "image_description_reversed": "Dos animales aúllan bajo una luna con cara y un cangrejo sale del agua entre dos torres grises al fondo.",
+                "keywords": ["confusión", "refugio"],
+                "reversed_keywords": ["confusión", "refugio"],
+                "lean": "no",
+                "reversed_lean": "no",
+            }
+        }
+        copy = '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no tener que decidir y hoy escribes lo que pesa en tu pecho."]}'
+        clean = '{"veredicto": "todavia_no", "burbujas": ["En La Luna veo dos animales que aúllan frente a una luna con rostro y un cangrejo que asoma despacio del agua entre torres grises.", "Esto quiere decir que todavía no ves claro qué pesa más y la decisión queda en pausa, sin prisa por decidir hoy."]}'
+        complete.side_effect = [copy, copy, copy, clean]
+        got = self.read(
+            "¿qué hago?",
+            [{"id": "mayor-18-luna", "name": "La Luna", "position": "respuesta", "reversed": True}],
+            "binary",
+            prompt="eres tarotista",
+            catalog=catalog,
+        )
+        self.assertEqual(complete.call_count, 4)
+        self.assertIn("aúllan", got.bubbles[0])
+        self.assertEqual(got.verdict, "todavia_no")
 
     @patch("core.management.commands.chat.reading.read")
     def test_chat_uses_the_agent_prompt_and_model(self, read):
@@ -681,7 +720,7 @@ class ReadingCatalogTests(DeckCatalogMixin, TestCase):
             prompt="P",
             catalog=catalog,
         )
-        text = messages[1]["content"]
+        text = _ct(messages[1])
         self.assertIn("La carta muestra niebla.", text)
         self.assertNotIn("Hoy, escribe", text)
         self.assertNotIn("Lo visible:", text)
@@ -730,7 +769,7 @@ class ChatCommandTests(TestCase):
             call_command("chat", fake=True, stdout=out)
         text = out.getvalue()
         for name in (
-            "Muestra",
+            "Una pregunta",
             "Sí o no",
             "Consulta",
             "Consulta larga",

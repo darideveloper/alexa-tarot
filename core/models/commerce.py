@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -31,6 +33,11 @@ class Product(models.Model):
         help_text="Preguntas incluidas; 0 en los productos narrativos.",
     )
     price = models.DecimalField("precio", max_digits=8, decimal_places=2)
+    description = models.TextField(
+        "descripción para el cliente",
+        blank=True,
+        help_text="Texto con el que se ofrece el producto; lo siembra el catálogo.",
+    )
     pay_link = models.URLField(
         "link de pago", blank=True, help_text="Link de Mercado Pago de este producto."
     )
@@ -65,6 +72,8 @@ class Product(models.Model):
 
     def clean(self):
         errors = {}
+        if self.price is not None and Decimal(str(self.price)) % 10 != 5:
+            errors["price"] = "El precio debe terminar en 5."
         if self.active and self.spread_id is None:
             errors["spread"] = "Cada producto activo necesita una tirada."
         if self.spread_id:

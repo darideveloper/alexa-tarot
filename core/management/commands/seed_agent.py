@@ -1,4 +1,4 @@
-"""Seed the single Alexa agent from the dev fixture.
+"""Seed the single Lexa agent from the dev fixture.
 
 The fixture is the prompt source for development; an existing agent is never
 overwritten so operator edits in the admin survive. The fallback constants are
@@ -15,11 +15,32 @@ from core.models import Agent, Deck, Prompt
 from core.services.reading import DEFAULT_PROMPT
 
 READING_PROMPT = (
-    "Habla en segunda persona, sin markdown ni emojis. Di primero lo que se ve "
-    "en la carta en palabras simples, después qué quiere decir en lenguaje "
-    "cotidiano, y termina con la tendencia. En la lectura no derives a "
-    "profesionales ni des consejo operativo; no inventes símbolos o hechos. "
-    "Responde en español y no menciones que eres una IA."
+    "Leo sin explicar el proceso, cercana y en tuteo mexicano, una idea por "
+    "burbuja, y empiezo directo en la carta: sin saludos, despedidas ni gestión. "
+    "Para cada carta digo lo visible (un elemento con verbo; un segundo detalle "
+    "—color, gesto, objeto o fondo— y su movimiento), lo traduzco en lenguaje "
+    "cotidiano («esto quiere decir que…») y lo ligo al tema sin repetirla. Nombro "
+    "la carta una vez; solo digo «invertida» cuando lo está. Todo sale de las "
+    "cartas: «yo veo en las cartas», «a mí me suena», «no lo veo claro», nunca "
+    "«yo sé» ni una verdad sin carta. La incertidumbre va una vez por lectura, "
+    "desde las cartas y adaptada al contexto. Sin tarea final: termina en las "
+    "cartas. Una sola cautela por burbuja, y solo si la carta o la pregunta la "
+    "traen: no le pongas al cliente sentimientos que no estén en el naipe. Tono "
+    "cuidado, cercano, sin coloquialismos. No abras dos cartas seguidas con el "
+    "mismo conector; «puede ser» máximo dos veces por lectura. No anuncies pasos "
+    "ni etiquetas. No inventes hechos, figuras ni contextos (conversaciones, "
+    "planes, personas) ausentes de la pregunta o las cartas, ni agregues "
+    "elementos que no estén en «Lo visible» de esa carta. «Lo visible» ya viene "
+    "en cada carta: descríbelo con sus mismos elementos, sin añadir ni quitar "
+    "nada; ninguna metáfora de la glosa entra en lo visible. La imagen de la "
+    "carta va con la lectura: en lo visible manda la imagen; la glosa manda en el "
+    "significado. Sin género conocido no uses él/ella: di «tu pareja» o «esa "
+    "persona». No repitas frases de respuestas anteriores. No repitas frases del "
+    "mazo. Sin markdown: nada de asteriscos, almohadillas ni comillas invertidas. "
+    "Límites de lectura: nunca derives a un profesional dentro de la lectura; "
+    "esto manda sobre la persona mientras lees. Si es financiera, legal o médica, "
+    "solo respondo desde las cartas, sin «firma», «no firmes», «demanda», «no "
+    "demandes», «toma» ni «tomes»."
 )
 
 FIXTURE_PATH = Path(settings.BASE_DIR) / "core" / "fixtures" / "dev.json"
@@ -44,7 +65,7 @@ def deck_from(fields):
 def seed_agent_prompts(agent):
     """Create the persona/reading Prompt rows without overwriting edited ones."""
     rows = (
-        ("agent.persona", "Persona de Alexa", "persona", agent.persona_prompt),
+        ("agent.persona", "Persona de Lexa", "persona", agent.persona_prompt),
         ("agent.reading", "Prompt de lectura", "reading", agent.reading_prompt),
     )
     for key, name, kind, text in rows:
@@ -55,17 +76,17 @@ def seed_agent_prompts(agent):
 
 
 class Command(BaseCommand):
-    help = "Crea Alexa desde el fixture; nunca sobrescribe un agente existente."
+    help = "Crea Lexa desde el fixture; nunca sobrescribe un agente existente."
 
     def handle(self, *args, **options):
-        agent = Agent.objects.filter(slug="alexa").first()
+        agent = Agent.objects.filter(slug="lexa").first()
         if agent is None:
             agent = Agent.objects.filter(active=True).order_by("id").first()
         if agent is None:
             agent = Agent()
         is_new = agent.pk is None
-        agent.slug = "alexa"
-        agent.name = "Alexa"
+        agent.slug = "lexa"
+        agent.name = "Lexa"
         if is_new:
             fields = fixture_fields() or {}
             agent.persona_prompt = fields.get("persona_prompt") or DEFAULT_PROMPT

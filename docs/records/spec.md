@@ -1,6 +1,6 @@
-# Spec — alexa-tarot (working plan)
+# Spec — lexa-tarot (working plan)
 
-Updated: 2026-12-19
+Updated: 2026-12-25
 
 This file is the order of work. It supersedes the phase order in
 `docs/plan-arquitectura.md` section 21; the rest of that document (catalog, data model,
@@ -15,7 +15,7 @@ this file wins.
 | 2 | `core-reading-terminal` | 1 | A question returns a real reading in the terminal, fake or real model |
 | 2b | `deck-admin` | 1, 2 | 78 cards and 5 spreads editable in the admin; each Product points at its spread; draw by question |
 | 3 | `agent-persona-crisis` | — | The tarotista has a name, a voice and a crisis protocol |
-| 4 | `sample-whatsapp` | 2, 3 | A stranger gets the free sample once, on a real number |
+| 4 | `una-pregunta-whatsapp` | 2, 3 | A stranger buys the $45 one-card reading, on a real number |
 | 5 | `paid-consulta` | 4 | Mark paid from the terminal and deliver three coherent questions in 24 h |
 | 6 | `other-products` | 5 | Binary, long consulta and love narrative as configuration |
 | 7 | `dashboard-operation` | 5 | A day runs with no terminal |
@@ -60,7 +60,7 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   for "La otra persona" and treats the lean as favorable to the outcome the client wants (ADR 0002,
   0003).
 - `Mazo > Laboratorio` draws, chats and saves `Reading` rows with `conversation=NULL`; the agent is
-  Alexa, seeded by `seed_agent`, and card previews and `Mazo > Posiciones` are read-only views
+  Lexa, seeded by `seed_agent`, and card previews and `Mazo > Posiciones` are read-only views
   (ADR 0006).
 - Consulta and larga read a no-question time block (past/present/future) before the questions and
   one card per question: 6 and 8 cards (ADR 0007).
@@ -70,7 +70,7 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 
 ## Decisions taken on 2026-12-07
 
-- Alexa: persona de seis secciones, voz anclada a las cartas, límites de salud/legal/ilegal/terceros/
+- Lexa: persona de seis secciones, voz anclada a las cartas, límites de salud/legal/ilegal/terceros/
   crisis y divulgación `none` con negación explícita; `core/fixtures/dev.json` es la fuente de los
   prompts y `seed_agent` no sobrescribe un agente existente.
 
@@ -146,7 +146,7 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
 - Los ejemplos de voz se parten por baraja: `reading.examples.marsella` y `reading.examples.rws`.
   `reading.system_prompt(agent)` busca el de la baraja del agente. La persona pierde «leía con un
   Marsella viejo» para no contradecir la baraja elegida.
-- Alexa queda en `rws` (fixture y migración 0027). El laboratorio elige **agente** y la baraja sale
+- Lexa queda en `rws` (fixture y migración 0027). El laboratorio elige **agente** y la baraja sale
   de él; `manage.py chat|draw|deck` aceptan `--deck` y, sin él, usan la baraja del agente.
 - Imágenes: `static/cards/marsella/` y `static/cards/rws/`, cada una con su `SOURCES.md`; RWS se
   redimensiona a 360 px sin recortar el borde del escaneo. La ruta se construye solo con
@@ -165,12 +165,80 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   ciegas): el binario volvió a la variante con veredicto parseado y `lean` como único camino —tres
   valores, sin «depende de ti», con la duda dicha desde las cartas—; la variante orgánica y el toggle
   A/B se eliminaron del motor, los prompts y el laboratorio.
+- Segunda pasada de calidad el mismo día: los `other_*` de RWS se reescribieron en neutro
+  (concuerdan con «la otra persona») y la dirección del Tres de Espadas invertido quedó explícita;
+  persona/lectura suman las cláusulas de género sin antecedente y de solo-describir «Lo visible»
+  (presupuestos 330/275) y el `READING_PROMPT` de respaldo de `seed_agent` quedó alineado; el guard
+  marca «tendencia» en cualquier forma y el género asumido; el fixture de evaluación trae los cinco
+  casos de regresión observados en vivo y la corrida real quedó puntuada como evidencia temporal.
+- Tercera pasada el mismo día, tras el análisis de las salidas del laboratorio: la síntesis es
+  condicional (solo narrativa y bloque de tiempo; instrucción que permite vacío y prohíbe repetir)
+  porque en lecturas cortas medía ~84% de repetición; el centinela del bloque de tiempo se desacopló
+  del texto editable de la instrucción (TIME_QUESTION como etiqueta estable) para que el laboratorio
+  ya no muestre la instrucción JSON como pregunta; y las 78 descripciones visuales de RWS se
+  auditaron contra sus imágenes (51 correcciones: el agente heredaba errores del dato, p. ej. el
+  «manto naranja» del Rey de Bastos y el sombrero con plumas de la Sota de Espadas).
+- Corrección: la síntesis se retiró por completo —en las corridas del laboratorio entorpecía más
+  de lo que aportaba (~79% de repetición)— y el guard marca los descargos («solo leo cartas»,
+  «no es consejo») que el modelo componía desde la cláusula de veto a saludos y el límite financiero.
+- Cuarta pasada (evaluación GLM-5.3 de la corrida del laboratorio, 3,7/5): el prompt de cartas ya no
+  etiqueta «derecha» ni «Tendencia» (solo «invertida» y «La carta apunta a:» en binario); el guard
+  suma lenguaje de veredicto fuera del binario, inclinaciones abiertas, «depende de ti», eco de
+  instrucción, coloquialismos, repetición contra el historial, afirmaciones visuales inventadas y
+  género por concordancia; los ejemplos de voz y las glosas con metáfora visual se reescribieron y
+  el dorado de evaluación quedó limpio de los patrones prohibidos.
+- Quinta pasada (residuales de la repuntuación GLM y fidelidad visual): el generador recibe la
+  imagen real de cada carta vía OpenRouter (copias rotadas 180° pre-generadas para invertidas,
+  `static/cards/<baraja>-inv/`), con la consigna de que la imagen manda en lo visible; el guard
+  suma cola post-veredicto sin consejo monetario, «se inclina hacia», variantes de descargo,
+  género por concordancia y por figura del naipe, repetición contra el historial y copia del mazo
+  desde 6 palabras.
+
+## Decisions taken on 2026-12-21
+
+- La agente y el proyecto pasan de Alexa a Lexa en todas sus variantes (`lexa`, `Lexa Tarot`,
+  `lexa-tarot`, `lexa_tarot`): seed, fixtures y prompts vivos (migración 0033, reversible), marca del
+  admin, docs vivas e infra (carpeta, remoto, base, host y proyecto Odoo). Las migraciones ya
+  aplicadas y el historial de versiones de prompts conservan el nombre viejo como registro.
+  La agente es Lexa (slug `lexa`); la migración 0033 renombró los prompts vivos y el historial conserva el nombre anterior.
+
+## Decisions taken on 2026-12-25
+
+- Lectura de amor premium por integración: la última posición de la instrucción
+  narrativa y la voz «Hacia dónde va» abren desde lo visible de su carta y ponderan
+  lo que trajeron las demás posiciones, sin re-nombrar cartas, respondiendo la
+  pregunta con su plazo si lo trae; el anti-eco de la voz va sin citar las frases
+  prohibidas («con las condiciones actuales», «no es un destino»), que el modelo
+  repetía. Un lote de 10 lecturas de amor, con la base del laboratorio sincronizada
+  desde `core/fixtures/prompts.json`, se repuntuó con GLM-5.3 (rúbrica de 5
+  criterios × 5): 17,2/25 de promedio, sobre la meta de ≥16/25; la integración fue
+  el criterio más bajo (2–4). La meta se alcanza y la síntesis solo-amor no se
+  restaura: sigue retirada por la repetición medida en las pasadas anteriores.
+- Artículo el/la al nombrar las cartas: el prompt de lectura lo ordena («con su
+  artículo», tope 340) y el guard marca el nombre pelón o el artículo contrario
+  con reparación automática; verificado en el laboratorio con una lectura de
+  amor nueva (seis artículos correctos).
+- Precios terminados en 5, siempre: la escalera oficial es **Una pregunta $45 · Sí o no $125 ·
+  Consulta $195 · Consulta larga $295 · Lectura de amor $395**. La fuente única de siembra es
+  `PRODUCT_CATALOG` (`core/services/products.py`); `Product.clean()` rechaza cualquier precio que
+  no termine en 5 y el runtime lee los precios de la DB, nunca de los prompts (un test guard falla
+  si un prompt lleva un monto). Supersede la escalera de ejemplo 129/199/299/399 del plan.
+- No hay servicio gratis: la muestra gratuita se reemplaza por **Una pregunta**, un producto
+  pagado normal y repetible de una carta a $45 (tarjeta `una-pregunta-whatsapp`). Se eliminan
+  `Spread.is_sample`, el índice `one_sample_spread`, `Conversation.sample_used_at` y el concepto
+  de muestra única por número (migraciones 0038-0040); la tirada `muestra` se renombra a
+  `una-pregunta`. Supersede las decisiones del 2026-12-05 sobre la muestra gratis.
+- `seed_products` siembra el catálogo por `(lexa, slug)` sin pisar ediciones del admin salvo
+  `--force`, y nunca toca `pay_link`: los links de Mercado Pago se crean a mano por producto.
+
+- Los cinco productos cuestan 45/125/195/295/395, todos terminados en 5, sembrados por
+  `seed_products` desde `PRODUCT_CATALOG`.
 
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction
   (conversation, rate limit, queue). Webhook, worker and terminal are drivers, never logic; the
-  state transitions land with `sample-whatsapp`.
+  state transitions land with `una-pregunta-whatsapp`.
 - `Channel` protocol with a console adapter and a GoWA adapter; GoWA parsing and
   sending stay in `core/channels/gowa.py`.
 - `now` and `rng` are injected arguments so time and draws are testable.
@@ -190,6 +258,6 @@ instrucción de preguntas y la propia, y el guard acepta 90–220/3. Alinear el 
 
 ## Board
 
-Odoo project `alexa-tarot`. Stages: Backlog, Sprint Backlog, Sprint in Progress,
+Odoo project `lexa-tarot`. Stages: Backlog, Sprint Backlog, Sprint in Progress,
 Sprint Complete. Each card carries the frozen line `daridev: card/<slug>`, the tags
 `django`, `ai` and `agent`, and one subtask per step.

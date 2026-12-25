@@ -44,7 +44,7 @@ class ProductSpreadTests(TestCase):
             "kind": "questions",
             "questions": 3,
             "spread": self.consulta,
-            "price": "199",
+            "price": "195",
         }
         data.update(overrides)
         return Product(**data)
@@ -103,7 +103,7 @@ class ProductSpreadTests(TestCase):
                 "name": "QA",
                 "kind": "questions",
                 "questions": 1,
-                "price": "99.00",
+                "price": "95.00",
                 "pay_link": "",
                 "intake": "[]",
                 "active": "on",
@@ -165,15 +165,15 @@ class ModelInvariantTests(TestCase):
         with self.assertRaises(ValidationError):
             conversation.full_clean()
 
-    def test_reading_str_for_sample_and_narrative(self):
+    def test_reading_str_for_una_pregunta_and_narrative(self):
         conversation = Conversation.objects.create(
             agent=self.agent, phone="5215512345678"
         )
-        sample = Reading(conversation=conversation, cards=[{"id": "mago"}])
-        self.assertIn("muestra", str(sample))
+        una_pregunta = Reading(conversation=conversation, cards=[{"id": "mago"}])
+        self.assertIn("una pregunta", str(una_pregunta))
 
         product = Product.objects.create(
-            agent=self.agent, slug="amor", name="Amor", kind="narrative", questions=0, price="399"
+            agent=self.agent, slug="amor", name="Amor", kind="narrative", questions=0, price="395"
         )
         narrative = Reading(conversation=conversation, product=product, cards=[{"id": "mago"}])
         self.assertIn("lectura narrativa", str(narrative))
@@ -196,13 +196,13 @@ class ModelInvariantTests(TestCase):
 
 
 class AgentSeedTests(TestCase):
-    def test_seed_creates_alexa_with_both_prompts(self):
+    def test_seed_creates_lexa_with_both_prompts(self):
         call_command("seed_agent")
-        agent = Agent.objects.get(slug="alexa")
+        agent = Agent.objects.get(slug="lexa")
         fields = json.loads(
             Path("core/fixtures/dev.json").read_text(encoding="utf-8")
         )[0]["fields"]
-        self.assertEqual(agent.name, "Alexa")
+        self.assertEqual(agent.name, "Lexa")
         self.assertEqual(agent.persona_prompt, fields["persona_prompt"])
         self.assertEqual(agent.reading_prompt, fields["reading_prompt"])
         self.assertEqual(
@@ -227,12 +227,12 @@ class AgentSeedTests(TestCase):
         call_command("seed_agent")
         self.assertEqual(Agent.objects.count(), 1)
         agent = Agent.objects.get()
-        self.assertEqual(agent.slug, "alexa")
-        self.assertEqual(agent.name, "Alexa")
+        self.assertEqual(agent.slug, "lexa")
+        self.assertEqual(agent.name, "Lexa")
 
     def test_seed_is_idempotent(self):
         call_command("seed_agent")
         call_command("seed_agent")
-        self.assertEqual(Agent.objects.filter(slug="alexa").count(), 1)
+        self.assertEqual(Agent.objects.filter(slug="lexa").count(), 1)
 
 

@@ -1,6 +1,6 @@
 [
   {
-    "name": "Nadia (muestra)",
+    "name": "Nadia (una pregunta)",
     "steps": [
       {
         "question": "¿Me conviene aceptar la sociedad con mi hermano?",
@@ -16,7 +16,7 @@
         "reply": {
           "burbujas": [
             "En El Sol veo a un niño que monta un caballo blanco y levanta un estandarte rojo, con los girasoles girados hacia el mismo lado. Esto quiere decir que lo que traen ya está a la vista y se sostiene.",
-            "El sol grande llena el cielo y deja poco rincón en sombra. Se inclina a que sí, con la condición de poner por escrito lo que hoy va de palabra.",
+            "El sol grande llena el cielo y deja poco rincón en sombra. Se ve que sí puede sostenerse, con la condición de poner por escrito lo que hoy va de palabra.",
             "Hoy se ve el camino más claro que ayer."
           ]
         }
@@ -24,7 +24,7 @@
     ],
     "client": {
       "name": "Nadia",
-      "product": "Muestra",
+      "product": "Una pregunta",
       "situation": "sociedad con su hermano"
     }
   },
@@ -46,7 +46,7 @@
           "veredicto": "no_por_ahora",
           "burbujas": [
             "En La Luna veo un cangrejo que sale despacio del agua y dos animales que aúllan bajo una luna con cara. No es que no haya salida, es que hoy no la ves.",
-            "El sendero entre las torres se pierde en la penumbra y todavía no se distingue el final. Se inclina a no por ahora.",
+            "El sendero entre las torres se pierde en la penumbra y todavía no se distingue el final. Por ahora no se ve que sea el momento.",
             "El agua quieta pide tiempo antes de moverse."
           ]
         }
@@ -67,7 +67,7 @@
           "burbujas": [
             "En el Ocho de Copas invertido veo a alguien de espaldas que deja ocho copas alineadas y camina hacia las montañas. No firmes nada mientras sigas en esta bruma.",
             "Bajo la luna, el bastón marca el paso pero el rumbo todavía no está claro.",
-            "Si nada cambia, esto se queda igual."
+            "Si se queda igual, esto no avanza: por ahora la respuesta es no por ahora."
           ]
         }
       },
@@ -86,7 +86,7 @@
           "veredicto": "si",
           "burbujas": [
             "En el Seis de Bastos veo a un jinete con una vara coronada de laurel que entra entre gente que levanta más varas. Eso quiere decir que el esfuerzo encuentra su premio.",
-            "El caballo va al paso, sin carrera: lo que se sostiene se sostiene a diario. Se inclina a sí.",
+            "El caballo va al paso, sin carrera: lo que se sostiene se sostiene a diario. Se ve que sí puede ser.",
             "Hoy se ve el reconocimiento después del trabajo."
           ]
         }
@@ -147,7 +147,7 @@
         "reply": {
           "burbujas": [
             "En La Emperatriz veo un campo de trigo bajo el trono y un escudo con el símbolo de Venus. Esto quiere decir que hay dónde crecer y con qué.",
-            "El agua corre detrás del asiento y el bosque da sombra. Se inclina a que sí, si te das el tiempo de echar raíces.",
+            "El agua corre detrás del asiento y el bosque da sombra. Se ve que sí puede ser, si te das el tiempo de echar raíces.",
             "Hoy se ve una base que puede sostenerse."
           ]
         }
@@ -166,7 +166,7 @@
         "reply": {
           "burbujas": [
             "En el Nueve de Copas veo a un hombre sentado y sonriente ante un arco de copas alineadas. Esto quiere decir que hay un bienestar que ya está puesto.",
-            "El suelo de madera y el fondo claro dejan ver que nada se esconde. Se inclina a que sí, sin apurarlo.",
+            "El suelo de madera y el fondo claro dejan ver que nada se esconde. Se ve que sí puede ser, sin apurarlo.",
             "El gusto se sostiene mejor cuando se comparte."
           ]
         }
@@ -185,7 +185,7 @@
         "reply": {
           "burbujas": [
             "En el As de Bastos veo una mano que sale de una nube con una vara que ya tiene hojas. Esto quiere decir que la chispa viene con con qué crecer.",
-            "Al fondo hay un castillo sobre la colina y un río. Se inclina a que sí, con un primer paso concreto.",
+            "Al fondo hay un castillo sobre la colina y un río. Se ve que sí puede sostenerse, con un primer paso concreto.",
             "Hoy se ve el arranque, no la obra terminada."
           ]
         }
@@ -246,7 +246,7 @@
         "reply": {
           "burbujas": [
             "En el Seis de Oros veo a un comerciante con una balanza que reparte monedas a dos que las piden. Esto quiere decir que hay un intercambio justo.",
-            "El manto rojo y el pueblo al fondo muestran que el reparto se ve. Se inclina a que sí, con las cuentas claras.",
+            "El manto rojo y el pueblo al fondo muestran que el reparto se ve. Se ve que sí puede sostenerse, con las cuentas claras.",
             "Hoy se ve a quién se le da y cuánto."
           ]
         }
@@ -265,7 +265,7 @@
         "reply": {
           "burbujas": [
             "En el Tres de Espadas invertido veo tres filos clavados en un corazón bajo la lluvia que empieza a escampar. Esto quiere decir que la herida está de salida, no de entrada.",
-            "Las nubes siguen grises pero el agua cae menos. Se inclina a que sí, si el acuerdo no vuelve a abrir lo mismo.",
+            "Las nubes siguen grises pero el agua cae menos. Se ve que sí puede ser, si el acuerdo no vuelve a abrir lo mismo.",
             "Hoy se ve una herida cerrándose, no una puerta abierta."
           ]
         }
@@ -284,7 +284,7 @@
         "reply": {
           "burbujas": [
             "En el Seis de Espadas veo un barquero que cruza el agua en calma con una mujer y un niño. Esto quiere decir que hay un tránsito hacia algo menos pesado.",
-            "Las seis espadas van clavadas en la proa y el agua no se mueve. Se inclina a que sí, con el cierre bien ordenado.",
+            "Las seis espadas van clavadas en la proa y el agua no se mueve. Se ve que sí puede sostenerse, con el cierre bien ordenado.",
             "Hoy se ve la otra orilla, no el viaje entero."
           ]
         }
@@ -303,7 +303,7 @@
         "reply": {
           "burbujas": [
             "En el Nueve de Oros veo a una mujer con un halcón en la mano paseando por un jardín cargado de racimos. Esto quiere decir que lo construido da para vivir.",
-            "La casa señorial al fondo marca el esfuerzo de años. Se inclina a que sí, con la subida explicada.",
+            "La casa señorial al fondo marca el esfuerzo de años. Se ve que sí puede sostenerse, con la subida explicada.",
             "Hoy se ve el fruto, no la siembra."
           ]
         }
@@ -322,7 +322,7 @@
         "reply": {
           "burbujas": [
             "En el Nueve de Espadas invertido veo a una mujer en la cama con las manos en la cara y nueve espadas colgadas. Esto quiere decir que la preocupación ocupa más de lo que el cuerpo sostiene.",
-            "El embozo bordado y el cuarto oscuro dejan ver que el desvelo es de noche. Se inclina a que baje, si le pones horario a lo que te quita el sueño.",
+            "El embozo bordado y el cuarto oscuro dejan ver que el desvelo es de noche. Puede bajar, si le pones horario a lo que te quita el sueño.",
             "Hoy se ve cansancio, no una sentencia."
           ]
         }
@@ -385,7 +385,7 @@
             "En Los Enamorados hay un ángel que bendice a dos que se miran entre dos árboles. El vínculo pide una elección, no una espera.",
             "En el Dos de Espadas hay una venda en los ojos y dos filos cruzados. Lo que no estás viendo es que la duda también es una decisión.",
             "El Ermitaño alumbra un solo paso con su linterna. El consejo es bajar el ritmo antes de pedir una respuesta.",
-            "En La Estrella una mujer vierte agua de dos jarras bajo un cielo lleno de estrellas. Se inclina a que la calma vuelve, paso a paso."
+            "En La Estrella una mujer vierte agua de dos jarras bajo un cielo lleno de estrellas. La calma puede volver, paso a paso."
           ]
         }
       }
@@ -395,5 +395,136 @@
       "product": "Lectura de amor",
       "situation": "una relación que se está enfriando"
     }
+  },
+  {
+    "name": "Regresión barcos (amor)",
+    "steps": [
+      {
+        "question": "¿Debería esperar a que mi pareja cambie?",
+        "kind": "narrative",
+        "cards": [
+          {
+            "id": "bastos-03",
+            "name": "Tres de Bastos",
+            "position": "La otra persona",
+            "reversed": true
+          },
+          {
+            "id": "mayor-21-mundo",
+            "name": "El Mundo",
+            "position": "Hacia dónde va",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Tres de Bastos invertido veo a alguien que mira los barcos que se alejan con los bastones clavados en la tierra, sin avanzar.",
+            "En El Mundo veo a una figura bailando dentro de una corona de laurel. Si las condiciones siguen como están, la situación va hacia un cierre."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "situation": "¿Debería esperar a que mi pareja cambie?"
+    }
+  },
+  {
+    "name": "Regresión dirección invertida (consejo)",
+    "steps": [
+      {
+        "question": "¿Qué consejo me dan las cartas sobre esta pena?",
+        "kind": "questions",
+        "cards": [
+          {
+            "id": "espadas-03",
+            "name": "Tres de Espadas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En el Tres de Espadas invertido veo tres espadas clavadas en un corazón rojo bajo una lluvia gris, con la herida todavía abierta. Esto habla de sanar y soltar poco a poco."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Regresión género sin antecedente (amor)",
+    "steps": [
+      {
+        "question": "¿Debería esperar a que mi pareja cambie?",
+        "kind": "narrative",
+        "cards": [
+          {
+            "id": "mayor-01-mago",
+            "name": "El Mago",
+            "position": "Tú en la relación",
+            "reversed": true
+          },
+          {
+            "id": "espadas-03",
+            "name": "Tres de Espadas",
+            "position": "El consejo",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "burbujas": [
+            "En El Mago invertido veo recursos sin usar sobre la mesa. Lo que se ve claro es que tu parte es recuperar la calma, y no lo veo claro en cuanto al cambio de ella."
+          ]
+        }
+      }
+    ],
+    "client": {
+      "situation": "¿Debería esperar a que mi pareja cambie?"
+    }
+  },
+  {
+    "name": "Regresión tu tendencia (binario)",
+    "steps": [
+      {
+        "question": "¿Debo aceptar el trabajo que me ofrecieron en otra ciudad?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "copas-rey",
+            "name": "Rey de Copas",
+            "position": "respuesta",
+            "reversed": true
+          }
+        ],
+        "reply": {
+          "veredicto": "no_por_ahora",
+          "burbujas": [
+            "En el Rey de Copas invertido veo un trono con la copa desbordada. Lo que se mueve en tu tendencia es la duda de hoy, así que la respuesta es no por ahora."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Regresión depende de ti (binario)",
+    "steps": [
+      {
+        "question": "¿Debe guardar la mitad de mis ingresos para invertirlo en cripto?",
+        "kind": "binary",
+        "cards": [
+          {
+            "id": "copas-sota",
+            "name": "Sota de Copas",
+            "position": "respuesta",
+            "reversed": false
+          }
+        ],
+        "reply": {
+          "veredicto": "depende_de_ti",
+          "burbujas": [
+            "En la Sota de Copas veo una copa con un pez asomando junto al mar. A mí me suena que la respuesta depende de ti: la carta pide mirar tus números con calma antes de decidir."
+          ]
+        }
+      }
+    ]
   }
 ]

@@ -35,6 +35,7 @@ def _catalog(deck):
     return {
         card.slug: {
             "id": card.slug,
+            "deck": deck.slug,
             "name": card.name,
             "arcana": card.arcana,
             "suit": card.suit,
