@@ -635,6 +635,36 @@ class ReadingPromptTests(DeckCatalogMixin, TestCase):
         self.assertIn("no copies frases del mazo", _ct(retry[-1]))
         self.assertIn("Copia literal", _ct(retry[-1]))
 
+    @patch("core.services.reading.llm.complete")
+    def test_deck_copy_retry_gets_an_extra_attempt(self, complete):
+        catalog = {
+            "mayor-18-luna": {
+                "meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir.",
+                "reversed_meaning": "La confusión se volvió refugio: prefieres no saber para no tener que decidir.",
+                "other_meaning": "Llega con niebla.",
+                "other_reversed_meaning": "Llega con la niebla espesa.",
+                "image_description": "Dos animales aúllan bajo una luna con cara y un cangrejo sale del agua entre dos torres grises al fondo.",
+                "image_description_reversed": "Dos animales aúllan bajo una luna con cara y un cangrejo sale del agua entre dos torres grises al fondo.",
+                "keywords": ["confusión", "refugio"],
+                "reversed_keywords": ["confusión", "refugio"],
+                "lean": "no",
+                "reversed_lean": "no",
+            }
+        }
+        copy = '{"burbujas": ["La confusión se volvió refugio prefieres no saber para no tener que decidir y hoy escribes lo que pesa en tu pecho."]}'
+        clean = '{"veredicto": "no_por_ahora", "burbujas": ["En La Luna veo dos animales que aúllan bajo la luna con cara y un cangrejo que sale del agua entre dos torres grises al fondo.", "Esto quiere decir que todavía no ves claro qué pesa más y la decisión queda en pausa, sin prisa por decidir hoy."]}'
+        complete.side_effect = [copy, copy, copy, clean]
+        got = self.read(
+            "¿qué hago?",
+            [{"id": "mayor-18-luna", "name": "La Luna", "position": "respuesta", "reversed": True}],
+            "binary",
+            prompt="eres tarotista",
+            catalog=catalog,
+        )
+        self.assertEqual(complete.call_count, 4)
+        self.assertIn("aúllan", got.bubbles[0])
+        self.assertEqual(got.verdict, "no_por_ahora")
+
     @patch("core.management.commands.chat.reading.read")
     def test_chat_uses_the_agent_prompt_and_model(self, read):
         read.return_value = reading.Reading(["ok"])

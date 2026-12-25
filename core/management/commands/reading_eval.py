@@ -95,6 +95,7 @@ class Command(BaseCommand):
                     block="time" if step.get("time") else None,
                     question=question,
                     history=[b for item in history for b in item["bubbles"]],
+                    verdict=result.verdict,
                 )
                 total += 1
                 issue_total += len(issues)

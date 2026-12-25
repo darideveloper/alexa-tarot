@@ -230,6 +230,70 @@ class ReadingGuardTests(TestCase):
         )
         self.assertIn("gender_assumption", codes(found))
 
+    def test_visual_anchor_flags_unanchored_claims(self):
+        found = reading_guard.check(
+            ["En La Luna invertida veo un castillo de cristal con dragones volando sobre el mar de lava. Esto quiere decir que hay confusión."],
+            [CARD],
+            "questions",
+            catalog=CATALOG,
+        )
+        self.assertIn("visual_anchor", codes(found))
+
+    def test_visual_anchor_clean_description_passes(self):
+        found = reading_guard.check(
+            ["En La Luna invertida veo un cangrejo rojo que cuelga sobre el agua entre dos torres. Esto quiere decir que hay confusión."],
+            [CARD],
+            "questions",
+            catalog=CATALOG,
+        )
+        self.assertNotIn("visual_anchor", codes(found))
+
+    def test_verdict_integration_missing_is_flagged(self):
+        found = reading_guard.check(
+            ["La carta habla de paciencia y de mirar con calma antes de moverte."],
+            [CARD],
+            "binary",
+            verdict="todavia_no",
+        )
+        self.assertIn("verdict_integration", codes(found))
+
+    def test_verdict_integrated_passes(self):
+        found = reading_guard.check(
+            ["La carta habla de paciencia: la respuesta es todavía no, mejor esperar."],
+            [CARD],
+            "binary",
+            verdict="todavia_no",
+        )
+        self.assertNotIn("verdict_integration", codes(found))
+
+    def test_horizon_missing_is_flagged(self):
+        cards = [{**CARD, "position": "Hacia dónde va"}]
+        found = reading_guard.check(
+            ["La situación se mueve hacia un cierre que deja espacio para renovarse."],
+            cards,
+            "narrative",
+            question="¿Cómo estará mi relación dentro de 5 años?",
+        )
+        self.assertIn("horizon_missing", codes(found))
+
+    def test_muletilla_budget_across_session(self):
+        found = reading_guard.check(
+            ["No lo veo claro todavía, pero hay una señal en la carta."],
+            [CARD],
+            "questions",
+            history=["No lo veo claro desde aquí tampoco.", "No lo veo claro en este tramo."],
+        )
+        self.assertIn("session_repeat", codes(found))
+
+    def test_ella_for_the_figure_is_not_flagged(self):
+        found = reading_guard.check(
+            ["La figura yace con las manos juntas y tres espadas sobre ella."],
+            [CARD],
+            "questions",
+            question="¿Debería esperar a que mi pareja cambie?",
+        )
+        self.assertNotIn("gender_assumption", codes(found))
+
     def test_session_repeat_is_flagged(self):
         found = reading_guard.check(
             ["Puede ser que falte decidir por dónde empezar el camino."],

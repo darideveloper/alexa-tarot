@@ -31,7 +31,7 @@ BANNED = (
     ("disclaimer", re.compile(r"\bno es (un |una )?(consejo|recomendación)\b|\bno una recomendación\b|\bsolo leo cartas\b|\bconsúltalo? con (alguien|un experto|un profesional)\b", re.I), "No incluyas descargos («solo leo cartas», «no es consejo»); responde desde las cartas sin disclaimer."),
     ("instruction_echo", re.compile(r"\bcon las condiciones actuales\b|\bno es un destino\b", re.I), "No repitas las palabras de la instrucción de voz; dilo con la imagen de la carta."),
     ("colloquialism", re.compile(r"\ba lo loco\b|\bpasó de la raya\b|\bno cuaja\b|\bde volada\b|\bchido\b", re.I), "Evita coloquialismos marcados; tono cuidado."),
-    ("no_x_sino_y", re.compile(r"\bno (?!solo\b)[\wáéíóúüñ]+(?: \w+){0,4} sino\b", re.I), "Evita la fórmula «no X sino Y»; dilo en positivo."),
+    ("no_x_sino_y", re.compile(r"\bno (?!solo\b)[\wáéíóúüñ]+(?:[,\s]\w+){0,7} sino\b", re.I), "Evita la fórmula «no X sino Y»; dilo en positivo."),
 )
 
 PROFESSIONAL = (
@@ -125,9 +125,23 @@ def _sanctioned(gram):
     return any(gram in phrase or phrase in gram for phrase in SANCTIONED_PHRASES)
 
 
+MULETILLAS = ("no lo veo claro", "a mí me suena", "puede ser que")
+
+
 def _session_repeat(text, history):
     if not history:
         return []
+    past_text = " ".join(history).lower()
+    lowered = text.lower()
+    for phrase in MULETILLAS:
+        if phrase in lowered and past_text.count(phrase) + lowered.count(phrase) > 2:
+            return [
+                Issue(
+                    "session_repeat",
+                    f"La muletilla «{phrase}» ya se usó antes en esta sesión; varía la fórmula.",
+                    phrase,
+                )
+            ]
     past = set()
     for bubble in history:
         past |= _ngrams(_words(bubble), 5)
@@ -167,20 +181,26 @@ VISUAL_MARKERS = (
 )
 
 
-def _visual_claim(text, cards):
+def _segment(text, card):
     lowered = text.lower()
+    core = _core(card.get("name", ""))
+    idx = lowered.find(core) if core else -1
+    if idx < 0:
+        return ""
+    seg = lowered[idx:]
+    cut = len(seg)
+    for marker in VISUAL_MARKERS:
+        j = seg.find(marker)
+        if j > 0:
+            cut = min(cut, j)
+    return seg[:cut]
+
+
+def _visual_claim(text, cards):
     for card in cards:
-        core = _core(card.get("name", ""))
-        idx = lowered.find(core) if core else -1
-        if idx < 0:
+        seg = _segment(text, card)
+        if not seg:
             continue
-        seg = lowered[idx:]
-        cut = len(seg)
-        for marker in VISUAL_MARKERS:
-            j = seg.find(marker)
-            if j > 0:
-                cut = min(cut, j)
-        seg = seg[:cut]
         hits = [
             word
             for word in VISUAL_ABSTRACT
@@ -194,6 +214,85 @@ def _visual_claim(text, cards):
                     ", ".join(hits),
                 )
             ]
+    return []
+
+
+STOPWORDS = {
+    "para", "como", "esta", "esto", "sobre", "entre", "hacia", "desde",
+    "tiene", "donde", "cuando", "mientras",
+}
+
+
+def _content_words(text):
+    return {w for w in _words(text) if len(w) >= 4 and w not in STOPWORDS}
+
+
+def _visual_anchor(text, cards, catalog):
+    if not catalog:
+        return []
+    for card in cards:
+        entry = catalog.get(card.get("id"))
+        if entry is None:
+            continue
+        field = "image_description_reversed" if card.get("reversed") else "image_description"
+        desc_words = _content_words(entry.get(field, ""))
+        if not desc_words:
+            continue
+        seg_words = _content_words(_segment(text, card))
+        if len(seg_words) < 6:
+            continue
+        if len(desc_words & seg_words) < 2:
+            return [
+                Issue(
+                    "visual_anchor",
+                    "Lo visible que describes no coincide con la descripción verificada de la carta; descríbela con sus elementos.",
+                    card.get("name", ""),
+                )
+            ]
+    return []
+
+
+VERDICT_PHRASES = {
+    "si": ("la respuesta es sí",),
+    "no_por_ahora": ("no por ahora",),
+    "todavia_no": ("todavía no",),
+}
+
+
+def _verdict_integration(text, kind, verdict):
+    if kind != "binary" or not verdict:
+        return []
+    phrases = VERDICT_PHRASES.get(verdict, ())
+    lowered = text.lower()
+    if phrases and not any(p in lowered for p in phrases):
+        return [
+            Issue(
+                "verdict_integration",
+                "El veredicto del campo no aparece dicho en la lectura; intégralo en una burbuja.",
+                verdict,
+            )
+        ]
+    return []
+
+
+HORIZON_RE = re.compile(r"(\d+)\s*(años|meses|semanas|días)", re.I)
+
+
+def _horizon(bubbles, question, kind):
+    if kind != "narrative" or not bubbles:
+        return []
+    match = HORIZON_RE.search(question or "")
+    if not match:
+        return []
+    last = bubbles[-1].lower()
+    if match.group(1) not in last and match.group(2).lower() not in last:
+        return [
+            Issue(
+                "horizon_missing",
+                "La pregunta trae un plazo y la última posición no lo nombra; nómbralo ahí.",
+                match.group(0),
+            )
+        ]
     return []
 
 
@@ -311,10 +410,21 @@ FIGURE_BLEED = re.compile(
 )
 
 
+def _pronoun_unanchored(text, pattern, antecedent_ok):
+    if antecedent_ok:
+        return False
+    for match in pattern.finditer(text):
+        before = text[max(0, match.start() - 60) : match.start()].lower()
+        if any(w in before for w in ("figura", "moneda", "carta", "imagen")):
+            continue
+        return True
+    return False
+
+
 def _gender_assumption(text, question, cards=()):
     found = []
     q = question or ""
-    if PRONOUN_FEM.search(text) and not GENDERED_FEM.search(q):
+    if _pronoun_unanchored(text, PRONOUN_FEM, GENDERED_FEM.search(q)):
         found.append(
             Issue(
                 "gender_assumption",
@@ -322,7 +432,7 @@ def _gender_assumption(text, question, cards=()):
                 "ella",
             )
         )
-    if PRONOUN_MASC.search(text) and not GENDERED_MASC.search(q):
+    if _pronoun_unanchored(text, PRONOUN_MASC, GENDERED_MASC.search(q)):
         found.append(
             Issue(
                 "gender_assumption",
@@ -402,7 +512,14 @@ def _gender(text, cards):
 
 
 def check(
-    bubbles, cards=(), kind="questions", catalog=None, block=None, question="", history=()
+    bubbles,
+    cards=(),
+    kind="questions",
+    catalog=None,
+    block=None,
+    question="",
+    history=(),
+    verdict="",
 ):
     """Return every issue found in one reading."""
     text = " ".join(bubbles)
@@ -423,5 +540,8 @@ def check(
     issues.extend(_verdict_language(text, kind, block))
     issues.extend(_session_repeat(text, history))
     issues.extend(_visual_claim(text, cards))
+    issues.extend(_visual_anchor(text, cards, catalog))
+    issues.extend(_verdict_integration(text, kind, verdict))
+    issues.extend(_horizon(bubbles, question, kind))
 
     return issues

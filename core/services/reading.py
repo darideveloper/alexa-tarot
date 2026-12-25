@@ -53,6 +53,9 @@ RETRY_CODES = {
     "no_x_sino_y",
     "session_repeat",
     "visual_claim",
+    "visual_anchor",
+    "verdict_integration",
+    "horizon_missing",
 }
 RETRY_ATTEMPTS = 3
 ACTION_START = re.compile(
@@ -465,8 +468,12 @@ def read(
             block=block,
             question=question,
             history=prev_bubbles,
+            verdict=result.verdict,
         )
-        for _ in range(RETRY_ATTEMPTS):
+        limit = RETRY_ATTEMPTS + (
+            1 if any(issue.code == "deck_copy" for issue in issues) else 0
+        )
+        for _ in range(limit):
             if not any(issue.code in RETRY_CODES for issue in issues):
                 break
             fresh = any(issue.code == "deck_copy" for issue in issues)
@@ -499,10 +506,14 @@ def read(
                 block=block,
                 question=question,
                 history=prev_bubbles,
+                verdict=retry_result.verdict,
             )
-            if _rank(retry_issues, retry_result.bubbles, kind, block) < _rank(
-                issues, result.bubbles, kind, block
-            ):
+            improved = _rank(
+                retry_issues, retry_result.bubbles, kind, block
+            ) < _rank(issues, result.bubbles, kind, block) or {
+                issue.code for issue in retry_issues
+            } < {issue.code for issue in issues}
+            if improved:
                 result, text, issues = retry_result, retry_text, retry_issues
         if trace is not None:
             trace["issues"] = [issue.code for issue in issues]

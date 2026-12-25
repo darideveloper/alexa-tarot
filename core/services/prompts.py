@@ -95,7 +95,7 @@ PROMPT_RULES = {
     "reading.instructions.narrative": PromptRule(
         name="Instrucciones · Narrativa",
         kind="instruccion",
-        max_words=80,
+        max_words=95,
         required=("350-450", "5-6", "cada posición"),
     ),
     "reading.instructions.time": PromptRule(
@@ -158,7 +158,8 @@ DEFAULTS = {
         "más o para menos, no fuerces el largo. Cubre cada posición en orden, una por "
         "burbuja; abre cada una desde un elemento visible en palabras simples y "
         "nombra cada carta una vez. La última muestra hacia dónde sigue la situación "
-        "con las condiciones actuales, sin destino ni tarea."
+        "con las condiciones actuales, sin destino ni tarea. Si la pregunta trae un "
+        "plazo (años, meses), nómbralo en la última posición."
     ),
     "reading.instructions.time": (
         'Devuelve solo JSON: {"burbujas": ["...", "..."]}: tres burbujas, una por '

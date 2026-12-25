@@ -43,7 +43,7 @@
     "key": "reading.instructions.narrative",
     "name": "Instrucciones · Narrativa",
     "kind": "instruccion",
-    "text": "Devuelve solo JSON: {\"burbujas\": [\"...\", \"...\"]}. Normalmente 350-450 palabras en 5-6 burbujas, unas 75 por burbuja y sin markdown; si una posición da para más o para menos, no fuerces el largo. Cubre cada posición en orden, una por burbuja; abre cada una desde un elemento visible en palabras simples y nombra cada carta una vez. La última muestra hacia dónde sigue la situación con las condiciones actuales, sin destino ni tarea.",
+    "text": "Devuelve solo JSON: {\"burbujas\": [\"...\", \"...\"]}. Normalmente 350-450 palabras en 5-6 burbujas, unas 75 por burbuja y sin markdown; si una posición da para más o para menos, no fuerces el largo. Cubre cada posición en orden, una por burbuja; abre cada una desde un elemento visible en palabras simples y nombra cada carta una vez. La última muestra hacia dónde sigue la situación con las condiciones actuales, sin destino ni tarea. Si la pregunta trae un plazo (años, meses), nómbralo en la última posición.",
     "description": "",
     "active": true
   },
