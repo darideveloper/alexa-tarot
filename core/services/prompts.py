@@ -21,7 +21,7 @@ PROMPT_RULES = {
     "agent.persona": PromptRule(
         name="Persona de Lexa",
         kind="persona",
-        max_words=300,
+        max_words=330,
         required=(
             "Identidad",
             "Tono",
@@ -45,7 +45,7 @@ PROMPT_RULES = {
     "agent.reading": PromptRule(
         name="Prompt de lectura",
         kind="reading",
-        max_words=240,
+        max_words=280,
         required=(
             "cercana",
             "sin markdown",

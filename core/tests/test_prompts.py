@@ -84,7 +84,7 @@ class PromptTests(TestCase):
         with self.assertRaises(ValidationError):
             prompt.full_clean()
 
-    def test_persona_rejects_more_than_300_words(self):
+    def test_persona_rejects_excess_words(self):
         text = "Identidad. " + "palabra " * 400
         with self.assertRaises(ValidationError):
             prompts.validate_prompt("agent.persona", text)
