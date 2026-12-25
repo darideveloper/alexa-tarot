@@ -5,9 +5,11 @@ DB-free and the suite never touches the network. Per-kind rules live in
 docs/plan-arquitectura.md §10.2.
 """
 
+import base64
 import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from core.services import deck, llm, prompts, reading_guard
 
@@ -245,6 +247,7 @@ def build_messages(
         lines.append(f"Pregunta: {question}")
     lines += ["", "Cartas:"]
     positions = set()
+    images = []
     for card in cards:
         meaning = _meaning(catalog, card["id"])
         orient_label = ", invertida" if card["reversed"] else ""
@@ -269,6 +272,10 @@ def build_messages(
         lines.append(
             f"- {card['name']} ({card['position']}{orient_label}): {visible}{text}{suffix}"
         )
+        if not compact:
+            part = _image_part(meaning, card)
+            if part is not None:
+                images.append((card, part))
     if time_block:
         lines += [
             "",
@@ -285,7 +292,37 @@ def build_messages(
         lines += [""] + voice
     if not time_block:
         lines += ["", _instructions(kind)]
-    return [{"role": "system", "content": prompt}, {"role": "user", "content": "\n".join(lines)}]
+    user_text = "\n".join(lines)
+    if not images:
+        content = user_text
+    else:
+        content = [{"type": "text", "text": user_text}]
+        for card, part in images:
+            label = (
+                f"Imagen: {card['name']} ({card['position']}"
+                f"{', invertida' if card['reversed'] else ''})"
+            )
+            content.append({"type": "text", "text": label})
+            content.append(part)
+    return [{"role": "system", "content": prompt}, {"role": "user", "content": content}]
+
+
+STATIC_CARDS = Path(__file__).resolve().parents[2] / "static" / "cards"
+
+
+def _image_part(entry, card):
+    deck_slug = entry.get("deck")
+    if not deck_slug:
+        return None
+    folder = f"{deck_slug}-inv" if card["reversed"] else deck_slug
+    path = STATIC_CARDS / folder / f"{card['id']}.webp"
+    if not path.is_file():
+        return None
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return {
+        "type": "image_url",
+        "image_url": {"url": f"data:image/webp;base64,{encoded}"},
+    }
 
 
 def _paragraphs(text):

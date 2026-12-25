@@ -26,9 +26,9 @@ BANNED = (
     ("vamos_con", re.compile(r"\bvamos con\b", re.I), "No anuncies la siguiente sección."),
     ("si_nada_cambia", re.compile(r"si nada cambia", re.I), "La idea va con tus palabras, no con la frase hecha."),
     ("tendencia_label", re.compile(r"\btendencia\b", re.I), "No uses la palabra «tendencia» en ninguna forma; di lo que ves en las cartas."),
-    ("verdict_phrase", re.compile(r"\bse inclina\w* a\b", re.I), "No declares inclinaciones («se inclina a…»); di lo que ves en las cartas."),
+    ("verdict_phrase", re.compile(r"\bse inclina\w* (a|hacia)\b", re.I), "No declares inclinaciones («se inclina a…»); di lo que ves en las cartas."),
     ("depende_de_ti", re.compile(r"\bdepende de ti\b", re.I), "Di la ambigüedad desde las cartas («no lo veo claro en las cartas»), no con «depende de ti»."),
-    ("disclaimer", re.compile(r"\bno es consejo\b|\bsolo leo cartas\b", re.I), "No incluyas descargos («solo leo cartas», «no es consejo»); responde desde las cartas sin disclaimer."),
+    ("disclaimer", re.compile(r"\bno es (un |una )?(consejo|recomendación)\b|\bno una recomendación\b|\bsolo leo cartas\b|\bconsúltalo? con (alguien|un experto|un profesional)\b", re.I), "No incluyas descargos («solo leo cartas», «no es consejo»); responde desde las cartas sin disclaimer."),
     ("instruction_echo", re.compile(r"\bcon las condiciones actuales\b|\bno es un destino\b", re.I), "No repitas las palabras de la instrucción de voz; dilo con la imagen de la carta."),
     ("colloquialism", re.compile(r"\ba lo loco\b|\bpasó de la raya\b|\bno cuaja\b|\bde volada\b|\bchido\b", re.I), "Evita coloquialismos marcados; tono cuidado."),
     ("no_x_sino_y", re.compile(r"\bno (?!solo\b)[\wáéíóúüñ]+(?: \w+){0,4} sino\b", re.I), "Evita la fórmula «no X sino Y»; dilo en positivo."),
@@ -95,17 +95,17 @@ def _deck_copy(text, cards, catalog):
             "image_description_reversed" if card.get("reversed") else "image_description"
         )
         for field in {_card_field(card), visual_field}:
-            deck_ngrams = _ngrams(_words(entry.get(field, "")), 7)
+            deck_ngrams = _ngrams(_words(entry.get(field, "")), 6)
             hit = next(
                 (
                     p
-                    for p in _ngrams(_words(text), 7)
+                    for p in _ngrams(_words(text), 6)
                     if p in deck_ngrams and not _sanctioned(p)
                 ),
                 None,
             )
             if hit is not None:
-                found.append(Issue("deck_copy", "Copia literal del mazo (7+ palabras).", hit))
+                found.append(Issue("deck_copy", "Copia literal del mazo (6+ palabras).", hit))
                 break
     return found
 
@@ -117,8 +117,6 @@ SANCTIONED_PHRASES = (
     "a mí me suena",
     "en las cartas",
     "puede ser",
-    "lo que se ve",
-    "no lo veo claro",
     "yo veo en las cartas",
 )
 
@@ -307,6 +305,7 @@ def _verdict_language(text, kind, block):
 CONCORD_FEM = re.compile(
     r"\b(cargar|quedar|estar|seguir|ir|andar|vivir|caminar)\s+sola\b", re.I
 )
+CONCORD_FEM_ADJ = re.compile(r"\b(atorada|dispuesta|preparada)\b", re.I)
 FIGURE_BLEED = re.compile(
     r"\b(una mujer|un hombre)\b[^.!?]{0,60}\b(llega|viene|aparece|se acerca)\b", re.I
 )
@@ -337,6 +336,30 @@ def _gender_assumption(text, question, cards=()):
                 "gender_assumption",
                 "Concordancia femenina sin antecedente («sola»); escribe sin género.",
                 "sola",
+            )
+        )
+    if CONCORD_FEM_ADJ.search(text) and not GENDERED_FEM.search(q):
+        found.append(
+            Issue(
+                "gender_assumption",
+                "Concordancia femenina sin antecedente en un adjetivo; escribe sin género.",
+                CONCORD_FEM_ADJ.search(text).group(0),
+            )
+        )
+    if re.search(r"\bel otro\b", text, re.I) and not GENDERED_MASC.search(q):
+        found.append(
+            Issue(
+                "gender_assumption",
+                "«El otro» asume género sin antecedente; di «tu pareja» o «esa persona».",
+                "el otro",
+            )
+        )
+    if re.search(r"\bla otra\b(?! persona)", text, re.I) and not GENDERED_FEM.search(q):
+        found.append(
+            Issue(
+                "gender_assumption",
+                "«La otra» asume género sin antecedente; di «tu pareja» o «esa persona».",
+                "la otra",
             )
         )
     has_other = any(c.get("position") == "La otra persona" for c in cards)

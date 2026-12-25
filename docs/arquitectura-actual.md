@@ -488,7 +488,7 @@ sequenceDiagram
 
 | Pieza | Detalle |
 |---|---|
-| Contexto | Prompt de sistema + los ejemplos de la baraja (`reading.examples.<baraja>`) + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado, con la acción de ejemplo del mazo recortada; el `lean` viaja solo en el binario) |
+| Contexto | Prompt de sistema + los ejemplos de la baraja (`reading.examples.<baraja>`) + un turno de usuario con los hechos del cliente, historia saneada, pregunta y cartas (descripción visible + significado + la imagen real de la carta como parte multimodal —rotada 180° si invertida, desde `static/cards/<baraja>-inv/`—, con la acción de ejemplo del mazo recortada; el `lean` viaja solo en el binario) |
 | Catálogo | `build_messages` recibe el catálogo ya cargado y lo exige si hay cartas; `lab._read` y `chat` hacen un solo `deck.load(deck)` por sesión, con la baraja del agente |
 | Voz | "La otra persona" en tercera persona; "Hacia dónde va" como hacia dónde sigue la situación, no destino, sin la frase «si nada cambia» ni la palabra «tendencia» |
 | Formato | Tres contratos con largo como orientación (questions 80–120 palabras/2–3 burbujas, binary 70–100/3–4 con campo veredicto (`si`/`no_por_ahora`/`todavia_no`, sin «depende de ti») y el `lean` de la carta como punto de partida, narrative 350–450/5–6); el bloque de tiempo usa solo su instrucción (tres burbujas, una por posición; ver el apartado 6.3); el guard solo frena bandas anchas (50–160, 40–140, 250–550 y 90–220 palabras), sin margen extra |

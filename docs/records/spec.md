@@ -187,6 +187,12 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   instrucción, coloquialismos, repetición contra el historial, afirmaciones visuales inventadas y
   género por concordancia; los ejemplos de voz y las glosas con metáfora visual se reescribieron y
   el dorado de evaluación quedó limpio de los patrones prohibidos.
+- Quinta pasada (residuales de la repuntuación GLM y fidelidad visual): el generador recibe la
+  imagen real de cada carta vía OpenRouter (copias rotadas 180° pre-generadas para invertidas,
+  `static/cards/<baraja>-inv/`), con la consigna de que la imagen manda en lo visible; el guard
+  suma cola post-veredicto sin consejo monetario, «se inclina hacia», variantes de descargo,
+  género por concordancia y por figura del naipe, repetición contra el historial y copia del mazo
+  desde 6 palabras.
 
 ## Rules every card inherits
 

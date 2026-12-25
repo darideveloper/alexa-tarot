@@ -70,7 +70,7 @@ class ReadingGuardTests(TestCase):
         self.assertIn("deck_copy", codes(found))
 
     def test_short_overlap_is_not_deck_copy(self):
-        text = "La confusión se volvió refugio prefieres callar."
+        text = "La confusión se volvió refugio y callar."
         found = reading_guard.check([text], [CARD], "questions", catalog=CATALOG)
         self.assertNotIn("deck_copy", codes(found))
 
@@ -195,6 +195,40 @@ class ReadingGuardTests(TestCase):
         text = "Por ahora no se ve un sí claro ni uno rápido para tu trabajo."
         found = reading_guard.check([text], [CARD], "binary")
         self.assertNotIn("verdict_language", codes(found))
+
+    def test_se_inclina_hacia_is_flagged(self):
+        found = reading_guard.check(
+            ["Las cartas se inclinan hacia un dolor y un desengaño."],
+            [CARD],
+            "narrative",
+        )
+        self.assertIn("verdict_phrase", codes(found))
+
+    def test_disclaimer_new_variant_is_flagged(self):
+        found = reading_guard.check(
+            ["Esto es una lectura de las cartas, no una recomendación financiera."],
+            [CARD],
+            "binary",
+        )
+        self.assertIn("disclaimer", codes(found))
+
+    def test_atorada_without_antecedent_is_flagged(self):
+        found = reading_guard.check(
+            ["Si esperar sería paciencia o quedarte atorada en lo mismo."],
+            [CARD],
+            "questions",
+            question="¿Debería esperar a que mi pareja cambie?",
+        )
+        self.assertIn("gender_assumption", codes(found))
+
+    def test_el_otro_without_antecedent_is_flagged(self):
+        found = reading_guard.check(
+            ["Todo depende del cambio en el otro, no de ti."],
+            [CARD],
+            "questions",
+            question="¿Cómo estará mi relación dentro de 5 años?",
+        )
+        self.assertIn("gender_assumption", codes(found))
 
     def test_session_repeat_is_flagged(self):
         found = reading_guard.check(
