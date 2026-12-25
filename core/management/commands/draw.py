@@ -18,8 +18,8 @@ class Command(BaseCommand):
         )
         parser.add_argument(
             "--shape",
-            default="muestra",
-            help="Tirada activa a mostrar, por su identificador (por defecto muestra).",
+            default="una-pregunta",
+            help="Tirada activa a mostrar, por su identificador (por defecto una-pregunta).",
         )
         parser.add_argument(
             "--seed",

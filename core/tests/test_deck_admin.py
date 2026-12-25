@@ -306,7 +306,7 @@ class SpreadPositionAdminTests(TestCase):
             "positions", "positions@example.com", "pw"
         )
         self.client.force_login(self.user)
-        self.spread = Spread.objects.get(slug="muestra")
+        self.spread = Spread.objects.get(slug="una-pregunta")
 
     def test_positions_are_in_the_sidebar(self):
         response = self.client.get(reverse("admin:index"))

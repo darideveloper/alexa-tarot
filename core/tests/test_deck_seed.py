@@ -35,7 +35,7 @@ class DeckSeedTests(TestCase):
             DeckCard.objects.filter(deck=marsella, arcana="mayor").count(), 22
         )
         self.assertEqual(Spread.objects.count(), 5)
-        self.assertEqual(Spread.objects.get(is_sample=True).slug, "muestra")
+        self.assertEqual(Spread.objects.get(slug="una-pregunta").name, "Una pregunta")
 
         layouts = {
             spread.slug: (
@@ -50,7 +50,7 @@ class DeckSeedTests(TestCase):
         self.assertEqual(
             {slug: (kind, len(positions)) for slug, (kind, positions) in layouts.items()},
             {
-                "muestra": ("questions", 1),
+                "una-pregunta": ("questions", 1),
                 "sino": ("binary", 3),
                 "consulta": ("questions", 6),
                 "larga": ("questions", 8),
@@ -69,7 +69,7 @@ class DeckSeedTests(TestCase):
             ],
         )
         self.assertEqual(
-            layouts["muestra"][1], [(1, "la situación", 1)]
+            layouts["una-pregunta"][1], [(1, "la situación", 1)]
         )
         self.assertEqual(
             [slot for _, _, slot in layouts["amor"][1]], [0] * 6
@@ -135,7 +135,7 @@ class DeckSeedTests(TestCase):
         self.assertEqual(
             {slug: (kind, questions, len(positions)) for slug, (kind, questions, positions) in specs.items()},
             {
-                "muestra": ("questions", 1, 1),
+                "una-pregunta": ("questions", 1, 1),
                 "sino": ("binary", 3, 3),
                 "consulta": ("questions", 3, 6),
                 "larga": ("questions", 5, 8),
@@ -197,14 +197,6 @@ class DeckCommandsTests(TestCase):
         from django.core.management.base import CommandError
 
         Spread.objects.get(slug="consulta").positions.all().delete()
-
-        with self.assertRaises(CommandError):
-            call_command("check_deck", stdout=StringIO(), stderr=StringIO())
-
-    def test_a_missing_sample_is_an_error(self):
-        from django.core.management.base import CommandError
-
-        Spread.objects.filter(is_sample=True).update(is_sample=False)
 
         with self.assertRaises(CommandError):
             call_command("check_deck", stdout=StringIO(), stderr=StringIO())

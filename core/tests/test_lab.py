@@ -76,7 +76,7 @@ class ReadingLabViewTests(TestCase):
         response = self.client.get(reverse("admin:core_lab"))
         self.assertEqual(response.status_code, 200)
         for name in (
-            "Muestra",
+            "Una pregunta",
             "Sí o no",
             "Consulta",
             "Consulta larga",
@@ -90,7 +90,7 @@ class ReadingLabViewTests(TestCase):
         self.assertNotContains(response, "<select")
         self.assertContains(response, "lab-service-tab")
         self.assertContains(response, 'aria-current="page"')
-        for slug in ("muestra", "sino", "consulta", "larga", "amor"):
+        for slug in ("una-pregunta", "sino", "consulta", "larga", "amor"):
             self.assertContains(response, f'href="?spread={slug}&agent=')
 
     def test_switching_agent_clears_the_drawn_cards(self):
@@ -103,13 +103,13 @@ class ReadingLabViewTests(TestCase):
         )
         self.client.post(
             reverse("admin:core_lab"),
-            {"action": "draw", "spread": "muestra", "question_1": "a"},
+            {"action": "draw", "spread": "una-pregunta", "question_1": "a"},
         )
         self.assertIn("lab_cards", self.client.session)
 
         response = self.client.get(
             reverse("admin:core_lab"),
-            {"agent": other.slug, "spread": "muestra"},
+            {"agent": other.slug, "spread": "una-pregunta"},
         )
 
         self.assertEqual(response.status_code, 200)
@@ -120,7 +120,7 @@ class ReadingLabViewTests(TestCase):
     def test_draw_stores_cards_in_the_session(self):
         response = self.client.post(
             reverse("admin:core_lab"),
-            {"action": "draw", "spread": "muestra", "question_1": "¿qué hago?"},
+            {"action": "draw", "spread": "una-pregunta", "question_1": "¿qué hago?"},
         )
         self.assertEqual(response.status_code, 200)
         cards = self.client.session["lab_cards"]
@@ -237,16 +237,16 @@ class ReadingLabChatTests(TestCase):
     @patch("core.lab.reading.read")
     def test_read_keeps_the_chat_in_the_session(self, read):
         read.return_value = reading.Reading(["b1", "b2"])
-        self._draw("muestra", question_1="a")
-        response = self._read("muestra")
+        self._draw("una-pregunta", question_1="a")
+        response = self._read("una-pregunta")
         self.assertEqual(len(self.client.session["lab_chat"]), 1)
         self.assertContains(response, "b1")
 
     @patch("core.lab.reading.read")
     def test_read_uses_the_agent_prompt_and_model(self, read):
         read.return_value = reading.Reading(["b1"])
-        self._draw("muestra", question_1="a")
-        self._read("muestra")
+        self._draw("una-pregunta", question_1="a")
+        self._read("una-pregunta")
         kwargs = read.call_args.kwargs
         self.assertIn("PERSONA", kwargs["prompt"])
         self.assertIn("LECTURA", kwargs["prompt"])
@@ -263,7 +263,7 @@ class ReadingLabChatTests(TestCase):
         self.assertEqual(len(row.cards), 6)
 
     def test_read_without_a_draw_is_an_error(self):
-        response = self._read("muestra")
+        response = self._read("una-pregunta")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Tira las cartas primero")
         self.assertEqual(Reading.objects.count(), 0)
@@ -277,11 +277,11 @@ class ReadingLabChatTests(TestCase):
             persona_prompt="P",
             reading_prompt="R",
         )
-        self._draw("muestra", question_1="a")
+        self._draw("una-pregunta", question_1="a")
 
         response = self.client.post(
             reverse("admin:core_lab"),
-            {"action": "read", "spread": "muestra", "agent": other.slug},
+            {"action": "read", "spread": "una-pregunta", "agent": other.slug},
         )
 
         self.assertContains(response, "Tira las cartas primero")
@@ -290,11 +290,11 @@ class ReadingLabChatTests(TestCase):
 
     @patch("core.lab.reading.read")
     def test_read_after_changing_the_agent_deck_needs_a_new_draw(self, read):
-        self._draw("muestra", question_1="a")
+        self._draw("una-pregunta", question_1="a")
         self.agent.deck = Deck.objects.get(slug="rws")
         self.agent.save()
 
-        response = self._read("muestra")
+        response = self._read("una-pregunta")
 
         self.assertContains(response, "Tira las cartas primero")
         self.assertEqual(Reading.objects.count(), 0)
@@ -302,9 +302,9 @@ class ReadingLabChatTests(TestCase):
 
     @patch("core.lab.reading.read")
     def test_read_without_an_agent_is_an_error(self, read):
-        self._draw("muestra", question_1="a")
+        self._draw("una-pregunta", question_1="a")
         Agent.objects.all().delete()
-        response = self._read("muestra")
+        response = self._read("una-pregunta")
         self.assertContains(response, "No hay un agente activo")
         self.assertEqual(Reading.objects.count(), 0)
         read.assert_not_called()
@@ -333,13 +333,13 @@ class ReadingLabDetailsTests(TestCase):
             model="test/model",
         )
 
-    def _draw(self, spread="muestra", **questions):
+    def _draw(self, spread="una-pregunta", **questions):
         return self.client.post(
             reverse("admin:core_lab"),
             {"action": "draw", "spread": spread, **questions},
         )
 
-    def _read(self, spread="muestra", **extra):
+    def _read(self, spread="una-pregunta", **extra):
         return self.client.post(
             reverse("admin:core_lab"),
             {"action": "read", "spread": spread, **extra},
@@ -347,8 +347,8 @@ class ReadingLabDetailsTests(TestCase):
 
     @patch("core.services.llm.complete", return_value='{"burbujas": ["b1"]}')
     def test_details_show_prompt_model_and_raw(self, complete):
-        self._draw("muestra", question_1="a")
-        response = self._read("muestra")
+        self._draw("una-pregunta", question_1="a")
+        response = self._read("una-pregunta")
         self.assertContains(response, "b1")
         self.assertContains(response, "test/model")
         self.assertContains(response, "Prompt exacto")
@@ -357,8 +357,8 @@ class ReadingLabDetailsTests(TestCase):
 
     @patch("core.services.llm.complete", return_value='{"burbujas": ["b1"]}')
     def test_trace_is_stored_in_the_session(self, complete):
-        self._draw("muestra", question_1="a")
-        self._read("muestra")
+        self._draw("una-pregunta", question_1="a")
+        self._read("una-pregunta")
         trace = self.client.session["lab_chat"][0]["trace"]
         self.assertIn("PERSONA", trace["messages"][0]["content"])
         self.assertEqual(trace["raw"], '{"burbujas": ["b1"]}')
@@ -375,8 +375,8 @@ class ReadingLabDetailsTests(TestCase):
 
     @patch("core.services.llm.complete")
     def test_no_cost_mode_does_not_call_the_model_or_save(self, complete):
-        self._draw("muestra", question_1="a")
-        response = self._read("muestra", fake="on")
+        self._draw("una-pregunta", question_1="a")
+        response = self._read("una-pregunta", fake="on")
         complete.assert_not_called()
         self.assertContains(response, "Simulación sin coste")
         trace = self.client.session["lab_chat"][0]["trace"]

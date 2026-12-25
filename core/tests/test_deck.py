@@ -164,37 +164,6 @@ class DeckModelTests(TestCase):
         with self.assertRaises(ValidationError):
             spread.full_clean()
 
-    def test_sample_is_one_position_in_slot_one(self):
-        from django.core.exceptions import ValidationError
-
-        Spread.objects.filter(is_sample=True).update(is_sample=False)
-        sample = self.spread(slug="qa-muestra", is_sample=True)
-        SpreadPosition.objects.create(spread=sample, order=1, label="la situación", question_index=1)
-        sample.full_clean()
-
-        SpreadPosition.objects.create(spread=sample, order=2, label="respuesta", question_index=1)
-        with self.assertRaises(ValidationError):
-            sample.full_clean()
-
-    def test_sample_must_ask_questions(self):
-        from django.core.exceptions import ValidationError
-
-        sample = Spread(
-            slug="qa-muestra", name="Muestra", kind="binary", is_sample=True
-        )
-        with self.assertRaises(ValidationError):
-            sample.full_clean()
-
-    def test_only_one_sample_spread(self):
-        from django.db import IntegrityError, transaction
-
-        self.assertEqual(Spread.objects.filter(is_sample=True).count(), 1)
-        with transaction.atomic():
-            with self.assertRaises(IntegrityError):
-                Spread.objects.create(
-                    slug="qa-otra", name="Otra", kind="questions", is_sample=True
-                )
-
     def test_position_order_is_unique_per_spread(self):
         from django.db import IntegrityError, transaction
 
@@ -345,7 +314,7 @@ class DrawTests(TestCase):
         self.deck = Deck.objects.get(slug="marsella")
 
     def test_each_spread_draws_unique_cards_with_positions_and_orientation(self):
-        expected = {"muestra": 1, "sino": 3, "consulta": 6, "larga": 8, "amor": 6}
+        expected = {"una-pregunta": 1, "sino": 3, "consulta": 6, "larga": 8, "amor": 6}
         catalog = deck.load(self.deck)
         rng = random.Random(7)
         for slug, size in expected.items():

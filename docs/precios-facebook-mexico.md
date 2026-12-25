@@ -101,20 +101,20 @@ Eso invierte la intuición habitual: para el MVP, **CDMX es el peor sitio para c
 
 ## 6. Precio revisado para el formato solo texto
 
-Con estos datos, el **199 MXN** de la estimación de escritorio se queda corto: el mercado ya cobra **260 por "lectura general + 3 preguntas"**. Y 299 se sale de la banda visible fuera del segmento premium. El número correcto es **249**.
+Con estos datos, el **195 MXN** de la estimación de escritorio se queda corto: el mercado ya cobra **260 por "lectura general + 3 preguntas"**. Y 295 se sale de la banda visible fuera del segmento premium. El número correcto es **245**.
 
 | SKU | Qué es | Precio | Tiempo real | Caja/hora |
 |---|---|---|---|---|
-| 3 preguntas sueltas | 12–15 min de escritura, respuestas directas | **99 MXN** | 14 min | ~390 MXN |
-| 5 preguntas | 20 min, respuestas directas | **149 MXN** | 20 min | ~400 MXN |
-| **Lectura escrita completa** | 3 cartas, 500–700 palabras, general + 3 preguntas, < 24 h | **249 MXN** | 30 min | ~450 MXN |
-| Seguimiento | 4 consultas de 3 preguntas al mes | **349 MXN** | 4 × 14 min | ~370 MXN |
+| 3 preguntas sueltas | 12–15 min de escritura, respuestas directas | **95 MXN** | 14 min | ~375 MXN |
+| 5 preguntas | 20 min, respuestas directas | **145 MXN** | 20 min | ~390 MXN |
+| **Lectura escrita completa** | 3 cartas, 500–700 palabras, general + 3 preguntas, < 24 h | **245 MXN** | 30 min | ~440 MXN |
+| Seguimiento | 4 consultas de 3 preguntas al mes | **345 MXN** | 4 × 14 min | ~365 MXN |
 
 Reglas que salen del campo:
 
 - **No publicar 39 MXN por una pregunta**, aunque el mercado lo haga: a ese ticket, la comisión fija de MercadoPago (4 MXN + 3,49 %) se lleva el 16 % y el cliente que compra a 30 no vuelve. Si se usa como gancho, que sea solo en el DM.
-- **99 MXN es el mínimo publicable.** Por debajo, el margen no paga ni el mensaje de bienvenida.
-- **249 es el ancla.** El de 99 existe para que 249 parezca una lectura de verdad, no un capricho.
+- **95 MXN es el mínimo publicable.** Por debajo, el margen no paga ni el mensaje de bienvenida.
+- **245 es el ancla.** El de 95 existe para que 245 parezca una lectura de verdad, no un capricho.
 - **CDMX no.** Si se compite por precio en CDMX se pierde contra 50 MXN. Monterrey o el segmento diáspora sostienen el ticket.
 
 ---
