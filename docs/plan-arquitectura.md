@@ -25,7 +25,7 @@ Contexto de negocio, precios de mercado y riesgos legales: [Investigación de me
 
 **Django manda el loop. n8n queda fuera del camino crítico.**
 
-Motivo corto: el estado (`pagó`, `preguntas usadas`, `sesión vencida`, `usó su muestra`, resumen de la conversación) es transaccional. En n8n acabas con nodos SQL crudos o con una API Django de todos modos, y el prompt —que es código— termina repartido en cuatro workflows sin versión. Django te da DB, admin y tests en la misma pieza.
+Motivo corto: el estado (`pagó`, `preguntas usadas`, `sesión vencida`, resumen de la conversación) es transaccional. En n8n acabas con nodos SQL crudos o con una API Django de todos modos, y el prompt —que es código— termina repartido en cuatro workflows sin versión. Django te da DB, admin y tests en la misma pieza.
 
 n8n no desaparece: se queda con lo que hace bien — avisos a tu teléfono y tareas programadas. Nunca recibe ni decide mensajes de clientes.
 
@@ -49,13 +49,13 @@ La unidad que se vende **no es la carta, es la pregunta**. Eso define tres cosas
 
 | Servicio | Tipo | Preguntas | Cartas | Precio | Intake |
 |---|---|---|---|---|---|
-| **Muestra** | preguntas | 1 | 1 | gratis, una vez por número | nombre + pregunta |
-| **Sí o no** | binario | 3 | 3 (1 c/u) | $129 | nombre + 3 preguntas cerradas |
-| **Consulta** | preguntas | 3 | 6 | $199 | nombre + fecha + 3 preguntas |
-| **Consulta larga** | preguntas | 5 | 8 | $299 | nombre + fecha + 5 preguntas |
-| **Lectura de amor** | narrativa | 0 | 6 | $399 | nombre + fecha + situación + 1 pregunta |
+| **Una pregunta** | preguntas | 1 | 1 | $45 | nombre + pregunta |
+| **Sí o no** | binario | 3 | 3 (1 c/u) | $125 | nombre + 3 preguntas cerradas |
+| **Consulta** | preguntas | 3 | 6 | $195 | nombre + fecha + 3 preguntas |
+| **Consulta larga** | preguntas | 5 | 8 | $295 | nombre + fecha + 5 preguntas |
+| **Lectura de amor** | narrativa | 0 | 6 | $395 | nombre + fecha + situación + 1 pregunta |
 
-Precios: escalera de ejemplo, editable en el dashboard. La relación importa más que el número: la larga debe sentirse el mejor negocio (~1,55×) y el sí/no es la puerta de entrada (~0,65×).
+Precios: todos terminan en 5 (lo valida `Product.clean()`); editables en el dashboard y sembrados desde `PRODUCT_CATALOG` (`core/services/products.py`). La relación importa más que el número: la larga debe sentirse el mejor negocio (~1,5×) y el sí/no es una puerta de entrada (~0,64×); Una pregunta, a $45, es la entrada mínima pagada.
 
 ### 2.2 Consulta (3 preguntas) — el producto core
 
@@ -102,11 +102,11 @@ No vende preguntas, vende **una historia**. Es el producto con más margen, más
 - **Entrega:** 5-6 burbujas, 350-450 palabras. El único producto donde el largo se justifica.
 - **Reglas duras:** la última carta describe la **tendencia actual**, nunca un destino; el lector lo dice con sus palabras, sin la frase hecha «si nada cambia»; nada de garantizar reconciliaciones ni fechas; nada de instrucciones para contactar, insistir o vigilar; ante violencia, amenazas, un menor o una crisis se corta y se deriva, sin excepción; si el cliente insiste con "¿pero me va a volver?", la respuesta se sostiene.
 
-### 2.6 Muestra gratis
+### 2.6 Una pregunta ($45)
 
-1 pregunta, 1 carta, **una sola vez por número y para siempre**. Es la versión mínima del producto core y su único trabajo es el upsell: "te quedaste con ganas de las otras dos".
+1 pregunta, 1 carta, **$45**. Es la versión mínima del producto core y su único trabajo es la puerta de entrada pagada y el upsell: "te quedaste con ganas de las otras dos".
 
-No se puede repetir aunque pasen meses. No cuenta contra nada más, porque en pagados no hay tope.
+Es un producto pagado normal y repetible, sin tope: en pagados no hay tope de compras.
 
 ---
 
@@ -149,9 +149,9 @@ No se puede repetir aunque pasen meses. No cuenta contra nada más, porque en pa
 | 2 | Confirmación de pago | Manual, en el dashboard |
 | 3 | Captura de pantalla | **No entra al chat**; se verifica en Mercado Pago |
 | 4 | Memoria | Historial completo en DB + resumen rodante + ficha de estado |
-| 5 | Tope de compras | Ninguno en pagados; la muestra es una sola vez |
-| 6 | Muestra gratis | 1 pregunta / 1 carta, una vez por número |
-| 7 | Catálogo | 4 productos + muestra (§2) |
+| 5 | Tope de compras | Ninguno en pagados, tampoco en Una pregunta |
+| 6 | Una pregunta | $45 · 1 pregunta / 1 carta, repetible |
+| 7 | Catálogo | 5 productos (§2) |
 | 8 | Selección de cartas | Aleatorio real, guardado en DB |
 | 9 | Semilla | Nombre, fecha y pregunta se usan como guiño narrativo, no para elegir cartas |
 | 10 | Modelos | Un modelo para todo; el portero usa el mismo con `max_tokens` bajo |
@@ -162,7 +162,7 @@ No se puede repetir aunque pasen meses. No cuenta contra nada más, porque en pa
 | 15 | Loop | Django; n8n solo avisos y cron |
 | 16 | Dashboard | Django admin + acciones a medida |
 | 17 | Ventana de sesión | 24 h desde el pago |
-| 18 | Precios | Escalera de ejemplo (129 / 199 / 299 / 399) |
+| 18 | Precios | Escalera terminada en 5 (45 / 125 / 195 / 295 / 395) |
 
 ---
 
@@ -236,7 +236,8 @@ class Product(models.Model):
     questions   = SmallInt(default=0)             # 1, 3, 5 o 0
     cards_main  = SmallInt(default=1)             # cartas de la principal
     cards_other = SmallInt(default=1)             # cartas de las demás
-    price       = DecimalField()
+    price       = DecimalField()                  # termina en 5 (lo valida clean())
+    description = TextField(blank=True)           # texto con el que se ofrece al cliente
     pay_link    = URLField(blank=True)
     intake      = JSONField(default=list)         # campos que pide antes de cobrar
     active      = Boolean(default=True)
@@ -252,7 +253,6 @@ class Conversation(models.Model):
     summary         = TextField(blank=True)       # resumen rodante
     last_inbound_at = DateTimeField()
     human_mode      = Boolean(default=False)
-    sample_used_at  = DateTimeField(null=True)
     product         = FK(Product, null=True)      # el que compró
     questions_total = SmallInt(default=0)
     questions_used  = SmallInt(default=0)
@@ -271,7 +271,7 @@ class Message(models.Model):
 
 class Reading(models.Model):
     conversation   = FK(Conversation)
-    product        = FK(Product, null=True)       # null = muestra
+    product        = FK(Product, null=True)       # null = laboratorio
     question_index = SmallInt(default=0)          # 1..N; 0 = sin pregunta (narrativa o tiempo)
     question       = TextField(blank=True)
     cards          = JSONField()                  # [{id, name, position, reversed}]
@@ -291,7 +291,7 @@ class Job(models.Model):
 ```
 
 Una `Reading` por bloque: el tiempo y cada pregunta (4 filas en la consulta, 6 en la larga) y una
-sola en amor y en la muestra. El dashboard las lista como historial.
+sola en amor y en una pregunta. El dashboard las lista como historial.
 
 ### Versión del personaje
 
@@ -384,7 +384,7 @@ Reglas:
 ```
 [system] persona_prompt
 [system] ficha de estado (JSON): nombre, cumpleaños, situación, pregunta,
-         muestra_usada, producto_pagado, preguntas_restantes, vence,
+         producto_pagado, preguntas_restantes, vence,
          hoy, estado
 [system] resumen rodante
 [user/assistant] últimos ~20 mensajes
@@ -535,7 +535,6 @@ Se guarda `[{id, name, position, reversed}]` en `Reading.cards`. Nunca se vuelve
 
 | Regla | Implementación |
 |---|---|
-| Muestra una sola vez, para siempre | `sample_used_at is None` |
 | Ventana de 24 h desde el pago | `session_expires_at = paid_at + 24h` |
 | Lo no usado se pierde | job a `session_expires_at` cierra la sesión |
 | Sin tope de compras | no hay comprobación por día; si paga, recibe |
@@ -720,10 +719,10 @@ Persona sembrada, constructor de contexto, cliente OpenRouter, debounce, horario
 
 ### Fase 3 — Motor de lectura + consulta de 3 (1,5 días)
 
-`Product`, muestra de 1 carta, acción "marcar pagado", Lectora, mazo, entrega en burbujas, ventana de 24 h, bucle por pregunta.
+`Product`, una pregunta de 1 carta ($45), acción "marcar pagado", Lectora, mazo, entrega en burbujas, ventana de 24 h, bucle por pregunta.
 
 **Hecho cuando:**
-- muestra una sola vez por número;
+- una pregunta se paga ($45) y se entrega;
 - marcar pagado + un mensaje → primera pregunta con sus cartas;
 - la segunda pregunta no contradice la primera;
 - al agotar las 3 → cierra y pasa a `entregada`;
@@ -762,7 +761,7 @@ Tres workflows y los dos endpoints con token.
 
 ### Definición de terminado (v1)
 
-Un cliente desconocido puede escribir, recibir la muestra, comprar cualquiera de los cuatro servicios, pagar, y recibir su lectura sin que tú toques nada excepto el botón de "pagado". Todo queda en el dashboard, y el histórico sobrevive a un reinicio.
+Un cliente desconocido puede escribir, comprar Una pregunta ($45) o cualquiera de los cuatro servicios restantes, pagar, y recibir su lectura sin que tú toques nada excepto el botón de "pagado". Todo queda en el dashboard, y el histórico sobrevive a un reinicio.
 
 ---
 

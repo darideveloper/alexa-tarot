@@ -769,7 +769,7 @@ class ChatCommandTests(TestCase):
             call_command("chat", fake=True, stdout=out)
         text = out.getvalue()
         for name in (
-            "Muestra",
+            "Una pregunta",
             "Sí o no",
             "Consulta",
             "Consulta larga",

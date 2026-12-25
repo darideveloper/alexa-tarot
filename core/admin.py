@@ -355,8 +355,6 @@ class SpreadPositionFormSet(forms.BaseInlineFormSet):
                 )
             return
         errors = Spread.layout_errors(self.instance.kind, slots)
-        if self.instance.is_sample and (len(slots) != 1 or slots[0] != 1):
-            errors.append("La muestra tiene una sola carta en la pregunta 1.")
         if errors:
             raise forms.ValidationError(errors)
 
@@ -367,7 +365,7 @@ class SpreadPositionInline(TabularInline):
     extra = 0
     fields = ("order", "label", "question_index")
     ordering = ("order",)
-    # The row title repeats the fields (`Muestra · 1. la situación`).
+    # The row title repeats the fields (`Consulta · 1. pasado`).
     hide_title = True
 
 
@@ -377,17 +375,16 @@ class SpreadAdmin(ModelAdminUnfoldBase):
     list_display = (
         "name",
         "kind",
-        "is_sample",
         "active",
         "position_count",
         "last_reading_cards",
     )
-    list_filter = ("kind", "is_sample", "active")
+    list_filter = ("kind", "active")
     search_fields = ("name", "slug")
     fieldsets = (
         (
             None,
-            {"fields": ("slug", "name", "description", "kind", "is_sample", "active")},
+            {"fields": ("slug", "name", "description", "kind", "active")},
         ),
         ("Layout", {"fields": ("layout_preview",)}),
         ("Última lectura", {"fields": ("last_reading_preview",)}),
@@ -496,6 +493,26 @@ class SpreadPositionAdmin(ModelAdminUnfoldBase):
 @admin.register(Product)
 class ProductAdmin(ModelAdminUnfoldBase):
     sidebar_icon = "sell"
+    # `description` is seeded from the product catalog, not edited here.
+    fieldsets = (
+        (
+            None,
+            {
+                "fields": (
+                    "agent",
+                    "slug",
+                    "name",
+                    "kind",
+                    "spread",
+                    "questions",
+                    "price",
+                    "pay_link",
+                    "intake",
+                    "active",
+                )
+            },
+        ),
+    )
     list_display = ("name", "agent", "spread", "kind", "questions", "price", "active")
     list_filter = (
         ("agent", RelatedOnlyFieldListFilter),
@@ -559,7 +576,6 @@ class ConversationAdmin(ModelAdminUnfoldBase):
     )
     search_fields = ("phone", "name")
     readonly_fields = (
-        "sample_used_at",
         "paid_at",
         "session_expires_at",
         "last_session_at",

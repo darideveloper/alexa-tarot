@@ -25,24 +25,21 @@ DECKS = {
 
 SPREADS = (
     {
-        "slug": "muestra",
-        "name": "Muestra",
+        "slug": "una-pregunta",
+        "name": "Una pregunta",
         "kind": "questions",
-        "is_sample": True,
         "positions": (("la situación", 1),),
     },
     {
         "slug": "sino",
         "name": "Sí o no",
         "kind": "binary",
-        "is_sample": False,
         "positions": (("respuesta", 1), ("respuesta", 2), ("respuesta", 3)),
     },
     {
         "slug": "consulta",
         "name": "Consulta",
         "kind": "questions",
-        "is_sample": False,
         "positions": (
             ("pasado", 0),
             ("presente", 0),
@@ -56,7 +53,6 @@ SPREADS = (
         "slug": "larga",
         "name": "Consulta larga",
         "kind": "questions",
-        "is_sample": False,
         "positions": (
             ("pasado", 0),
             ("presente", 0),
@@ -72,7 +68,6 @@ SPREADS = (
         "slug": "amor",
         "name": "Lectura de amor",
         "kind": "narrative",
-        "is_sample": False,
         "positions": (
             ("Tú en la relación", 0),
             ("La otra persona", 0),
@@ -274,7 +269,6 @@ class Command(BaseCommand):
             values = {
                 "name": spec["name"],
                 "kind": spec["kind"],
-                "is_sample": spec["is_sample"],
             }
             if spread is None:
                 spread = Spread(slug=spec["slug"], **values)

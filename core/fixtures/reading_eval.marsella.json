@@ -1,6 +1,6 @@
 [
   {
-    "name": "Nadia (muestra)",
+    "name": "Nadia (una pregunta)",
     "steps": [
       {
         "question": "¿Me conviene aceptar la sociedad con mi hermano?",
@@ -24,7 +24,7 @@
     ],
     "client": {
       "name": "Nadia",
-      "product": "Muestra",
+      "product": "Una pregunta",
       "situation": "sociedad con su hermano"
     }
   },

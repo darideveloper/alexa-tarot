@@ -65,6 +65,29 @@ class PromptTests(TestCase):
             self.assertNotIn("alexa", text.lower())
         self.assertEqual(fields["slug"], "lexa")
 
+    def test_prompts_carry_no_prices(self):
+        import re
+
+        from core.services.products import PRODUCT_CATALOG
+
+        texts = dict(prompts.DEFAULTS)
+        pack = Path("core/fixtures/prompts.json")
+        for row in json.loads(pack.read_text(encoding="utf-8")):
+            texts[row["key"]] = row["text"]
+        fields = fixture_fields()
+        texts["agent.persona"] = fields["persona_prompt"]
+        texts["agent.reading"] = fields["reading_prompt"]
+        for key, text in Prompt.objects.values_list("key", "text"):
+            texts[key] = text
+
+        money = re.compile(r"\$\s?\d")
+        ladder = re.compile(
+            r"\b(?:%s)\b" % "|".join(str(int(e["price"])) for e in PRODUCT_CATALOG)
+        )
+        for key, text in texts.items():
+            self.assertIsNone(money.search(text), f"{key} carries a $ amount")
+            self.assertIsNone(ladder.search(text), f"{key} carries a catalog price")
+
     def test_reading_prompt_has_the_new_contract(self):
         fields = fixture_fields()
         reading = fields["reading_prompt"]

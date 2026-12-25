@@ -125,8 +125,6 @@ class Command(BaseCommand):
         spreads = list(Spread.objects.all())
         if not spreads:
             errors.append("no hay tiradas")
-        if sum(1 for spread in spreads if spread.is_sample) != 1:
-            errors.append("debe haber exactamente una tirada de muestra")
         for spread in spreads:
             if not spread.positions.exists():
                 errors.append(f"tirada {spread.slug}: sin posiciones")

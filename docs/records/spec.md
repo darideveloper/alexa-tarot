@@ -15,7 +15,7 @@ this file wins.
 | 2 | `core-reading-terminal` | 1 | A question returns a real reading in the terminal, fake or real model |
 | 2b | `deck-admin` | 1, 2 | 78 cards and 5 spreads editable in the admin; each Product points at its spread; draw by question |
 | 3 | `agent-persona-crisis` | — | The tarotista has a name, a voice and a crisis protocol |
-| 4 | `sample-whatsapp` | 2, 3 | A stranger gets the free sample once, on a real number |
+| 4 | `una-pregunta-whatsapp` | 2, 3 | A stranger buys the $45 one-card reading, on a real number |
 | 5 | `paid-consulta` | 4 | Mark paid from the terminal and deliver three coherent questions in 24 h |
 | 6 | `other-products` | 5 | Binary, long consulta and love narrative as configuration |
 | 7 | `dashboard-operation` | 5 | A day runs with no terminal |
@@ -218,12 +218,27 @@ Card 2b (`deck-admin`, #16493) replaces the code-level service catalog of `readi
   artículo», tope 340) y el guard marca el nombre pelón o el artículo contrario
   con reparación automática; verificado en el laboratorio con una lectura de
   amor nueva (seis artículos correctos).
+- Precios terminados en 5, siempre: la escalera oficial es **Una pregunta $45 · Sí o no $125 ·
+  Consulta $195 · Consulta larga $295 · Lectura de amor $395**. La fuente única de siembra es
+  `PRODUCT_CATALOG` (`core/services/products.py`); `Product.clean()` rechaza cualquier precio que
+  no termine en 5 y el runtime lee los precios de la DB, nunca de los prompts (un test guard falla
+  si un prompt lleva un monto). Supersede la escalera de ejemplo 129/199/299/399 del plan.
+- No hay servicio gratis: la muestra gratuita se reemplaza por **Una pregunta**, un producto
+  pagado normal y repetible de una carta a $45 (tarjeta `una-pregunta-whatsapp`). Se eliminan
+  `Spread.is_sample`, el índice `one_sample_spread`, `Conversation.sample_used_at` y el concepto
+  de muestra única por número (migraciones 0038-0040); la tirada `muestra` se renombra a
+  `una-pregunta`. Supersede las decisiones del 2026-12-05 sobre la muestra gratis.
+- `seed_products` siembra el catálogo por `(lexa, slug)` sin pisar ediciones del admin salvo
+  `--force`, y nunca toca `pay_link`: los links de Mercado Pago se crean a mano por producto.
+
+- Los cinco productos cuestan 45/125/195/295/395, todos terminados en 5, sembrados por
+  `seed_products` desde `PRODUCT_CATALOG`.
 
 ## Rules every card inherits
 
 - One door: `handle_inbound(payload)` in `core/channels/inbound.py` owns the inbound reaction
   (conversation, rate limit, queue). Webhook, worker and terminal are drivers, never logic; the
-  state transitions land with `sample-whatsapp`.
+  state transitions land with `una-pregunta-whatsapp`.
 - `Channel` protocol with a console adapter and a GoWA adapter; GoWA parsing and
   sending stay in `core/channels/gowa.py`.
 - `now` and `rng` are injected arguments so time and draws are testable.

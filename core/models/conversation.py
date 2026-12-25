@@ -42,12 +42,6 @@ class Conversation(models.Model):
         default=False,
         help_text="Marcada automáticamente al superar 30 mensajes por hora.",
     )
-    sample_used_at = models.DateTimeField(
-        "muestra usada",
-        null=True,
-        blank=True,
-        help_text="La muestra gratis es una sola vez por número, para siempre.",
-    )
     product = models.ForeignKey(
         Product,
         on_delete=models.SET_NULL,
@@ -80,11 +74,6 @@ class Conversation(models.Model):
     @property
     def questions_left(self):
         return max(self.questions_total - self.questions_used, 0)
-
-    @property
-    def sample_available(self):
-        return self.sample_used_at is None
-
 
 class Message(models.Model):
     class Direction(models.TextChoices):

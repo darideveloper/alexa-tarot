@@ -49,3 +49,7 @@ Shipped: la última posición de amor pondera el conjunto (instrucción narrativ
 
 ## articulo-cartas — 2026-12-25
 Shipped: las cartas se nombran con su artículo (cláusula «con su artículo» en el prompt de lectura, tope 340, y marca del guard con reparación automática); suite 332 OK, comprobado por el dueño en el laboratorio con lectura de amor nueva; evidencia temp p4; commit d94239e en daridev.
+
+## precios-terminados-en-5 — 2026-12-25
+Shipped: escalera 45/125/195/295/395 terminada en 5 sembrada por seed_products desde PRODUCT_CATALOG; muestra gratis eliminada (una-pregunta $45 repetible, sin is_sample/sample_used_at); prompts blindados sin montos; docs, investigación y copy de WhatsApp actualizados; suite 338 OK, review pass (local — prod unproven, self-reviewed).
+Decided: docs/decisions/0014-pricing-ends-in-5.md
